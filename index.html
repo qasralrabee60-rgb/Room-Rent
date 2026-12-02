@@ -26,7 +26,7 @@
     }
 
     html {
-      font-size: 17px;
+      font-size: 16.5px;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -41,7 +41,7 @@
       background-color: #eef1ef;
       color: #0f1714;
       font-weight: 500;
-      line-height: 1.48;
+      line-height: 1.45;
       margin: 0;
       -webkit-tap-highlight-color: transparent;
     }
@@ -51,12 +51,6 @@
     .text-gray-600 { color: #1f2937 !important; }
     .text-gray-700 { color: #111827 !important; }
 
-    .text-\[10px\] { font-size: 12px !important; }
-    .text-\[11px\] { font-size: 13px !important; }
-    .text-xs { font-size: 14px !important; }
-    .text-sm { font-size: 15.5px !important; }
-    .text-base { font-size: 17.5px !important; }
-
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     input[type="number"]::-webkit-inner-spin-button,
@@ -64,8 +58,8 @@
     .modal-backdrop { background: rgba(15, 23, 19, 0.45); backdrop-filter: blur(4px); }
     .card-soft {
       background: #ffffff;
-      border-radius: 20px;
-      box-shadow: 0 2px 12px rgba(20, 35, 28, 0.06);
+      border-radius: 18px;
+      box-shadow: 0 2px 10px rgba(20, 35, 28, 0.05);
       border: 1px solid rgba(203, 213, 208, 0.95);
     }
 
@@ -107,19 +101,19 @@
 
   <!-- Top Header -->
   <header class="bg-white border-b border-emerald-950/10 sticky top-0 z-30 no-print">
-    <div class="max-w-4xl mx-auto px-4 pt-3 pb-3">
+    <div class="max-w-4xl mx-auto px-3.5 pt-2.5 pb-2.5">
       <!-- Top Row: Brand & Month Switcher -->
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-[#166543] flex items-center justify-center text-white shadow-sm shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-[#166543] flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
             </svg>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 class="text-sm sm:text-base font-bold text-[#0f1714] leading-tight truncate">রুম ভাড়া হিসাব</h1>
-              <span id="live-status-pill" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-[#166543] shrink-0" title="ক্লাউড রিয়েল-টাইম সংযোগ অবস্থা">
+              <span id="live-status-pill" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-[#166543] shrink-0" title="ক্লাউড রিয়েল-টাইম সংযোগ অবস্থা">
                 <span id="live-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                 <span id="live-status-text">লাইভ</span>
               </span>
@@ -129,120 +123,121 @@
         </div>
 
         <!-- Month Selector in Top Right -->
-        <div class="flex items-center bg-[#e7ece9] rounded-full p-1 shrink-0">
-          <button type="button" onclick="changeMonth(-1)" class="w-7 h-7 rounded-full flex items-center justify-center text-gray-700 hover:bg-white transition" title="আগের মাস">
+        <div class="flex items-center bg-[#e7ece9] rounded-full p-0.5 shrink-0">
+          <button type="button" onclick="changeMonth(-1)" class="w-6 h-6 rounded-full flex items-center justify-center text-gray-700 hover:bg-white transition" title="আগের মাস">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
           </button>
-          <span id="current-month-label" class="px-2.5 text-xs sm:text-sm font-bold text-[#0f1714] min-w-[105px] text-center">ডিসেম্বর ২০২৬</span>
-          <button type="button" onclick="changeMonth(1)" class="w-7 h-7 rounded-full flex items-center justify-center text-gray-700 hover:bg-white transition" title="পরের মাস">
+          <span id="current-month-label" class="px-2 text-xs sm:text-sm font-bold text-[#0f1714] min-w-[96px] text-center">ডিসেম্বর ২০২৬</span>
+          <button type="button" onclick="changeMonth(1)" class="w-6 h-6 rounded-full flex items-center justify-center text-gray-700 hover:bg-white transition" title="পরের মাস">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
         </div>
       </div>
 
       <!-- Second Row: Role Switcher, Bell, Collector Ledger & Report Button -->
-      <div class="flex items-center justify-between gap-1.5 mt-2.5 flex-wrap">
+      <div class="flex items-center justify-between gap-1.5 mt-2 flex-wrap">
         <div class="flex items-center gap-1.5">
           <div class="bg-[#e7ece9] p-0.5 rounded-full flex items-center">
-            <button type="button" id="btn-collector" onclick="openCollectorAuthModal()" class="px-3 py-1 rounded-full text-xs font-semibold transition bg-white text-[#0f1714] shadow-sm">কালেক্টর</button>
-            <button type="button" id="btn-admin" onclick="requestAdminMode()" class="px-3 py-1 rounded-full text-xs font-semibold transition text-gray-600 hover:text-gray-900">অ্যাডমিন</button>
+            <button type="button" id="btn-collector" onclick="openCollectorAuthModal()" class="px-2.5 py-0.5 rounded-full text-xs font-semibold transition bg-white text-[#0f1714] shadow-sm">কালেক্টর</button>
+            <button type="button" id="btn-admin" onclick="requestAdminMode()" class="px-2.5 py-0.5 rounded-full text-xs font-semibold transition text-gray-600 hover:text-gray-900">অ্যাডমিন</button>
           </div>
 
-          <button type="button" id="btn-admin-settings" onclick="openSettingsModal()" class="hidden w-8 h-8 rounded-full bg-[#e3efe9] text-[#166543] hover:bg-[#d2e7dc] flex items-center justify-center transition" title="অ্যাডমিন সেটিংস">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <button type="button" id="btn-admin-settings" onclick="openSettingsModal()" class="hidden w-7 h-7 rounded-full bg-[#e3efe9] text-[#166543] hover:bg-[#d2e7dc] flex items-center justify-center transition" title="অ্যাডমিন সেটিংস">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           </button>
 
-          <button type="button" onclick="openNotifications()" class="relative w-8 h-8 rounded-full bg-[#e7ece9] flex items-center justify-center text-gray-800 hover:bg-gray-300/70 transition" title="নোটিফিকেশন ও এডিট হিস্ট্রি">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <button type="button" onclick="openNotifications()" class="relative w-7 h-7 rounded-full bg-[#e7ece9] flex items-center justify-center text-gray-800 hover:bg-gray-300/70 transition" title="নোটিফিকেশন ও এডিট হিস্ট্রি">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
             <span id="notif-badge" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
           </button>
         </div>
 
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="openCollectorLedgerModal()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-950 border border-sky-300/80 hover:bg-sky-200/70 transition">
+          <button type="button" onclick="openCollectorLedgerModal()" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-950 border border-sky-300/80 hover:bg-sky-200/70 transition">
             কালেক্টর হিসাব
           </button>
-          <button type="button" id="btn-toggle-report" onclick="toggleReportView()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#e3efe9] text-[#166543] hover:bg-[#d2e7dc] transition">
+          <button type="button" id="btn-toggle-report" onclick="toggleReportView()" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#e3efe9] text-[#166543] hover:bg-[#d2e7dc] transition">
             মাসিক রিপোর্ট
           </button>
         </div>
       </div>
 
       <!-- Flat Filter Pills -->
-      <div id="flat-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5"></div>
+      <div id="flat-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2"></div>
     </div>
   </header>
 
   <!-- Main Container -->
-  <main class="max-w-4xl mx-auto px-4 pt-4 space-y-4">
+  <main class="max-w-4xl mx-auto px-3.5 pt-2.5 space-y-3">
 
     <!-- Past Month Lock Banner for Collector -->
-    <div id="past-month-lock-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl px-4 py-2.5 flex items-center justify-between gap-2 text-xs no-print">
+    <div id="past-month-lock-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs no-print">
       <span class="font-semibold text-amber-950">আগের মাসের হিসাব লক করা আছে—পরিবর্তন করতে অ্যাডমিন পিন প্রয়োজন।</span>
-      <button type="button" onclick="requestAdminMode()" class="shrink-0 px-3 py-1 rounded-full bg-amber-700 text-white font-bold hover:bg-amber-800 transition">অ্যাডমিন পিন</button>
+      <button type="button" onclick="requestAdminMode()" class="shrink-0 px-2.5 py-1 rounded-full bg-amber-700 text-white font-bold hover:bg-amber-800 transition">অ্যাডমিন পিন</button>
     </div>
 
     <!-- ==================== VIEW 1: DAILY ENTRY & DASHBOARD ==================== -->
-    <div id="view-daily" class="space-y-4">
+    <div id="view-daily" class="space-y-3">
 
-      <!-- Summary Cards -->
-      <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
-        <div onclick="openIncomeBreakdownModal()" class="card-soft p-3 sm:p-4 cursor-pointer hover:border-emerald-300 transition" title="ফ্ল্যাট অনুযায়ী আয় দেখতে ক্লিক করুন">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] sm:text-xs font-semibold text-gray-600">মোট আয়</span>
-            <div class="flex items-center gap-1">
-              <span id="card-income-pct" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#166543]">০%</span>
-              <span class="text-[10px] font-semibold text-[#166543]">▾</span>
-            </div>
+      <!-- Compact Summary Strip (Mobile-Friendly Horizontal Layout) -->
+      <section class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-3">
+        <div onclick="openIncomeBreakdownModal()" class="card-soft px-3 py-2 sm:p-3.5 cursor-pointer hover:border-emerald-300 transition flex sm:block items-center justify-between gap-2" title="ফ্ল্যাট অনুযায়ী আয় দেখতে ক্লিক করুন">
+          <div class="flex items-center gap-1.5 sm:justify-between">
+            <span class="text-xs font-bold text-gray-700">মোট আয়</span>
+            <span id="card-income-pct" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-[#166543]">০%</span>
           </div>
-          <p id="card-total-income" class="text-base sm:text-xl font-bold text-[#166543] mt-1">০ AED</p>
-          <p id="card-expected-income" class="text-[10px] sm:text-xs text-gray-500 mt-0.5">নির্ধারিত: ০ AED</p>
+          <div class="flex items-baseline gap-1.5 sm:block sm:mt-1 text-right sm:text-left">
+            <p id="card-total-income" class="text-sm sm:text-lg font-bold text-[#166543] leading-tight">০ AED</p>
+            <p id="card-expected-income" class="text-[11px] text-gray-600 leading-tight">নির্ধারিত: ০</p>
+          </div>
         </div>
 
-        <div onclick="openExpenseBreakdownModal()" class="card-soft p-3 sm:p-4 cursor-pointer hover:border-rose-300 transition" title="বিস্তারিত খরচ দেখতে ক্লিক করুন">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] sm:text-xs font-semibold text-gray-600">মোট ব্যয়</span>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">বিস্তারিত ▾</span>
+        <div onclick="openExpenseBreakdownModal()" class="card-soft px-3 py-2 sm:p-3.5 cursor-pointer hover:border-rose-300 transition flex sm:block items-center justify-between gap-2" title="বিস্তারিত খরচ দেখতে ক্লিক করুন">
+          <div class="flex items-center gap-1.5 sm:justify-between">
+            <span class="text-xs font-bold text-gray-700">মোট ব্যয়</span>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700">বিস্তারিত ▾</span>
           </div>
-          <p id="card-total-expense" class="text-base sm:text-xl font-bold text-rose-600 mt-1">০ AED</p>
-          <p id="card-expense-sub" class="text-[10px] sm:text-xs text-gray-500 mt-0.5">DEWA, ইন্টারনেট ও মেইনটেন্যান্স</p>
+          <div class="flex items-baseline gap-1.5 sm:block sm:mt-1 text-right sm:text-left">
+            <p id="card-total-expense" class="text-sm sm:text-lg font-bold text-rose-600 leading-tight">০ AED</p>
+            <p id="card-expense-sub" class="text-[11px] text-gray-600 leading-tight truncate max-w-[145px] sm:max-w-none">DEWA ও মেইনটে.</p>
+          </div>
         </div>
 
         <!-- Dynamic 3rd Card: Net Profit (Admin) OR Vacancy & Booking (Collector) -->
-        <div id="card-third" class="card-soft p-3 sm:p-4"></div>
+        <div id="card-third" class="card-soft px-3 py-2 sm:p-3.5"></div>
       </section>
 
       <!-- ADMIN ONLY: Dedicated Master Base Rent Payment Entry Card -->
-      <section id="admin-base-rent-section" class="hidden card-soft p-4 border-emerald-300 bg-gradient-to-br from-emerald-50/70 to-white">
-        <div class="flex items-center justify-between mb-3">
+      <section id="admin-base-rent-section" class="hidden card-soft p-3.5 border-emerald-300 bg-gradient-to-br from-emerald-50/70 to-white">
+        <div class="flex items-center justify-between mb-2.5">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-[#0f1714]">মূল ফ্ল্যাট ভাড়া পরিশোধ (অ্যাডমিন)</h2>
+            <h2 class="text-sm font-bold text-[#0f1714]">মূল ফ্ল্যাট ভাড়া পরিশোধ (অ্যাডমিন)</h2>
             <p class="text-[11px] text-gray-600">বাড়িওয়ালাকে প্রদেয় মাসিক ফ্ল্যাট ভাড়ার এন্ট্রি দিন</p>
           </div>
-          <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-[#166543]">শুধু অ্যাডমিন</span>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#166543]">শুধু অ্যাডমিন</span>
         </div>
-        <div id="base-rent-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div id="base-rent-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </section>
 
       <!-- Room Rent Collection Section -->
-      <section class="space-y-3">
+      <section class="space-y-2.5">
         <div class="flex items-center justify-between">
           <h2 class="text-sm sm:text-base font-bold text-[#0f1714]">রুম ভাড়া আদায়</h2>
-          <button type="button" id="btn-copy-prev-month" onclick="copyPreviousMonthRooms()" class="hidden text-xs font-semibold px-3 py-1.5 rounded-full bg-[#e3efe9] text-[#166543] hover:bg-[#d2e7dc] transition">
+          <button type="button" id="btn-copy-prev-month" onclick="copyPreviousMonthRooms()" class="hidden text-xs font-semibold px-3 py-1 rounded-full bg-[#e3efe9] text-[#166543] hover:bg-[#d2e7dc] transition">
             আগের মাস কপি
           </button>
         </div>
-        <div id="flats-rooms-container" class="space-y-3"></div>
+        <div id="flats-rooms-container" class="space-y-2.5"></div>
       </section>
 
       <!-- Expenses Section -->
-      <section class="space-y-3 pt-1">
-        <div class="card-soft p-4 flex items-center justify-between gap-3">
+      <section class="space-y-2.5 pt-1">
+        <div class="card-soft p-3.5 flex items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-[#0f1714]">খরচের হিসাব</h2>
+            <h2 class="text-sm font-bold text-[#0f1714]">খরচের হিসাব</h2>
             <p id="expense-compact-summary" class="text-xs text-gray-600 mt-0.5">DEWA, ইন্টারনেট ও মেইনটেন্যান্স পপআপে সেভ করুন</p>
           </div>
-          <button type="button" id="btn-open-expense-mgr" onclick="openExpenseManagerModal()" class="shrink-0 px-4 py-2.5 rounded-xl bg-[#166543] text-white text-xs sm:text-sm font-bold hover:bg-[#115236] transition">
+          <button type="button" id="btn-open-expense-mgr" onclick="openExpenseManagerModal()" class="shrink-0 px-3.5 py-2 rounded-xl bg-[#166543] text-white text-xs font-bold hover:bg-[#115236] transition">
             খরচ সেভ / দেখুন
           </button>
         </div>
@@ -488,14 +483,20 @@
               <span class="text-xs font-semibold text-amber-950">খালি হবে</span>
             </label>
           </div>
-          <div id="vacancy-fields" class="hidden grid grid-cols-2 gap-2 pt-1">
-            <div>
-              <label class="block text-[11px] font-semibold text-amber-900 mb-0.5">খালি হওয়ার তারিখ</label>
-              <input id="rent-vacate-date" type="text" placeholder="যেমন: ৩১ ডিসেম্বর" class="w-full px-2.5 py-1.5 text-xs bg-white border border-amber-300 rounded-lg focus:outline-none" />
+          <div id="vacancy-fields" class="hidden space-y-2 pt-1">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-amber-900 mb-0.5">খালি হওয়ার তারিখ</label>
+                <input id="rent-vacate-date" type="text" placeholder="যেমন: ৩১ ডিসেম্বর" class="w-full px-2.5 py-1.5 text-xs bg-white border border-amber-300 rounded-lg focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-amber-900 mb-0.5">ফেরতযোগ্য ডিপোজিট (AED)</label>
+                <input id="rent-deposit-refund" type="number" min="0" placeholder="০" class="w-full px-2.5 py-1.5 text-xs bg-white border border-amber-300 rounded-lg focus:outline-none" />
+              </div>
             </div>
             <div>
-              <label class="block text-[11px] font-semibold text-amber-900 mb-0.5">ফেরতযোগ্য ডিপোজিট (AED)</label>
-              <input id="rent-deposit-refund" type="number" min="0" placeholder="০" class="w-full px-2.5 py-1.5 text-xs bg-white border border-amber-300 rounded-lg focus:outline-none" />
+              <label class="block text-[11px] font-semibold text-amber-900 mb-0.5">ভাড়াটিয়া কার কাছে কনফার্ম করেছেন</label>
+              <input id="rent-vacate-confirmed-by" type="text" placeholder="কালেক্টরের নাম (স্বয়ংক্রিয়ভাবে বসবে)" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-amber-300 rounded-lg focus:outline-none" />
             </div>
           </div>
         </div>
@@ -529,6 +530,10 @@
                 <label class="block text-[11px] font-semibold text-sky-900 mb-0.5">ডিপোজিট জমা (AED)</label>
                 <input id="booking-deposit-amount" type="number" min="0" placeholder="০" class="w-full px-2.5 py-1.5 text-xs bg-white border border-sky-300 rounded-lg focus:outline-none" />
               </div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-sky-900 mb-0.5">বুকিং কে কনফার্ম করেছেন</label>
+              <input id="booking-confirmed-by" type="text" placeholder="কালেক্টরের নাম (স্বয়ংক্রিয়ভাবে বসবে)" class="w-full px-2.5 py-1.5 text-xs font-semibold bg-white border border-sky-300 rounded-lg focus:outline-none" />
             </div>
             <button type="button" onclick="sendBookingWhatsApp()" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition flex items-center justify-center gap-1.5">
               <span>WhatsApp-এ পাঠান ↗</span>
@@ -1088,15 +1093,15 @@
       if (!dot || !txt || !pill) return;
 
       if (mode === 'live') {
-        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-[#166543] shrink-0';
+        pill.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-[#166543] shrink-0';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse';
         txt.textContent = 'লাইভ';
       } else if (mode === 'syncing') {
-        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-800 shrink-0';
+        pill.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-800 shrink-0';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-sky-600';
         txt.textContent = 'সিঙ্ক হচ্ছে...';
       } else {
-        pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-900 shrink-0';
+        pill.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-900 shrink-0';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-600';
         txt.textContent = 'অফলাইন';
       }
@@ -1595,11 +1600,11 @@
       document.getElementById('past-month-lock-banner').classList.toggle('hidden', !lockedPast);
 
       document.getElementById('btn-collector').className = appState.role === 'collector'
-        ? 'px-3 py-1 rounded-full text-xs font-semibold transition bg-white text-[#0f1714] shadow-sm'
-        : 'px-3 py-1 rounded-full text-xs font-semibold transition text-gray-600 hover:text-gray-900';
+        ? 'px-2.5 py-0.5 rounded-full text-xs font-semibold transition bg-white text-[#0f1714] shadow-sm'
+        : 'px-2.5 py-0.5 rounded-full text-xs font-semibold transition text-gray-600 hover:text-gray-900';
       document.getElementById('btn-admin').className = appState.role === 'admin'
-        ? 'px-3 py-1 rounded-full text-xs font-semibold transition bg-[#166543] text-white shadow-sm'
-        : 'px-3 py-1 rounded-full text-xs font-semibold transition text-gray-600 hover:text-gray-900';
+        ? 'px-2.5 py-0.5 rounded-full text-xs font-semibold transition bg-[#166543] text-white shadow-sm'
+        : 'px-2.5 py-0.5 rounded-full text-xs font-semibold transition text-gray-600 hover:text-gray-900';
 
       document.getElementById('btn-admin-settings').classList.toggle('hidden', appState.role !== 'admin');
       document.getElementById('btn-toggle-report').textContent = appState.isReportView ? '← হিসাব পাতায় ফিরুন' : 'মাসিক রিপোর্ট';
@@ -1618,7 +1623,7 @@
       const pills = [{ id: 'all', label: 'সব ফ্ল্যাট' }, ...mObj.flats.map(f => ({ id: f.id, label: `ফ্ল্যাট ${f.number}` }))];
       filterBar.innerHTML = pills.map(p => {
         const active = appState.selectedFlatId === p.id;
-        return `<button type="button" onclick="selectFlat('${p.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-[#0f1714] text-white' : 'bg-[#e7ece9] text-gray-800 hover:bg-gray-300/70'}">${p.label}</button>`;
+        return `<button type="button" onclick="selectFlat('${p.id}')" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-[#0f1714] text-white' : 'bg-[#e7ece9] text-gray-800 hover:bg-gray-300/70'}">${p.label}</button>`;
       }).join('');
     }
 
@@ -1668,11 +1673,11 @@
 
       document.getElementById('card-income-pct').textContent = `${toBn(pct)}%`;
       document.getElementById('card-total-income').textContent = `${fmtAED(collectedTotal)} AED`;
-      document.getElementById('card-expected-income').textContent = `নির্ধারিত: ${fmtAED(expectedTotal)} AED`;
+      document.getElementById('card-expected-income').textContent = `নির্ধারিত: ${fmtAED(expectedTotal)}`;
       document.getElementById('card-total-expense').textContent = `${fmtAED(displayedTotalExpense)} AED`;
       document.getElementById('card-expense-sub').textContent = isAdmin
-        ? `মূল ভাড়া ${fmtAED(baseRentTotal)} + বিল ও খরচ ${fmtAED(operationalExpense)}`
-        : (appState.selectedFlatId === 'all' ? 'DEWA, ইন্টারনেট ও মেইনটেন্যান্স' : 'ফ্ল্যাটের DEWA ও মেইনটেন্যান্স');
+        ? `মূল ${fmtAED(baseRentTotal)} + বিল ${fmtAED(operationalExpense)}`
+        : (appState.selectedFlatId === 'all' ? 'DEWA, নেট ও মেইনটে.' : 'DEWA ও মেইনটে.');
 
       const compactSummary = document.getElementById('expense-compact-summary');
       if (compactSummary) {
@@ -1687,21 +1692,29 @@
       const thirdCard = document.getElementById('card-third');
       if (isAdmin) {
         thirdCard.innerHTML = `
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] sm:text-xs font-semibold text-gray-600">নিট লাভ</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#166543]">অ্যাডমিন</span>
+          <div class="flex sm:block items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 sm:justify-between">
+              <span class="text-xs font-bold text-gray-700">নিট লাভ</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-[#166543]">অ্যাডমিন</span>
+            </div>
+            <div class="flex items-baseline gap-1.5 sm:block sm:mt-1 text-right sm:text-left">
+              <p class="text-sm sm:text-lg font-bold ${netProfit >= 0 ? 'text-[#166543]' : 'text-rose-600'} leading-tight">${fmtAED(netProfit)} AED</p>
+              <p class="text-[11px] text-gray-600 leading-tight">আয় ${fmtAED(collectedTotal)} − ব্যয় ${fmtAED(finalAdminExpense)}</p>
+            </div>
           </div>
-          <p class="text-base sm:text-xl font-bold ${netProfit >= 0 ? 'text-[#166543]' : 'text-rose-600'} mt-1">${fmtAED(netProfit)} AED</p>
-          <p class="text-[10px] sm:text-xs text-gray-500 mt-0.5">আয় ${fmtAED(collectedTotal)} − চূড়ান্ত ব্যয় ${fmtAED(finalAdminExpense)}</p>
         `;
       } else {
         thirdCard.innerHTML = `
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-[11px] sm:text-xs font-semibold text-gray-600">খালি ও বুকিং</span>
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-900">বুকড: ${toBn(bookedCount)}</span>
+          <div class="flex sm:block items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 sm:justify-between">
+              <span class="text-xs font-bold text-gray-700">খালি ও বুকিং</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-900">বুকড: ${toBn(bookedCount)}</span>
+            </div>
+            <div class="flex items-center gap-2 sm:block sm:mt-1 text-right sm:text-left">
+              <p class="text-xs sm:text-base font-bold text-amber-800 leading-tight">${toBn(vacatingCount)} রুম খালি হবে</p>
+              <button type="button" onclick="openVacancyBookingList()" class="text-[11px] font-bold text-[#166543] hover:underline leading-tight">তালিকা ▸</button>
+            </div>
           </div>
-          <p class="text-sm sm:text-base font-bold text-amber-800 mt-1">${toBn(vacatingCount)} রুম খালি হবে</p>
-          <button type="button" onclick="openVacancyBookingList()" class="text-[11px] font-semibold text-[#166543] hover:underline mt-0.5 text-left">বিস্তারিত তালিকা দেখুন →</button>
         `;
       }
 
@@ -1715,8 +1728,8 @@
               <p class="text-[10px] text-gray-600">মূল ভাড়া (AED)</p>
             </div>
             <div class="flex items-center gap-1.5">
-              <input id="base-rent-inp-${f.id}" type="number" min="0" value="${f.baseRent || ''}" placeholder="০" onchange="updateBaseRentAmount('${f.id}', this.value)" class="w-20 px-2 py-1.5 text-xs font-bold text-right bg-[#f4f6f5] border border-gray-300 rounded-xl" />
-              <button type="button" onclick="toggleBaseRentPaid('${f.id}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${f.baseRentPaid ? 'bg-[#166543] text-white' : 'bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200'}">
+              <input id="base-rent-inp-${f.id}" type="number" min="0" value="${f.baseRent || ''}" placeholder="০" onchange="updateBaseRentAmount('${f.id}', this.value)" class="w-20 px-2 py-1 text-xs font-bold text-right bg-[#f4f6f5] border border-gray-300 rounded-xl" />
+              <button type="button" onclick="toggleBaseRentPaid('${f.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${f.baseRentPaid ? 'bg-[#166543] text-white' : 'bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200'}">
                 ${f.baseRentPaid ? 'পরিশোধিত ✓' : 'পরিশোধ করুন'}
               </button>
             </div>
@@ -1755,10 +1768,12 @@
           }
 
           if (r.vacatingNextMonth) {
-            statusBadges.push(`<button type="button" onclick="openBadgeDetails('${f.id}', '${r.id}', 'vacancy')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 transition flex items-center gap-1"><span>খালি হবে</span><span class="text-[9px]">▾</span></button>`);
+            const vacConf = getRoomVacateConfirmer(r);
+            statusBadges.push(`<button type="button" onclick="openBadgeDetails('${f.id}', '${r.id}', 'vacancy')" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 transition flex items-center gap-1"><span>খালি হবে (${vacConf})</span><span class="text-[9px]">▾</span></button>`);
           }
           if (r.bookedNextMonth) {
-            statusBadges.push(`<button type="button" onclick="openBadgeDetails('${f.id}', '${r.id}', 'booking')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-950 hover:bg-sky-200 transition flex items-center gap-1"><span>বুক হয়েছে</span><span class="text-[9px]">▾</span></button>`);
+            const bkConf = getRoomBookerConfirmer(r);
+            statusBadges.push(`<button type="button" onclick="openBadgeDetails('${f.id}', '${r.id}', 'booking')" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-950 hover:bg-sky-200 transition flex items-center gap-1"><span>বুক হয়েছে (${bkConf})</span><span class="text-[9px]">▾</span></button>`);
           }
 
           const hasEntry = (Number(r.paidRent) || 0) > 0 || (r.payments && r.payments.length > 0) || !!r.lastEntryAt;
@@ -1772,17 +1787,17 @@
           const btnClass = 'bg-[#e3efe9] text-[#166543] hover:bg-[#d2e7dc]';
 
           return `
-            <div class="py-3 border-b border-gray-200 last:border-b-0 flex items-center justify-between gap-2">
+            <div class="py-2.5 border-b border-gray-200 last:border-b-0 flex items-center justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-sm font-bold text-[#0f1714]">রুম ${toBn(r.roomNo)}</span>
                   ${statusBadges.join('')}
                 </div>
-                <p class="text-xs text-gray-700 mt-1">
+                <p class="text-xs text-gray-700 mt-0.5">
                   ভাড়া <span class="font-semibold text-[#0f1714]">${fmtAED(expRent)}</span> • আদায় <span class="font-bold text-[#166543]">${fmtAED(paidRent)}</span>${prevColl > 0 ? ` <span class="text-amber-800 font-semibold">(+বকেয়া ${fmtAED(prevColl)})</span>` : ''} • ডিপোজিট <span class="font-semibold text-[#0f1714]">${fmtAED(r.depositHeld)}</span>
                 </p>
               </div>
-              <button type="button" onclick="openRentModal('${f.id}', '${r.id}')" class="shrink-0 px-3.5 py-2 rounded-xl ${btnClass} text-xs font-bold transition">
+              <button type="button" onclick="openRentModal('${f.id}', '${r.id}')" class="shrink-0 px-3 py-1.5 rounded-xl ${btnClass} text-xs font-bold transition">
                 ${btnLabel}
               </button>
             </div>
@@ -1790,11 +1805,11 @@
         }).join('');
 
         return `
-          <div class="card-soft p-4">
-            <div class="flex items-center justify-between pb-2.5 border-b border-gray-200">
+          <div class="card-soft p-3.5">
+            <div class="flex items-center justify-between pb-2 border-b border-gray-200">
               <div class="flex items-center gap-2">
-                <h3 class="text-base font-bold text-[#0f1714]">ফ্ল্যাট ${f.number}</h3>
-                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-gray-200 text-gray-800">${toBn(f.rooms.length)} রুম</span>
+                <h3 class="text-sm sm:text-base font-bold text-[#0f1714]">ফ্ল্যাট ${f.number}</h3>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-200 text-gray-800">${toBn(f.rooms.length)} রুম</span>
               </div>
               <p class="text-xs sm:text-sm font-bold text-[#166543]">${fmtAED(fCollected)} <span class="text-gray-600 font-normal">/ ${fmtAED(fExpected)} AED</span></p>
             </div>
@@ -2629,29 +2644,58 @@
         `Booking Month: ${bookingMonthEn}`,
         `Monthly Rent: ${monthlyRent || 0} AED`,
         `Deposit Paid: ${depositPaid || 0} AED`,
-        `Collected By: ${collectorName}`,
+        `Confirmed By: ${collectorName || 'Admin'}`,
         ``,
-        ...HOUSE_RULES_EN,
-        ``,
-        `Welcome & Thank You!`
+        ...HOUSE_RULES_EN
       ].join('\n');
     }
 
-    function buildEnglishReceiptText(d) {
+    function buildEnglishReceiptText(data) {
       return [
-        `Thank you! Your room rent payment has been received.`,
+        `Rent Payment Receipt`,
+        `Month: ${data.monthEn}`,
+        `Flat: ${toEnDigits(data.flatNo)} | Room: ${toEnDigits(data.roomNo)}`,
+        `Type: ${data.typeEn}`,
+        `Paid Amount: ${data.amount} AED (${data.methodEn})`,
+        `Remaining Balance: ${data.remainingDue} AED`,
+        `Received By: ${data.collector}`,
         ``,
-        `Flat: ${toEnDigits(d.flatNo)} | Room: ${toEnDigits(d.roomNo)}`,
-        `Month: ${d.monthEn}`,
-        `Type: ${d.typeEn}`,
-        `Amount Paid: ${d.amount} AED (${d.methodEn})`,
-        `Remaining Due: ${d.remainingDue} AED`,
-        `Collected By: ${d.collector}`,
-        ``,
-        ...HOUSE_RULES_EN,
-        ``,
-        `Thank you for your timely payment!`
+        `Thank you for your payment!`
       ].join('\n');
+    }
+
+    function getRoomVacateConfirmer(room) {
+      if (room.vacatedConfirmedBy) return room.vacatedConfirmedBy;
+      if (Array.isArray(room.editHistory)) {
+        const eh = room.editHistory.find(e => e.text && e.text.includes('খালি'));
+        if (eh) {
+          const m = eh.text.match(/কনফার্ম করেছেন:\s*([^(\n]+)/) || eh.text.match(/কালেক্টর \(([^)]+)\)/);
+          if (m && m[1]) return m[1].trim();
+          if (eh.text.startsWith('Admin:')) return 'Admin';
+        }
+      }
+      if (Array.isArray(room.payments) && room.payments.length > 0) {
+        const lastP = room.payments[room.payments.length - 1];
+        if (lastP && lastP.collector) return lastP.collector;
+      }
+      return getCurrentActorName() || 'Admin';
+    }
+
+    function getRoomBookerConfirmer(room) {
+      if (room.bookedBy) return room.bookedBy;
+      if (Array.isArray(room.editHistory)) {
+        const eh = room.editHistory.find(e => e.text && e.text.includes('বুকিং'));
+        if (eh) {
+          const m = eh.text.match(/কনফার্ম করেছেন:\s*([^(\n]+)/) || eh.text.match(/কালেক্টর \(([^)]+)\)/);
+          if (m && m[1]) return m[1].trim();
+          if (eh.text.startsWith('Admin:')) return 'Admin';
+        }
+      }
+      if (Array.isArray(room.payments) && room.payments.length > 0) {
+        const lastP = room.payments[room.payments.length - 1];
+        if (lastP && lastP.collector) return lastP.collector;
+      }
+      return getCurrentActorName() || 'Admin';
     }
 
     function openBadgeDetails(flatId, roomId, type) {
@@ -2665,17 +2709,22 @@
       let html = '';
 
       if (room.vacatingNextMonth) {
+        const confirmerName = getRoomVacateConfirmer(room);
         html += `
-          <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-1">
+          <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-1.5">
             <p class="font-bold text-amber-950">রুম খালি হওয়ার তথ্য</p>
             <p class="text-amber-900">খালি হওয়ার তারিখ: <strong>${room.vacateDate || 'নির্ধারিত নয়'}</strong></p>
             <p class="text-amber-900">ফেরতযোগ্য ডিপোজিট: <strong>${fmtAED(room.depositRefund)} AED</strong></p>
-            ${room.vacatedConfirmedBy ? `<p class="text-amber-800 text-[11px] pt-0.5">কনফার্ম করেছেন: <strong>${room.vacatedConfirmedBy}</strong>${room.vacatedConfirmedDate ? ` (${room.vacatedConfirmedDate})` : ''}</p>` : ''}
+            <div class="pt-1.5 mt-1 border-t border-amber-300/80 flex items-center justify-between gap-2">
+              <span class="text-amber-900">কনফার্ম করেছেন:</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-200/80 text-amber-950 font-bold">${confirmerName}${room.vacatedConfirmedDate ? ` • ${room.vacatedConfirmedDate}` : ''}</span>
+            </div>
           </div>
         `;
       }
 
       if (room.bookedNextMonth) {
+        const bookerName = getRoomBookerConfirmer(room);
         html += `
           <div class="bg-sky-50 border border-sky-300 rounded-2xl p-3 space-y-1.5">
             <p class="font-bold text-sky-950">অগ্রিম বুকিংয়ের তথ্য</p>
@@ -2683,7 +2732,10 @@
             <p class="text-sky-900">WhatsApp নাম্বার: <strong>${room.bookingTenantPhone || 'দেওয়া হয়নি'}</strong></p>
             <p class="text-sky-900">নির্ধারিত ভাড়া: <strong>${fmtAED(room.bookingRent)} AED</strong></p>
             <p class="text-sky-900">ডিপোজিট জমা: <strong>${fmtAED(room.bookingDeposit)} AED</strong></p>
-            ${room.bookedBy ? `<p class="text-sky-800 text-[11px]">বুকিং কনফার্ম করেছেন: <strong>${room.bookedBy}</strong>${room.bookedDate ? ` (${room.bookedDate})` : ''}</p>` : ''}
+            <div class="pt-1.5 mt-1 border-t border-sky-300/80 flex items-center justify-between gap-2">
+              <span class="text-sky-900">বুকিং কনফার্ম করেছেন:</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-200/80 text-sky-950 font-bold">${bookerName}${room.bookedDate ? ` • ${room.bookedDate}` : ''}</span>
+            </div>
             ${room.bookingTenantPhone ? `
               <button type="button" onclick="sendDirectBookingWA('${flat.id}', '${room.id}')" class="w-full mt-1.5 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition">
                 WhatsApp-এ পাঠান ↗
@@ -2767,6 +2819,7 @@
           document.getElementById('rent-vacating-check').checked = !!room.vacatingNextMonth;
           document.getElementById('rent-vacate-date').value = room.vacateDate || '';
           document.getElementById('rent-deposit-refund').value = room.depositRefund || '';
+          document.getElementById('rent-vacate-confirmed-by').value = room.vacatedConfirmedBy || getCurrentActorName() || '';
           toggleVacancyFields();
 
           document.getElementById('rent-booked-check').checked = !!room.bookedNextMonth;
@@ -2774,6 +2827,7 @@
           document.getElementById('booking-tenant-phone').value = room.bookingTenantPhone || '';
           document.getElementById('booking-rent-amount').value = room.bookingRent || '';
           document.getElementById('booking-deposit-amount').value = room.bookingDeposit || '';
+          document.getElementById('booking-confirmed-by').value = room.bookedBy || getCurrentActorName() || '';
           toggleBookingFields();
 
           const histEl = document.getElementById('modal-payment-history');
@@ -2880,20 +2934,26 @@
         room.vacatingNextMonth = nowVacating;
         room.vacateDate = document.getElementById('rent-vacate-date').value.trim();
         room.depositRefund = Math.max(0, Number(document.getElementById('rent-deposit-refund').value) || 0);
+        const manualVacateConfirmer = document.getElementById('rent-vacate-confirmed-by').value.trim();
 
         const nowDateTime = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
 
-        if (nowVacating && (!wasVacating || !room.vacatedConfirmedBy)) {
-          room.vacatedConfirmedBy = collectorName;
-          room.vacatedConfirmedDate = nowDateTime;
-          pushNotif(`রুম খালি কনফার্ম: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} (তারিখ: ${room.vacateDate || 'নির্ধারিত নয়'}) • কনফার্ম করেছেন: ${collectorName}`, 'vacancy');
-          if (!Array.isArray(room.editHistory)) room.editHistory = [];
-          room.editHistory.unshift({
-            id: 'eh-vac-' + Date.now(),
-            text: `রুম খালি হওয়ার নোটিশ কনফার্ম করেছেন: ${collectorName} (তারিখ: ${room.vacateDate || 'নির্ধারিত নয়'})`,
-            time: nowDateTime
-          });
-        } else if (!nowVacating) {
+        if (nowVacating) {
+          const finalVacateConfirmer = manualVacateConfirmer || room.vacatedConfirmedBy || collectorName;
+          const isNewOrChangedConfirmer = !wasVacating || room.vacatedConfirmedBy !== finalVacateConfirmer;
+          room.vacatedConfirmedBy = finalVacateConfirmer;
+          if (!room.vacatedConfirmedDate) room.vacatedConfirmedDate = nowDateTime;
+
+          if (isNewOrChangedConfirmer) {
+            pushNotif(`রুম খালি কনফার্ম: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} (তারিখ: ${room.vacateDate || 'নির্ধারিত নয়'}) • ভাড়াটিয়া কনফার্ম করেছেন: ${finalVacateConfirmer}`, 'vacancy');
+            if (!Array.isArray(room.editHistory)) room.editHistory = [];
+            room.editHistory.unshift({
+              id: 'eh-vac-' + Date.now(),
+              text: `রুম খালি হওয়ার নোটিশ কনফার্ম করেছেন: ${finalVacateConfirmer} (এন্ট্রি: ${collectorName}, তারিখ: ${room.vacateDate || 'নির্ধারিত নয়'})`,
+              time: nowDateTime
+            });
+          }
+        } else {
           if (wasVacating) {
             pushNotif(`রুম খালি নোটিশ বাতিল: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} • ${collectorName}`, 'vacancy');
           }
@@ -2907,18 +2967,24 @@
         room.bookingTenantPhone = document.getElementById('booking-tenant-phone').value.trim();
         room.bookingRent = Math.max(0, Number(document.getElementById('booking-rent-amount').value) || 0);
         room.bookingDeposit = Math.max(0, Number(document.getElementById('booking-deposit-amount').value) || 0);
+        const manualBookingConfirmer = document.getElementById('booking-confirmed-by').value.trim();
 
-        if (nowBooked && (!wasBooked || !room.bookedBy)) {
-          room.bookedBy = collectorName;
-          room.bookedDate = nowDateTime;
-          pushNotif(`রুম বুকিং কনফার্ম: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} • ভাড়াটিয়া: ${room.bookingTenantName || '-'} • কনফার্ম করেছেন: ${collectorName}`, 'booking');
-          if (!Array.isArray(room.editHistory)) room.editHistory = [];
-          room.editHistory.unshift({
-            id: 'eh-bk-' + Date.now(),
-            text: `অগ্রিম বুকিং কনফার্ম করেছেন: ${collectorName} (ভাড়াটিয়া: ${room.bookingTenantName || '-'}, ডিপোজিট: ${fmtAED(room.bookingDeposit)} AED)`,
-            time: nowDateTime
-          });
-        } else if (!nowBooked) {
+        if (nowBooked) {
+          const finalBookingConfirmer = manualBookingConfirmer || room.bookedBy || collectorName;
+          const isNewOrChangedBooker = !wasBooked || room.bookedBy !== finalBookingConfirmer;
+          room.bookedBy = finalBookingConfirmer;
+          if (!room.bookedDate) room.bookedDate = nowDateTime;
+
+          if (isNewOrChangedBooker) {
+            pushNotif(`রুম বুকিং কনফার্ম: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} • ভাড়াটিয়া: ${room.bookingTenantName || '-'} • কনফার্ম করেছেন: ${finalBookingConfirmer}`, 'booking');
+            if (!Array.isArray(room.editHistory)) room.editHistory = [];
+            room.editHistory.unshift({
+              id: 'eh-bk-' + Date.now(),
+              text: `অগ্রিম বুকিং কনফার্ম করেছেন: ${finalBookingConfirmer} (ভাড়াটিয়া: ${room.bookingTenantName || '-'}, ডিপোজিট: ${fmtAED(room.bookingDeposit)} AED)`,
+              time: nowDateTime
+            });
+          }
+        } else {
           if (wasBooked) {
             pushNotif(`রুম বুকিং বাতিল: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} • ${collectorName}`, 'booking');
           }
@@ -3050,6 +3116,7 @@
       const phone = document.getElementById('booking-tenant-phone').value.trim();
       const bRent = Number(document.getElementById('booking-rent-amount').value) || 0;
       const bDep = Number(document.getElementById('booking-deposit-amount').value) || 0;
+      const bConfirmer = (document.getElementById('booking-confirmed-by')?.value || '').trim() || getCurrentActorName() || 'Admin';
 
       const msg = buildEnglishBookingText({
         tenantName: name,
@@ -3058,7 +3125,7 @@
         bookingMonthEn: formatMonthEn(getNextMonthKey(appState.selectedMonthKey)),
         monthlyRent: bRent,
         depositPaid: bDep,
-        collectorName: getCurrentActorName() || 'Admin'
+        collectorName: bConfirmer
       });
 
       openWhatsAppWithText(phone, msg);
@@ -3643,7 +3710,7 @@
           });
 
           if (r.bookedNextMonth) {
-            const who = (r.bookedBy && !IGNORED_NAMES.has(r.bookedBy)) ? r.bookedBy : 'Admin';
+            const who = getRoomBookerConfirmer(r);
             collectorNamesSet.add(who);
             allBookings.push({
               flatId: f.id,
@@ -3660,7 +3727,7 @@
           }
 
           if (r.vacatingNextMonth) {
-            const who = (r.vacatedConfirmedBy && !IGNORED_NAMES.has(r.vacatedConfirmedBy)) ? r.vacatedConfirmedBy : 'Admin';
+            const who = getRoomVacateConfirmer(r);
             collectorNamesSet.add(who);
             allVacancies.push({
               flatId: f.id,
