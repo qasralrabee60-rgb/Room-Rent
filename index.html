@@ -396,7 +396,7 @@
       <div class="grid grid-cols-3 gap-2 bg-[#f6f8f7] p-3 rounded-2xl text-center">
         <div>
           <p class="text-[11px] text-gray-500">নির্ধারিত ভাড়া</p>
-          <p id="modal-expected-val" class="text-sm font-bold text-[#14261e]">১,৪০০</p>
+          <p id="modal-expected-val" class="text-sm font-bold text-[#14261e]">০</p>
         </div>
         <div>
           <p class="text-[11px] text-gray-500">ইতিমধ্যে আদায়</p>
@@ -404,7 +404,7 @@
         </div>
         <div>
           <p class="text-[11px] text-gray-500">চলতি বাকি</p>
-          <p id="modal-due-val" class="text-sm font-bold text-rose-600">১,৪০০</p>
+          <p id="modal-due-val" class="text-sm font-bold text-rose-600">০</p>
         </div>
       </div>
 
@@ -429,7 +429,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-700 mb-1">জমার পরিমাণ (AED)</label>
-            <input id="rent-amount-input" type="number" min="0" placeholder="১৪০০" class="w-full px-3 py-2 text-sm font-bold bg-[#f4f6f5] border border-gray-200 rounded-xl focus:outline-none focus:border-[#166543]" />
+            <input id="rent-amount-input" type="number" min="0" placeholder="০" class="w-full px-3 py-2 text-sm font-bold bg-[#f4f6f5] border border-gray-200 rounded-xl focus:outline-none focus:border-[#166543]" />
           </div>
         </div>
 
@@ -443,14 +443,14 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-700 mb-1">মাসিক নির্ধারিত ভাড়া</label>
-            <input id="rent-expected-input" type="number" min="0" class="w-full px-3 py-2 text-sm font-semibold bg-[#f4f6f5] border border-gray-200 rounded-xl focus:outline-none focus:border-[#166543]" />
+            <input id="rent-expected-input" type="number" min="0" placeholder="০" class="w-full px-3 py-2 text-sm font-semibold bg-[#f4f6f5] border border-gray-200 rounded-xl focus:outline-none focus:border-[#166543]" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-gray-100">
           <div>
             <label class="block text-xs font-semibold text-gray-700 mb-1">বর্তমান ভাড়াটিয়ার ডিপোজিট</label>
-            <input id="rent-deposit-input" type="number" min="0" placeholder="৫০০" class="w-full px-3 py-2 text-sm font-semibold bg-[#f4f6f5] border border-gray-200 rounded-xl focus:outline-none focus:border-[#166543]" />
+            <input id="rent-deposit-input" type="number" min="0" placeholder="০" class="w-full px-3 py-2 text-sm font-semibold bg-[#f4f6f5] border border-gray-200 rounded-xl focus:outline-none focus:border-[#166543]" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-gray-700 mb-1">ভাড়াটিয়ার WhatsApp নাম্বার</label>
@@ -474,7 +474,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-medium text-amber-800 mb-0.5">ফেরতযোগ্য ডিপোজিট (AED)</label>
-              <input id="rent-deposit-refund" type="number" min="0" placeholder="৫০০" class="w-full px-2.5 py-1.5 text-xs bg-white border border-amber-200 rounded-lg focus:outline-none" />
+              <input id="rent-deposit-refund" type="number" min="0" placeholder="০" class="w-full px-2.5 py-1.5 text-xs bg-white border border-amber-200 rounded-lg focus:outline-none" />
             </div>
           </div>
         </div>
@@ -502,11 +502,11 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[11px] font-medium text-sky-800 mb-0.5">বুকিং ভাড়া (AED)</label>
-                <input id="booking-rent-amount" type="number" min="0" placeholder="১৪৫০" class="w-full px-2.5 py-1.5 text-xs bg-white border border-sky-200 rounded-lg focus:outline-none" />
+                <input id="booking-rent-amount" type="number" min="0" placeholder="০" class="w-full px-2.5 py-1.5 text-xs bg-white border border-sky-200 rounded-lg focus:outline-none" />
               </div>
               <div>
                 <label class="block text-[11px] font-medium text-sky-800 mb-0.5">ডিপোজিট জমা (AED)</label>
-                <input id="booking-deposit-amount" type="number" min="0" placeholder="৫০০" class="w-full px-2.5 py-1.5 text-xs bg-white border border-sky-200 rounded-lg focus:outline-none" />
+                <input id="booking-deposit-amount" type="number" min="0" placeholder="০" class="w-full px-2.5 py-1.5 text-xs bg-white border border-sky-200 rounded-lg focus:outline-none" />
               </div>
             </div>
             <button type="button" onclick="sendBookingWhatsApp()" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition flex items-center justify-center gap-1.5">
@@ -600,7 +600,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">টাকার পরিমাণ (AED)</label>
-          <input id="maint-amount-input" type="number" min="0" placeholder="১৫০" class="w-full px-3 py-2.5 text-sm font-bold bg-[#f4f6f5] border border-gray-200 rounded-xl focus:outline-none focus:border-[#166543]" />
+          <input id="maint-amount-input" type="number" min="0" placeholder="০" class="w-full px-3 py-2.5 text-sm font-bold bg-[#f4f6f5] border border-gray-200 rounded-xl focus:outline-none focus:border-[#166543]" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-1">খরচের বিল / রসিদের ছবি (ঐচ্ছিক)</label>
@@ -693,7 +693,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-0.5">ইউজার আইডি (ইংরেজিতে)</label>
-          <input id="col-reg-user" type="text" placeholder="যেমন: kamal" class="w-full px-3 py-2 text-sm bg-[#f4f6f5] border border-gray-200 rounded-xl focus:outline-none" />
+          <input id="col-reg-user" type="text" placeholder="ইউজার আইডি লিখুন" class="w-full px-3 py-2 text-sm bg-[#f4f6f5] border border-gray-200 rounded-xl focus:outline-none" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-gray-700 mb-0.5">নিজের গোপন পাসওয়ার্ড সেট করুন</label>
@@ -724,9 +724,9 @@
         <div class="bg-[#f6f8f7] p-3 rounded-2xl space-y-2">
           <p class="text-xs font-bold text-[#14261e]">নতুন ফ্ল্যাট যোগ করুন (পিন সুরক্ষিত)</p>
           <div class="grid grid-cols-3 gap-2">
-            <input id="new-flat-num" type="text" placeholder="ফ্ল্যাট নং (৩০১)" class="px-2.5 py-2 text-xs bg-white border border-gray-200 rounded-xl" />
-            <input id="new-flat-rooms" type="number" min="1" max="30" placeholder="রুম সংখ্যা (৮)" class="px-2.5 py-2 text-xs bg-white border border-gray-200 rounded-xl" />
-            <input id="new-flat-rent" type="number" min="0" placeholder="রুম ভাড়া (১৪০০)" class="px-2.5 py-2 text-xs bg-white border border-gray-200 rounded-xl" />
+            <input id="new-flat-num" type="text" placeholder="ফ্ল্যাট নং" class="px-2.5 py-2 text-xs bg-white border border-gray-200 rounded-xl" />
+            <input id="new-flat-rooms" type="number" min="1" max="30" placeholder="রুম সংখ্যা" class="px-2.5 py-2 text-xs bg-white border border-gray-200 rounded-xl" />
+            <input id="new-flat-rent" type="number" min="0" placeholder="রুম ভাড়া (AED)" class="px-2.5 py-2 text-xs bg-white border border-gray-200 rounded-xl" />
           </div>
           <button type="button" onclick="requestAddFlatWithPin()" class="w-full py-2 rounded-xl bg-[#166543] text-white text-xs font-bold hover:bg-[#115236] transition">+ নতুন ফ্ল্যাট যোগ করুন</button>
         </div>
@@ -817,7 +817,7 @@
             <p id="internet-per-flat-label" class="text-[11px] text-gray-500 mt-0.5">সব ফ্ল্যাটের সামগ্রিক খরচে যোগ হবে</p>
           </div>
           <div class="flex items-center gap-2">
-            <input id="internet-bill-input" type="number" min="0" placeholder="৪০০" class="w-24 px-3 py-2 text-sm font-bold text-right bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-[#166543]" />
+            <input id="internet-bill-input" type="number" min="0" placeholder="০" class="w-24 px-3 py-2 text-sm font-bold text-right bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-[#166543]" />
             <button type="button" onclick="saveInternetBill()" class="px-3.5 py-2 rounded-xl bg-[#166543] text-white text-xs font-semibold hover:bg-[#115236] transition">সেভ</button>
           </div>
         </div>
@@ -918,14 +918,14 @@
     }
 
     const INITIAL_FLATS_CONFIG = [
-      { id: 'f106', number: '১০৬', roomCount: 8, defaultRent: 1400, baseRent: 8500 },
-      { id: 'f202', number: '২০২', roomCount: 11, defaultRent: 1350, baseRent: 11000 },
-      { id: 'f204', number: '২০৪', roomCount: 13, defaultRent: 1350, baseRent: 12500 },
-      { id: 'f205', number: '২০৫', roomCount: 13, defaultRent: 1350, baseRent: 12500 },
-      { id: 'f206', number: '২০৬', roomCount: 9, defaultRent: 1350, baseRent: 9200 },
-      { id: 'f207', number: '২০৭', roomCount: 11, defaultRent: 1350, baseRent: 11000 },
-      { id: 'f208', number: '২০৮', roomCount: 13, defaultRent: 1350, baseRent: 12500 },
-      { id: 'f601', number: '৬০১', roomCount: 13, defaultRent: 1350, baseRent: 12500 }
+      { id: 'f106', number: '১০৬', roomCount: 8, defaultRent: 0, baseRent: 0 },
+      { id: 'f202', number: '২০২', roomCount: 11, defaultRent: 0, baseRent: 0 },
+      { id: 'f204', number: '২০৪', roomCount: 13, defaultRent: 0, baseRent: 0 },
+      { id: 'f205', number: '২০৫', roomCount: 13, defaultRent: 0, baseRent: 0 },
+      { id: 'f206', number: '২০৬', roomCount: 9, defaultRent: 0, baseRent: 0 },
+      { id: 'f207', number: '২০৭', roomCount: 11, defaultRent: 0, baseRent: 0 },
+      { id: 'f208', number: '২০৮', roomCount: 13, defaultRent: 0, baseRent: 0 },
+      { id: 'f601', number: '৬০১', roomCount: 13, defaultRent: 0, baseRent: 0 }
     ];
 
     let appState = {
@@ -1088,9 +1088,9 @@
           rooms.push({
             id: `${fc.id}-r${i}`,
             roomNo: String(i),
-            expectedRent: fc.defaultRent,
+            expectedRent: Number(fc.defaultRent) || 0,
             paidRent: 0,
-            depositHeld: 500,
+            depositHeld: 0,
             tenantPhone: '',
             vacatingNextMonth: false,
             vacateDate: '',
@@ -1108,7 +1108,7 @@
         return {
           id: fc.id,
           number: fc.number,
-          baseRent: fc.baseRent,
+          baseRent: Number(fc.baseRent) || 0,
           baseRentPaid: false,
           dewaBill: 0,
           dewaPaidBy: '',
@@ -1165,7 +1165,7 @@
 
     function saveState() {
       try {
-        localStorage.setItem('dubai_room_rent_v5', JSON.stringify(appState));
+        localStorage.setItem('dubai_room_rent_v6', JSON.stringify(appState));
       } catch (e) {}
       syncToCloud();
     }
@@ -1176,17 +1176,29 @@
       if (appState.activeCollector && (DEMO_NAMES.has(appState.activeCollector.id) || DEMO_NAMES.has(appState.activeCollector.name))) {
         appState.activeCollector = null;
       }
+      (appState.flatsConfig || []).forEach(fc => {
+        if (fc.defaultRent === 1400 || fc.defaultRent === 1350) fc.defaultRent = 0;
+        if ([8500, 9200, 11000, 12500].includes(fc.baseRent)) fc.baseRent = 0;
+      });
       Object.keys(appState.months || {}).forEach(mKey => {
         const mo = appState.months[mKey];
         if (!mo) return;
         let hasDemoOnly = false;
         (mo.flats || []).forEach(f => {
+          if ([8500, 9200, 11000, 12500].includes(f.baseRent) && !f.baseRentPaid) {
+            f.baseRent = 0;
+          }
           (f.rooms || []).forEach(r => {
             if (r.bookingTenantName === 'হাসান' || r.bookedBy === 'রহিম' || r.bookingTenantPhone === '0501234567') {
               hasDemoOnly = true;
             }
             if (Array.isArray(r.payments) && r.payments.some(p => p.collector === 'রহিম' || p.collector === 'অজানা')) {
               hasDemoOnly = true;
+            }
+            const untouchedRoom = (Number(r.paidRent) || 0) === 0 && (!r.payments || r.payments.length === 0) && !r.lastEntryAt;
+            if (untouchedRoom) {
+              if (r.expectedRent === 1400 || r.expectedRent === 1350) r.expectedRent = 0;
+              if (r.depositHeld === 500) r.depositHeld = 0;
             }
           });
         });
@@ -1198,7 +1210,7 @@
 
     function loadLocalCache() {
       try {
-        const raw = localStorage.getItem('dubai_room_rent_v5');
+        const raw = localStorage.getItem('dubai_room_rent_v6');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.months) {
@@ -1286,7 +1298,7 @@
 
               cleanDemoArtifacts();
               getMonthObj(appState.selectedMonthKey);
-              localStorage.setItem('dubai_room_rent_v5', JSON.stringify(appState));
+              localStorage.setItem('dubai_room_rent_v6', JSON.stringify(appState));
 
               if (!isInputFocused()) {
                 renderAll();
@@ -1679,7 +1691,7 @@
               <p class="text-[10px] text-gray-500">মূল ভাড়া (AED)</p>
             </div>
             <div class="flex items-center gap-1.5">
-              <input id="base-rent-inp-${f.id}" type="number" min="0" value="${f.baseRent}" onchange="updateBaseRentAmount('${f.id}', this.value)" class="w-20 px-2 py-1.5 text-xs font-bold text-right bg-[#f4f6f5] border border-gray-200 rounded-xl" />
+              <input id="base-rent-inp-${f.id}" type="number" min="0" value="${f.baseRent || ''}" placeholder="০" onchange="updateBaseRentAmount('${f.id}', this.value)" class="w-20 px-2 py-1.5 text-xs font-bold text-right bg-[#f4f6f5] border border-gray-200 rounded-xl" />
               <button type="button" onclick="toggleBaseRentPaid('${f.id}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition ${f.baseRentPaid ? 'bg-[#166543] text-white' : 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'}">
                 ${f.baseRentPaid ? 'পরিশোধিত ✓' : 'পরিশোধ করুন'}
               </button>
@@ -1810,7 +1822,7 @@
         const hasInet = !!mObj.internetUpdatedAt;
         const remInetMins = hasInet ? getRemainingEditMinutes(mObj.internetUpdatedAt) : 0;
         const inetLocked = lockedPast || (!isAdmin && hasInet && remInetMins === 0);
-        intInp.value = mObj.internetBill || 0;
+        intInp.value = mObj.internetBill || '';
         intInp.disabled = inetLocked;
         const inetSaveBtn = internetCard.querySelector('button');
         if (inetSaveBtn) {
@@ -2476,7 +2488,7 @@
     function requestAddFlatWithPin() {
       const numRaw = document.getElementById('new-flat-num').value.trim();
       const rCount = Math.max(1, Math.min(30, Number(document.getElementById('new-flat-rooms').value) || 0));
-      const dRent = Math.max(0, Number(document.getElementById('new-flat-rent').value) || 1350);
+      const dRent = Math.max(0, Number(document.getElementById('new-flat-rent').value) || 0);
       if (!numRaw || rCount <= 0) {
         showToast('ফ্ল্যাট নাম্বার ও রুম সংখ্যা দিন');
         return;
@@ -2484,7 +2496,7 @@
       openPinModal('নতুন ফ্ল্যাট নিশ্চিত করুন', 'নতুন ফ্ল্যাট যোগ করতে অ্যাডমিন পিন দিন', () => {
         const newId = 'f' + Date.now();
         const bnNum = toBn(numRaw);
-        appState.flatsConfig.push({ id: newId, number: bnNum, roomCount: rCount, defaultRent: dRent, baseRent: 10000 });
+        appState.flatsConfig.push({ id: newId, number: bnNum, roomCount: rCount, defaultRent: dRent, baseRent: 0 });
         Object.values(appState.months).forEach(mo => {
           const rooms = [];
           for (let i = 1; i <= rCount; i++) {
@@ -2493,7 +2505,7 @@
               roomNo: String(i),
               expectedRent: dRent,
               paidRent: 0,
-              depositHeld: 500,
+              depositHeld: 0,
               tenantPhone: '',
               vacatingNextMonth: false,
               vacateDate: '',
@@ -2508,7 +2520,7 @@
               payments: []
             });
           }
-          mo.flats.push({ id: newId, number: bnNum, baseRent: 10000, baseRentPaid: false, dewaBill: 0, dewaPaidBy: '', rooms });
+          mo.flats.push({ id: newId, number: bnNum, baseRent: 0, baseRentPaid: false, dewaBill: 0, dewaPaidBy: '', rooms });
         });
         document.getElementById('new-flat-num').value = '';
         document.getElementById('new-flat-rooms').value = '';
@@ -2535,9 +2547,9 @@
             fl.rooms.push({
               id: `${flatId}-r${nextCount}`,
               roomNo: String(nextCount),
-              expectedRent: fc.defaultRent,
+              expectedRent: Number(fc.defaultRent) || 0,
               paidRent: 0,
-              depositHeld: 500,
+              depositHeld: 0,
               tenantPhone: '',
               vacatingNextMonth: false,
               vacateDate: '',
@@ -2719,8 +2731,8 @@
 
           document.getElementById('rent-entry-type').value = 'current';
           document.getElementById('rent-amount-input').value = curDue > 0 ? curDue : '';
-          document.getElementById('rent-expected-input').value = room.expectedRent;
-          document.getElementById('rent-deposit-input').value = room.depositHeld || 0;
+          document.getElementById('rent-expected-input').value = room.expectedRent || '';
+          document.getElementById('rent-deposit-input').value = room.depositHeld || '';
           document.getElementById('rent-tenant-phone-input').value = room.tenantPhone || room.bookingTenantPhone || '';
 
           document.getElementById('rent-vacating-check').checked = !!room.vacatingNextMonth;
@@ -3521,7 +3533,7 @@
       m.classList.remove('flex');
     }
 
-    // ==================== COLLECTOR LEDGER & SETTLEMENT (১ ক্লিকে কালেক্টর হিসাব) ====================
+    // ==================== COLLECTOR LEDGER & SETTLEMENT ====================
     function getCollectorMonthActivity(mObj) {
       const IGNORED_NAMES = new Set(['c1', 'collector1', 'প্রধান কালেক্টর', 'রহিম', 'অজানা', '']);
       const collectorNamesSet = new Set();
