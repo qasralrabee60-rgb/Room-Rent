@@ -185,8 +185,9 @@
         </div>
 
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="openCollectorLedgerModal()" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-950 border border-sky-300/80 hover:bg-sky-200/70 transition">
-            কালেক্টর হিসাব
+          <button type="button" onclick="openCollectorLedgerModal()" class="relative px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-100 text-sky-950 border border-sky-300/80 hover:bg-sky-200/70 transition flex items-center gap-1">
+            <span>কালেক্টর হিসাব</span>
+            <span id="pending-handover-dot" class="hidden px-1.5 py-0.2 rounded-full bg-amber-600 text-white text-[10px] font-bold">০</span>
           </button>
           <button type="button" id="btn-toggle-report" onclick="toggleReportView()" class="px-3 py-1 rounded-full text-xs font-semibold bg-[#e3efe9] text-[#166543] hover:bg-[#d2e7dc] transition">
             মাসিক রিপোর্ট
@@ -497,7 +498,7 @@
             <label class="block text-xs font-semibold text-gray-800 mb-1">মাধ্যম</label>
             <select id="rent-method-input" class="w-full px-3 py-2.5 text-xs font-semibold bg-[#f4f6f5] border border-gray-300 rounded-xl focus:outline-none">
               <option value="নগদ">নগদ (Cash)</option>
-              <option value="ব্যাংক">ব্যাংক ট্রান্সফার</option>
+              <option value="ব্যাংক">ব্যাংক / অ্যাকাউন্ট</option>
             </select>
           </div>
           <div>
@@ -954,6 +955,20 @@
       </div>
 
       <div id="collector-ledger-list-container" class="space-y-2 max-h-64 overflow-y-auto pr-0.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 12B: CASH & ACCOUNT HANDOVER BREAKDOWN POPUP (BOTH ADMIN & COLLECTOR) ==================== -->
+  <div id="handover-breakdown-modal" class="fixed inset-0 z-[80] hidden items-center justify-center modal-backdrop p-4 no-print">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-2.5">
+        <div>
+          <h3 id="ho-breakdown-title" class="text-base font-bold text-[#0f1714]">ক্যাশ ও অ্যাকাউন্ট জমা বিস্তারিত</h3>
+          <p id="ho-breakdown-subtitle" class="text-[11px] text-gray-600">ডিসেম্বর ২০২৬</p>
+        </div>
+        <button type="button" onclick="closeHandoverBreakdownModal()" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-800">✕</button>
+      </div>
+      <div id="ho-breakdown-body" class="space-y-3 text-xs"></div>
     </div>
   </div>
 
@@ -1586,6 +1601,12 @@
                 if (!document.getElementById('settings-modal').classList.contains('hidden')) {
                   renderSettingsContent();
                 }
+                if (!document.getElementById('collector-ledger-modal').classList.contains('hidden')) {
+                  renderCollectorLedgerModal();
+                }
+                if (!document.getElementById('handover-breakdown-modal').classList.contains('hidden')) {
+                  renderHandoverBreakdownModal();
+                }
               } else {
                 renderHeader();
               }
@@ -1881,7 +1902,19 @@
         badge.classList.add('hidden');
       }
 
-      const visibleFlats = getVisibleFlats();
+      const mObj = getMonthObj();
+      const pendingOrders = (mObj.collectorHandovers || []).filter(h => (h.status || 'confirmed') === 'pending');
+      const hoBadge = document.getElementById('pending-handover-dot');
+      if (hoBadge) {
+        if (pendingOrders.length > 0) {
+          hoBadge.textContent = toBn(pendingOrders.length);
+          hoBadge.classList.remove('hidden');
+        } else {
+          hoBadge.classList.add('hidden');
+        }
+      }
+
+      const visibleFlats = getVisibleFlats(mObj);
       if (appState.selectedFlatId !== 'all' && !visibleFlats.some(f => f.id === appState.selectedFlatId)) {
         appState.selectedFlatId = 'all';
       }
@@ -3580,7 +3613,7 @@
         <div class="flex justify-between"><span>মাস:</span><strong class="text-[#0f1714]">${data.monthEn}</strong></div>
         <div class="flex justify-between"><span>ফ্ল্যাট ও রুম:</span><strong class="text-[#0f1714]">ফ্ল্যাট ${data.flatNo} • রুম ${toBn(data.roomNo)}</strong></div>
         <div class="flex justify-between"><span>ধরন:</span><strong class="text-[#0f1714]">${data.typeEn === 'Previous Month Due Clearance' ? 'বকেয়া আদায়' : 'নিয়মিত ভাড়া'}</strong></div>
-        <div class="flex justify-between"><span>জমা:</span><strong class="text-[#166543]">${fmtAED(data.amount)} AED (${data.methodEn === 'Bank Transfer' ? 'ব্যাংক' : 'নগদ'})</strong></div>
+        <div class="flex justify-between"><span>জমা:</span><strong class="text-[#166543]">${fmtAED(data.amount)} AED (${data.methodEn === 'Bank Transfer' ? 'ব্যাংক / অ্যাকাউন্ট' : 'নগদ'})</strong></div>
         <div class="flex justify-between"><span>অবশিষ্ট বাকি:</span><strong class="${data.remainingDue > 0 ? 'text-rose-600' : 'text-[#166543]'}">${fmtAED(data.remainingDue)} AED</strong></div>
         <div class="flex justify-between"><span>কালেক্টর:</span><strong class="text-[#0f1714]">${data.collector}</strong></div>
       `;
@@ -4193,7 +4226,27 @@
       m.classList.remove('flex');
     }
 
-    // ==================== COLLECTOR LEDGER & SETTLEMENT ====================
+    // ==================== COLLECTOR LEDGER, HANDOVER ORDER & ADMIN CONFIRMATION ====================
+    function isBankChannel(methodOrChannel) {
+      const val = String(methodOrChannel || '').toLowerCase();
+      return val.includes('ব্যাংক') || val.includes('অ্যাকাউন্ট') || val.includes('bank') || val.includes('account');
+    }
+
+    function normalizeHandoverItem(h) {
+      const status = h.status || 'confirmed';
+      const channel = isBankChannel(h.channel || h.method) ? 'ব্যাংক / অ্যাকাউন্ট' : 'নগদ (Cash)';
+      return {
+        ...h,
+        status,
+        channel,
+        amount: Number(h.amount) || 0,
+        note: h.note || (channel === 'ব্যাংক / অ্যাকাউন্ট' ? 'ব্যাংক / অ্যাকাউন্ট জমা' : 'নগদ জমা'),
+        requestedAt: h.requestedAt || h.date || '',
+        confirmedBy: h.confirmedBy || (status === 'confirmed' ? 'Admin' : ''),
+        confirmedAt: h.confirmedAt || (status === 'confirmed' ? (h.date || '') : '')
+      };
+    }
+
     function getCollectorMonthActivity(mObj) {
       const IGNORED_NAMES = new Set(['c1', 'collector1', 'প্রধান কালেক্টর', 'রহিম', 'অজানা', '']);
       const visibleFlats = getVisibleFlats(mObj);
@@ -4310,6 +4363,12 @@
       });
 
       if (!Array.isArray(mObj.collectorHandovers)) mObj.collectorHandovers = [];
+      const normalizedHandovers = mObj.collectorHandovers.map(normalizeHandoverItem);
+      normalizedHandovers.forEach(h => {
+        if (h.collector && !IGNORED_NAMES.has(h.collector)) {
+          collectorNamesSet.add(h.collector);
+        }
+      });
 
       return {
         collectorNames: Array.from(collectorNamesSet),
@@ -4317,7 +4376,7 @@
         allExpenses,
         allBookings,
         allVacancies,
-        handovers: mObj.collectorHandovers
+        handovers: normalizedHandovers
       };
     }
 
@@ -4377,12 +4436,16 @@
       const vacancies = allVacancies.filter(filterByWho);
       const myHandovers = handovers.filter(h => selectedLedgerCollector === 'all' || h.collector === selectedLedgerCollector);
 
+      const confirmedHandovers = myHandovers.filter(h => h.status === 'confirmed');
+      const pendingHandovers = myHandovers.filter(h => h.status === 'pending');
+
       const totalRentCollected = payments.reduce((s, p) => s + p.amount, 0);
-      const cashRentCollected = payments.filter(p => p.method !== 'ব্যাংক').reduce((s, p) => s + p.amount, 0);
-      const bankRentCollected = payments.filter(p => p.method === 'ব্যাংক').reduce((s, p) => s + p.amount, 0);
+      const cashRentCollected = payments.filter(p => !isBankChannel(p.method)).reduce((s, p) => s + p.amount, 0);
+      const bankRentCollected = payments.filter(p => isBankChannel(p.method)).reduce((s, p) => s + p.amount, 0);
       const totalBookingDeposit = bookings.reduce((s, b) => s + b.bookingDeposit, 0);
       const totalExpensePaid = expenses.reduce((s, e) => s + e.amount, 0);
-      const totalHandedOver = myHandovers.reduce((s, h) => s + (Number(h.amount) || 0), 0);
+      const totalHandedOver = confirmedHandovers.reduce((s, h) => s + (Number(h.amount) || 0), 0);
+      const totalPendingOrder = pendingHandovers.reduce((s, h) => s + (Number(h.amount) || 0), 0);
       const netCashInHand = (cashRentCollected + totalBookingDeposit) - totalExpensePaid - totalHandedOver;
 
       document.getElementById('collector-ledger-kpis').innerHTML = `
@@ -4401,58 +4464,100 @@
           <p class="text-sm sm:text-base font-bold text-rose-600 mt-0.5">${fmtAED(totalExpensePaid)} AED</p>
           <p class="text-[10px] text-gray-700 mt-0.5">DEWA / মেইনটে. / বিল</p>
         </div>
-        <div class="bg-amber-50 border border-amber-300 p-3 rounded-2xl">
-          <p class="text-[11px] text-amber-950">হাতে নগদ পাওনা</p>
+        <div onclick="openHandoverBreakdownModal()" class="cursor-pointer bg-amber-50 hover:bg-amber-100 border border-amber-300 p-3 rounded-2xl transition">
+          <div class="flex items-center justify-between gap-1">
+            <p class="text-[11px] text-amber-950 font-semibold">হাতে নগদ পাওনা</p>
+            <span class="text-[10px] font-bold text-[#166543]">বিস্তারিত ▸</span>
+          </div>
           <p class="text-sm sm:text-base font-bold ${netCashInHand >= 0 ? 'text-amber-950' : 'text-rose-600'} mt-0.5">${fmtAED(netCashInHand)} AED</p>
-          <p class="text-[10px] text-gray-700 mt-0.5">জমা দিয়েছেন: ${fmtAED(totalHandedOver)} AED</p>
+          <p class="text-[10px] text-gray-700 mt-0.5">কনফার্মড: ${fmtAED(totalHandedOver)}${totalPendingOrder > 0 ? ` • পেন্ডিং: ${fmtAED(totalPendingOrder)}` : ''}</p>
         </div>
       `;
 
       const handoverBox = document.getElementById('collector-handover-box');
-      if (selectedLedgerCollector === 'all') {
-        handoverBox.innerHTML = `
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold text-[#0f1714]">অ্যাডমিনকে টাকা জমা (Handover)</span>
-            <span class="text-[11px] text-emerald-900 font-semibold">কালেক্টর বাছাই করুন</span>
+      const targetCollectorForOrder = selectedLedgerCollector !== 'all'
+        ? selectedLedgerCollector
+        : (!isAdmin && appState.activeCollector && appState.activeCollector.name ? appState.activeCollector.name : '');
+
+      const orderFormHtml = targetCollectorForOrder ? `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-[#0f1714]">${targetCollectorForOrder} — জমা দেওয়ার অর্ডার / রিকোয়েস্ট</p>
+            <p class="text-[11px] text-gray-700">হাতে নগদ পাওনা: <strong class="text-amber-950">${fmtAED(netCashInHand)} AED</strong> • অ্যাডমিন কনফার্ম করলে চূড়ান্ত হবে</p>
           </div>
-          ${myHandovers.length > 0 ? `
-            <div class="space-y-1 pt-1 border-t border-emerald-300 text-[11px]">
-              ${myHandovers.map(h => `
-                <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg">
-                  <span><strong>${h.collector}</strong> → Admin (${h.note || 'নগদ জমা'}) • ${h.date}</span>
-                  <span class="font-bold text-[#166543]">${fmtAED(h.amount)} AED</span>
-                </div>
-              `).join('')}
-            </div>
-          ` : ''}
-        `;
-      } else {
-        handoverBox.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-bold text-[#0f1714]">${selectedLedgerCollector} — অ্যাডমিনকে টাকা জমা</p>
-              <p class="text-[11px] text-gray-700">হাতে নগদ পাওনা: <strong class="text-amber-950">${fmtAED(netCashInHand)} AED</strong></p>
-            </div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <input id="handover-amount-inp" type="number" min="0" value="${netCashInHand > 0 ? netCashInHand : ''}" placeholder="জমার পরিমাণ (AED)" class="w-32 px-2.5 py-1.5 text-xs font-bold bg-white border border-emerald-300 rounded-xl focus:outline-none" />
-              <input id="handover-note-inp" type="text" placeholder="মন্তব্য" class="w-36 px-2.5 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:outline-none" />
-              <button type="button" onclick="recordCollectorHandover()" class="px-3 py-1.5 rounded-xl bg-[#166543] text-white text-xs font-bold hover:bg-[#115236] transition">
-                ✓ জমা বুঝে নিন
-              </button>
-            </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <select id="handover-channel-sel" class="px-2.5 py-1.5 text-xs font-bold bg-white border border-emerald-300 rounded-xl focus:outline-none">
+              <option value="নগদ (Cash)">নগদ (Cash)</option>
+              <option value="ব্যাংক / অ্যাকাউন্ট">ব্যাংক / অ্যাকাউন্ট</option>
+            </select>
+            <input id="handover-amount-inp" type="number" min="0" value="${netCashInHand > 0 ? netCashInHand : ''}" placeholder="পরিমাণ (AED)" class="w-28 px-2.5 py-1.5 text-xs font-bold bg-white border border-emerald-300 rounded-xl focus:outline-none" />
+            <input id="handover-note-inp" type="text" placeholder="রেফারেন্স / মন্তব্য" class="w-32 px-2.5 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:outline-none" />
+            <button type="button" onclick="createCollectorHandoverOrder('${targetCollectorForOrder.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-[#166543] text-white text-xs font-bold hover:bg-[#115236] transition">
+              + জমা অর্ডার দিন
+            </button>
           </div>
-          ${myHandovers.length > 0 ? `
-            <div class="space-y-1 pt-2 border-t border-emerald-300 text-[11px]">
-              ${myHandovers.map(h => `
-                <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg">
-                  <span>✓ <strong>${fmtAED(h.amount)} AED</strong> জমা দিয়েছেন (${h.note || 'নগদ'}) • ${h.date}</span>
-                  ${isAdmin ? `<button type="button" onclick="deleteCollectorHandover('${h.id}')" class="text-rose-600 hover:text-rose-800 px-1" title="মুছুন">✕</button>` : ''}
+        </div>
+      ` : `
+        <div class="flex items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-[#0f1714]">অ্যাডমিনকে টাকা জমা (Handover)</span>
+          <span class="text-[11px] text-emerald-900 font-semibold">কালেক্টর ট্যাব সিলেক্ট করুন</span>
+        </div>
+      `;
+
+      const rowsHtml = myHandovers.length > 0 ? `
+        <div class="space-y-1.5 pt-2 border-t border-emerald-300 text-[11px]">
+          ${myHandovers.map(h => {
+            const isPending = h.status === 'pending';
+            const isRejected = h.status === 'rejected';
+            const badgeHtml = isPending
+              ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold">অ্যাডমিন কনফার্ম বাকি</span>`
+              : (isRejected
+                ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">বাতিলকৃত</span>`
+                : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#166543] font-bold">কনফার্মড ✓ (${h.confirmedBy || 'Admin'})</span>`);
+
+            const actionBtnsHtml = isPending ? `
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="confirmHandoverOrder('${h.id}')" class="px-2.5 py-1 rounded-lg bg-[#166543] text-white font-bold hover:bg-[#115236] transition">
+                  ✓ কনফার্ম
+                </button>
+                ${isAdmin ? `
+                  <button type="button" onclick="rejectHandoverOrder('${h.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold hover:bg-rose-200 transition">
+                    বাতিল
+                  </button>
+                ` : ''}
+              </div>
+            ` : (isAdmin ? `
+              <button type="button" onclick="deleteCollectorHandover('${h.id}')" class="text-rose-600 hover:text-rose-800 px-1" title="মুছুন">✕</button>
+            ` : '');
+
+            return `
+              <div class="bg-white border ${isPending ? 'border-amber-300' : 'border-gray-200'} px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 flex-wrap">
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <strong>${h.collector}</strong>
+                    <span>→</span>
+                    <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-900 font-bold">${h.channel}</span>
+                    <strong class="text-[#166543] text-xs">${fmtAED(h.amount)} AED</strong>
+                    ${badgeHtml}
+                  </div>
+                  <p class="text-[10px] text-gray-600">${h.note} • অর্ডার: ${h.requestedAt}${h.confirmedAt ? ` • কনফার্ম: ${h.confirmedAt}` : ''}</p>
                 </div>
-              `).join('')}
-            </div>
-          ` : ''}
-        `;
-      }
+                ${actionBtnsHtml}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : '';
+
+      handoverBox.innerHTML = `
+        ${orderFormHtml}
+        ${rowsHtml}
+        <div class="pt-1 flex justify-end">
+          <button type="button" onclick="openHandoverBreakdownModal()" class="text-[11px] font-bold text-[#166543] hover:underline">
+            ক্যাশ ও অ্যাকাউন্ট জমার বিস্তারিত পপআপ দেখুন ▸
+          </button>
+        </div>
+      `;
 
       const listBox = document.getElementById('collector-ledger-list-container');
       if (activeLedgerSubtab === 'collections') {
@@ -4518,36 +4623,90 @@
       }
     }
 
-    function recordCollectorHandover() {
-      if (selectedLedgerCollector === 'all') return;
+    function createCollectorHandoverOrder(collectorName) {
+      if (!collectorName) return;
       const amt = Math.max(0, Number(document.getElementById('handover-amount-inp')?.value) || 0);
+      const channel = document.getElementById('handover-channel-sel')?.value || 'নগদ (Cash)';
       const note = (document.getElementById('handover-note-inp')?.value || '').trim();
       if (amt <= 0) {
         showToast('সঠিক জমার পরিমাণ লিখুন');
         return;
       }
 
-      const saveHandover = () => {
-        const mObj = getMonthObj();
-        if (!Array.isArray(mObj.collectorHandovers)) mObj.collectorHandovers = [];
-        mObj.collectorHandovers.unshift({
-          id: 'ho-' + Date.now(),
-          collector: selectedLedgerCollector,
-          amount: amt,
-          note: note || 'নগদ জমা',
-          date: `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`
-        });
-        pushNotif(`কালেক্টর ${selectedLedgerCollector} অ্যাডমিনকে ${fmtAED(amt)} AED জমা দিয়েছেন`);
+      const nowStr = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+      const mObj = getMonthObj();
+      if (!Array.isArray(mObj.collectorHandovers)) mObj.collectorHandovers = [];
+
+      mObj.collectorHandovers.unshift({
+        id: 'ho-' + Date.now(),
+        collector: collectorName,
+        amount: amt,
+        channel,
+        note: note || (isBankChannel(channel) ? 'ব্যাংক / অ্যাকাউন্ট জমা' : 'নগদ জমা'),
+        status: 'pending',
+        requestedAt: nowStr,
+        confirmedBy: '',
+        confirmedAt: ''
+      });
+
+      pushNotif(`জমা অর্ডার: ${collectorName} (${channel}) ${fmtAED(amt)} AED জমা দেওয়ার রিকোয়েস্ট পাঠিয়েছেন`);
+      saveState();
+      renderHeader();
+      renderCollectorLedgerModal();
+      showToast('জমা অর্ডার তৈরি হয়েছে—অ্যাডমিন কনফার্ম করলে চূড়ান্ত হবে');
+    }
+
+    function confirmHandoverOrder(orderId) {
+      const mObj = getMonthObj();
+      if (!Array.isArray(mObj.collectorHandovers)) return;
+      const target = mObj.collectorHandovers.find(h => h.id === orderId);
+      if (!target) return;
+
+      const doConfirm = () => {
+        const nowStr = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+        target.status = 'confirmed';
+        target.confirmedBy = 'Admin';
+        target.confirmedAt = nowStr;
+        const chanLabel = isBankChannel(target.channel) ? 'ব্যাংক / অ্যাকাউন্ট' : 'নগদ';
+        pushNotif(`Admin কনফার্ম: ${target.collector} এর ${fmtAED(target.amount)} AED (${chanLabel}) জমা অনুমোদিত হয়েছে`);
         saveState();
+        renderHeader();
         renderCollectorLedgerModal();
-        showToast(`${selectedLedgerCollector} এর ${fmtAED(amt)} AED জমা রেকর্ড হয়েছে`);
+        if (!document.getElementById('handover-breakdown-modal').classList.contains('hidden')) {
+          renderHandoverBreakdownModal();
+        }
+        showToast(`${target.collector} এর ${fmtAED(target.amount)} AED জমা কনফার্ম হয়েছে`);
       };
 
       if (appState.role === 'admin') {
-        saveHandover();
+        doConfirm();
       } else {
-        openPinModal('অ্যাডমিন অনুমোদন প্রয়োজন', `${selectedLedgerCollector} এর টাকা বুঝে নিতে অ্যাডমিন পিন দিন`, saveHandover);
+        openPinModal(
+          'অ্যাডমিন কনফার্মেশন পিন',
+          `${target.collector} এর ${fmtAED(target.amount)} AED জমা কনফার্ম করতে অ্যাডমিন পিন দিন`,
+          doConfirm
+        );
       }
+    }
+
+    function rejectHandoverOrder(orderId) {
+      if (appState.role !== 'admin') return;
+      const mObj = getMonthObj();
+      if (!Array.isArray(mObj.collectorHandovers)) return;
+      const target = mObj.collectorHandovers.find(h => h.id === orderId);
+      if (!target) return;
+
+      target.status = 'rejected';
+      target.confirmedBy = 'Admin (বাতিল)';
+      target.confirmedAt = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+      pushNotif(`Admin: ${target.collector} এর ${fmtAED(target.amount)} AED জমা অর্ডার বাতিল করা হয়েছে`);
+      saveState();
+      renderHeader();
+      renderCollectorLedgerModal();
+      if (!document.getElementById('handover-breakdown-modal').classList.contains('hidden')) {
+        renderHandoverBreakdownModal();
+      }
+      showToast('জমা অর্ডার বাতিল করা হয়েছে');
     }
 
     function deleteCollectorHandover(id) {
@@ -4555,8 +4714,91 @@
       const mObj = getMonthObj();
       mObj.collectorHandovers = (mObj.collectorHandovers || []).filter(h => h.id !== id);
       saveState();
+      renderHeader();
       renderCollectorLedgerModal();
+      if (!document.getElementById('handover-breakdown-modal').classList.contains('hidden')) {
+        renderHandoverBreakdownModal();
+      }
       showToast('জমার রেকর্ড মুছে ফেলা হয়েছে');
+    }
+
+    function openHandoverBreakdownModal() {
+      renderHandoverBreakdownModal();
+      const m = document.getElementById('handover-breakdown-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeHandoverBreakdownModal() {
+      const m = document.getElementById('handover-breakdown-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function renderHandoverBreakdownModal() {
+      const mObj = getMonthObj();
+      const { handovers } = getCollectorMonthActivity(mObj);
+      const isAdmin = appState.role === 'admin';
+
+      const scopedList = selectedLedgerCollector === 'all'
+        ? handovers
+        : handovers.filter(h => h.collector === selectedLedgerCollector);
+
+      const confirmedList = scopedList.filter(h => h.status === 'confirmed');
+      const pendingList = scopedList.filter(h => h.status === 'pending');
+
+      const cashConfirmed = confirmedList.filter(h => !isBankChannel(h.channel)).reduce((s, h) => s + h.amount, 0);
+      const bankConfirmed = confirmedList.filter(h => isBankChannel(h.channel)).reduce((s, h) => s + h.amount, 0);
+      const cashPending = pendingList.filter(h => !isBankChannel(h.channel)).reduce((s, h) => s + h.amount, 0);
+      const bankPending = pendingList.filter(h => isBankChannel(h.channel)).reduce((s, h) => s + h.amount, 0);
+
+      document.getElementById('ho-breakdown-title').textContent = selectedLedgerCollector === 'all'
+        ? 'ক্যাশ ও অ্যাকাউন্ট জমা বিস্তারিত (সবাই)'
+        : `ক্যাশ ও অ্যাকাউন্ট জমা • ${selectedLedgerCollector}`;
+      document.getElementById('ho-breakdown-subtitle').textContent = `${formatMonthBn(appState.selectedMonthKey)} • কনফার্মড ও পেন্ডিং লেনদেন`;
+
+      const listRows = scopedList.length > 0
+        ? scopedList.map(h => {
+            const isBank = isBankChannel(h.channel);
+            const isPending = h.status === 'pending';
+            const isRejected = h.status === 'rejected';
+            return `
+              <div class="bg-[#f4f7f5] border ${isPending ? 'border-amber-300' : 'border-gray-200'} rounded-xl p-2.5 flex items-center justify-between gap-2">
+                <div class="space-y-0.5 min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <strong class="text-[#0f1714]">${h.collector}</strong>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isBank ? 'bg-indigo-100 text-indigo-900' : 'bg-emerald-100 text-[#166543]'}">${h.channel}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPending ? 'bg-amber-100 text-amber-900' : (isRejected ? 'bg-rose-100 text-rose-700' : 'bg-emerald-600 text-white')}">
+                      ${isPending ? 'পেন্ডিং' : (isRejected ? 'বাতিল' : 'কনফার্মড')}
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-gray-700 truncate">${h.note}</p>
+                  <p class="text-[10px] text-gray-600">অর্ডার: ${h.requestedAt}${h.confirmedBy ? ` • ${h.confirmedBy} (${h.confirmedAt})` : ''}</p>
+                </div>
+                <div class="text-right shrink-0 space-y-1">
+                  <p class="text-xs sm:text-sm font-bold text-[#0f1714]">${fmtAED(h.amount)} AED</p>
+                  ${isPending ? `<button type="button" onclick="confirmHandoverOrder('${h.id}')" class="px-2 py-0.5 rounded-lg bg-[#166543] text-white text-[10px] font-bold">কনফার্ম</button>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<p class="text-gray-600 text-center py-4">এই মাসে কোনো জমা অর্ডার বা রেকর্ড নেই</p>`;
+
+      document.getElementById('ho-breakdown-body').innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3">
+            <p class="text-[11px] font-bold text-emerald-950">ক্যাশ (Cash) জমা</p>
+            <p class="text-base font-bold text-[#166543] mt-0.5">${fmtAED(cashConfirmed)} AED</p>
+            <p class="text-[10px] text-gray-700 mt-0.5">পেন্ডিং ক্যাশ অর্ডার: ${fmtAED(cashPending)} AED</p>
+          </div>
+          <div class="bg-indigo-50 border border-indigo-300 rounded-2xl p-3">
+            <p class="text-[11px] font-bold text-indigo-950">অ্যাকাউন্ট / ব্যাংক জমা</p>
+            <p class="text-base font-bold text-indigo-900 mt-0.5">${fmtAED(bankConfirmed)} AED</p>
+            <p class="text-[10px] text-gray-700 mt-0.5">পেন্ডিং ব্যাংক অর্ডার: ${fmtAED(bankPending)} AED</p>
+          </div>
+        </div>
+        <div class="space-y-2 max-h-64 overflow-y-auto pr-0.5">${listRows}</div>
+      `;
     }
 
     // ==================== ADMIN PAST ARCHIVE HISTORY ====================
@@ -4924,8 +5166,12 @@
       closeCollectorLedgerModal,
       selectLedgerCollector,
       switchCollectorLedgerSubtab,
-      recordCollectorHandover,
+      createCollectorHandoverOrder,
+      confirmHandoverOrder,
+      rejectHandoverOrder,
       deleteCollectorHandover,
+      openHandoverBreakdownModal,
+      closeHandoverBreakdownModal,
       openAdminArchiveModal,
       closeAdminArchiveModal,
       onArchiveFlatChange,
