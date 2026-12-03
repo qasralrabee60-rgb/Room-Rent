@@ -4778,24 +4778,33 @@
         titleEl.textContent = 'মোট আয় • ফ্ল্যাট অনুযায়ী হিসাব';
         let totalExp = 0;
         let totalColl = 0;
+        let totalTrueDue = 0;
         const rowsHtml = flatsToShow.map(f => {
           let exp = 0;
           let coll = 0;
+          let flatRoomDue = 0;
+          let flatExtraPaid = 0;
           f.rooms.forEach(r => {
-            exp += Number(r.expectedRent) || 0;
+            const rExp = Number(r.expectedRent) || 0;
+            const rPaid = Number(r.paidRent) || 0;
             const prevColl = (r.payments || []).filter(p => p.type === 'prev_due').reduce((s, p) => s + (p.amount || 0), 0);
-            coll += (Number(r.paidRent) || 0) + prevColl;
+            exp += rExp;
+            coll += rPaid + prevColl;
+            flatRoomDue += Math.max(0, rExp - rPaid);
+            if (rPaid > rExp) {
+              flatExtraPaid += (rPaid - rExp);
+            }
           });
           totalExp += exp;
           totalColl += coll;
-          const due = Math.max(0, exp - coll);
+          totalTrueDue += flatRoomDue;
           const pct = exp > 0 ? Math.round((coll / exp) * 100) : 0;
 
           return `
             <div class="bg-[#f4f7f5] border border-gray-200 rounded-2xl p-3 flex items-center justify-between gap-2">
               <div>
                 <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(f.number)} <span class="text-[10px] font-semibold text-gray-600">(${toBn(pct)}%)</span></p>
-                <p class="text-[11px] text-gray-600">নির্ধারিত: ${fmtAED(exp)} • বাকি: <span class="${due > 0 ? 'text-rose-600 font-semibold' : 'text-gray-600'}">${fmtAED(due)}</span></p>
+                <p class="text-[11px] text-gray-600">নির্ধারিত: ${fmtAED(exp)} • বাকি: <span class="${flatRoomDue > 0 ? 'text-rose-600 font-semibold' : 'text-gray-600'}">${fmtAED(flatRoomDue)}</span>${flatExtraPaid > 0 ? ` • <span class="text-sky-700 font-semibold">অতিরিক্ত: +${fmtAED(flatExtraPaid)}</span>` : ''}</p>
               </div>
               <span class="text-sm font-bold text-[#166543]">${fmtAED(coll)} AED</span>
             </div>
@@ -4807,7 +4816,7 @@
           <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3 flex items-center justify-between mt-2">
             <div>
               <p class="font-bold text-emerald-950">সর্বমোট আয়</p>
-              <p class="text-[11px] text-emerald-800">মোট নির্ধারিত: ${fmtAED(totalExp)} AED</p>
+              <p class="text-[11px] text-emerald-800">নির্ধারিত: ${fmtAED(totalExp)} • মোট বাকি: <span class="${totalTrueDue > 0 ? 'text-rose-600 font-bold' : ''}">${fmtAED(totalTrueDue)} AED</span></p>
             </div>
             <span class="text-base font-bold text-[#166543]">${fmtAED(totalColl)} AED</span>
           </div>
