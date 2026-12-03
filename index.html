@@ -104,8 +104,100 @@
 <body class="min-h-screen pb-24">
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[130] hidden items-center gap-2 bg-[#163d2d] text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg transition-all no-print">
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[140] hidden items-center gap-2 bg-[#163d2d] text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-full shadow-lg transition-all no-print">
     <span id="toast-msg">সফলভাবে সংরক্ষিত হয়েছে</span>
+  </div>
+
+  <!-- ==================== FIRST SCREEN: MANDATORY LOGIN GATE ==================== -->
+  <div id="auth-gate-screen" class="fixed inset-0 z-[120] bg-[#eef1ef] flex items-center justify-center p-4 overflow-y-auto no-print">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-xl border border-emerald-950/10 space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 rounded-2xl overflow-hidden shadow-md mx-auto">
+          <svg viewBox="0 0 512 512" class="w-full h-full">
+            <defs>
+              <linearGradient id="gateBg" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#3b9ae1"/>
+                <stop offset="100%" stop-color="#0d3870"/>
+              </linearGradient>
+              <linearGradient id="gateHouse" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f6b96a"/>
+                <stop offset="100%" stop-color="#cf6d28"/>
+              </linearGradient>
+              <linearGradient id="gateCoin" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffe07d"/>
+                <stop offset="100%" stop-color="#d48c1c"/>
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" fill="url(#gateBg)"/>
+            <path d="M138 228 L256 128 L374 228 L354 250 L256 168 L158 250 Z" fill="#ffffff"/>
+            <path d="M138 228 L256 128 L256 168 L158 250 Z" fill="url(#gateHouse)"/>
+            <rect x="314" y="136" width="32" height="56" rx="6" fill="#ffffff"/>
+            <path d="M174 236 L256 168 L338 236 L338 332 Q338 344 326 344 L186 344 Q174 344 174 332 Z" fill="url(#gateHouse)"/>
+            <rect x="236" y="208" width="40" height="42" rx="8" fill="#fff6db"/>
+            <polyline points="182,334 236,288 264,306 322,254" fill="none" stroke="#29a869" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="306" cy="324" r="38" fill="url(#gateCoin)" stroke="#b56e0c" stroke-width="4"/>
+            <text x="306" y="335" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="28" fill="#7c4700">د.إ</text>
+            <text x="256" y="450" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="92" letter-spacing="6" fill="#ffffff">RRE</text>
+          </svg>
+        </div>
+        <h1 class="text-lg font-bold text-[#0f1714]">রুম ভাড়া হিসাব</h1>
+        <p class="text-xs text-gray-600">হিসাব দেখতে অনুগ্রহ করে লগইন করুন</p>
+      </div>
+
+      <!-- Primary Role Mode Switch -->
+      <div class="grid grid-cols-2 gap-1.5 bg-[#e7ece9] p-1 rounded-2xl">
+        <button type="button" id="gate-mode-collector" onclick="switchGateMode('collector')" class="py-2 rounded-xl text-xs font-bold bg-white text-[#0f1714] shadow-sm transition">কালেক্টর</button>
+        <button type="button" id="gate-mode-admin" onclick="switchGateMode('admin')" class="py-2 rounded-xl text-xs font-semibold text-gray-700 transition">অ্যাডমিন</button>
+      </div>
+
+      <!-- Collector Login & Registration Panel -->
+      <div id="gate-collector-panel" class="space-y-3">
+        <div class="grid grid-cols-2 gap-1.5 bg-[#f4f6f5] p-1 rounded-xl border border-gray-200">
+          <button type="button" id="gate-sub-login" onclick="switchGateCollectorTab('login')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-[#0f1714] shadow-sm">লগইন</button>
+          <button type="button" id="gate-sub-register" onclick="switchGateCollectorTab('register')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">রেজিস্ট্রেশন</button>
+        </div>
+
+        <div id="gate-col-login-form" class="space-y-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-gray-800 mb-1">ইউজার আইডি</label>
+            <input id="gate-login-user" type="text" placeholder="ইউজার আইডি লিখুন" class="w-full px-3 py-2.5 text-sm bg-[#f4f6f5] border border-gray-300 rounded-xl focus:outline-none focus:border-[#166543]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-800 mb-1">পাসওয়ার্ড</label>
+            <input id="gate-login-pass" type="password" placeholder="••••••" class="w-full px-3 py-2.5 text-sm bg-[#f4f6f5] border border-gray-300 rounded-xl focus:outline-none focus:border-[#166543]" />
+          </div>
+          <p id="gate-login-err" class="hidden text-xs text-rose-600 font-semibold"></p>
+          <button type="button" onclick="submitGateCollectorLogin()" class="w-full py-3 rounded-2xl bg-[#166543] text-white text-sm font-bold hover:bg-[#115236] transition">প্রবেশ করুন</button>
+        </div>
+
+        <div id="gate-col-reg-form" class="hidden space-y-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-gray-800 mb-1">আপনার পুরো নাম</label>
+            <input id="gate-reg-name" type="text" placeholder="পুরো নাম লিখুন" class="w-full px-3 py-2 text-sm bg-[#f4f6f5] border border-gray-300 rounded-xl focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-800 mb-1">ইউজার আইডি</label>
+            <input id="gate-reg-user" type="text" placeholder="ইউজার আইডি লিখুন" class="w-full px-3 py-2 text-sm bg-[#f4f6f5] border border-gray-300 rounded-xl focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-800 mb-1">পাসওয়ার্ড সেট করুন</label>
+            <input id="gate-reg-pass" type="password" placeholder="কমপক্ষে ৩ অক্ষর" class="w-full px-3 py-2 text-sm bg-[#f4f6f5] border border-gray-300 rounded-xl focus:outline-none" />
+          </div>
+          <p id="gate-reg-msg" class="hidden text-xs font-semibold"></p>
+          <button type="button" onclick="submitGateCollectorRegister()" class="w-full py-3 rounded-2xl bg-[#166543] text-white text-sm font-bold hover:bg-[#115236] transition">আবেদন পাঠান</button>
+        </div>
+      </div>
+
+      <!-- Admin PIN Login Panel -->
+      <div id="gate-admin-panel" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-gray-800 mb-1">অ্যাডমিন পিন</label>
+          <input id="gate-admin-pin" type="password" maxlength="6" inputmode="numeric" placeholder="••••" class="w-full text-center tracking-[0.45em] text-lg font-bold py-2.5 bg-[#f4f6f5] border border-gray-300 rounded-xl focus:outline-none focus:border-[#166543]" />
+        </div>
+        <p id="gate-admin-err" class="hidden text-xs text-rose-600 font-semibold text-center">ভুল পিন দিয়েছেন, আবার চেষ্টা করুন</p>
+        <button type="button" onclick="submitGateAdminLogin()" class="w-full py-3 rounded-2xl bg-[#166543] text-white text-sm font-bold hover:bg-[#115236] transition">অ্যাডমিন প্যানেলে যান</button>
+      </div>
+    </div>
   </div>
 
   <!-- Top Header -->
@@ -137,7 +229,7 @@
               <path d="M174 236 L256 168 L338 236 L338 332 Q338 344 326 344 L186 344 Q174 344 174 332 Z" fill="url(#hdrHouse)"/>
               <rect x="236" y="208" width="40" height="42" rx="8" fill="#fff6db"/>
               <polyline points="182,334 236,288 264,306 322,254" fill="none" stroke="#29a869" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="306" cy="324" r="38" fill="url(#hdrCoin)" stroke="#b56e0c" stroke-width="4"/>
+              <circle cx="306" cy="324" r="38" fill="url(#gateCoin)" stroke="#b56e0c" stroke-width="4"/>
               <text x="306" y="335" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="28" fill="#7c4700">د.إ</text>
               <text x="256" y="450" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="92" letter-spacing="6" fill="#ffffff">RRE</text>
             </svg>
@@ -1048,6 +1140,7 @@
     let appState = {
       adminPin: '1234',
       role: 'collector',
+      isAuthenticated: false,
       activeCollector: null,
       collectors: [],
       selectedMonthKey: '2026-12',
@@ -1515,13 +1608,136 @@
         }
       } catch (e) {}
       cleanDemoArtifacts();
+      appState.isAuthenticated = false;
       appState.currentLiveMonthKey = '2026-12';
       getMonthObj(appState.selectedMonthKey);
     }
 
+    function switchGateMode(mode) {
+      const isCol = mode === 'collector';
+      document.getElementById('gate-mode-collector').className = isCol
+        ? 'py-2 rounded-xl text-xs font-bold bg-white text-[#0f1714] shadow-sm transition'
+        : 'py-2 rounded-xl text-xs font-semibold text-gray-700 transition';
+      document.getElementById('gate-mode-admin').className = !isCol
+        ? 'py-2 rounded-xl text-xs font-bold bg-[#166543] text-white shadow-sm transition'
+        : 'py-2 rounded-xl text-xs font-semibold text-gray-700 transition';
+      document.getElementById('gate-collector-panel').classList.toggle('hidden', !isCol);
+      document.getElementById('gate-admin-panel').classList.toggle('hidden', isCol);
+    }
+
+    function switchGateCollectorTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('gate-sub-login').className = isLogin
+        ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-[#0f1714] shadow-sm'
+        : 'py-1.5 rounded-lg text-xs font-semibold text-gray-600';
+      document.getElementById('gate-sub-register').className = !isLogin
+        ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-[#0f1714] shadow-sm'
+        : 'py-1.5 rounded-lg text-xs font-semibold text-gray-600';
+      document.getElementById('gate-col-login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('gate-col-reg-form').classList.toggle('hidden', isLogin);
+    }
+
+    function submitGateCollectorLogin() {
+      const u = (document.getElementById('gate-login-user').value || '').trim().toLowerCase();
+      const p = document.getElementById('gate-login-pass').value || '';
+      const errEl = document.getElementById('gate-login-err');
+      const found = appState.collectors.find(c => c.username.toLowerCase() === u);
+
+      if (!found) {
+        errEl.textContent = 'ইউজার আইডি পাওয়া যায়নি';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (found.status !== 'approved') {
+        errEl.textContent = 'আপনার আইডি এখনো অ্যাডমিন অনুমোদন দেননি';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (found.passHash !== simpleHash(p)) {
+        errEl.textContent = 'পাসওয়ার্ড সঠিক নয়';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      found.lastActiveAt = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+      appState.activeCollector = { id: found.id, name: found.name, username: found.username };
+      appState.role = 'collector';
+      appState.isAuthenticated = true;
+      appState.selectedFlatId = 'all';
+      saveState();
+      renderAll();
+      showToast(`স্বাগতম, ${found.name}`);
+    }
+
+    function submitGateCollectorRegister() {
+      const name = (document.getElementById('gate-reg-name').value || '').trim();
+      const username = (document.getElementById('gate-reg-user').value || '').trim().toLowerCase();
+      const pass = document.getElementById('gate-reg-pass').value || '';
+      const msgEl = document.getElementById('gate-reg-msg');
+
+      if (!name || !username || pass.length < 3) {
+        msgEl.textContent = 'নাম, ইউজার আইডি এবং কমপক্ষে ৩ অক্ষরের পাসওয়ার্ড দিন';
+        msgEl.className = 'text-xs font-semibold text-rose-600';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+      if (appState.collectors.some(c => c.username.toLowerCase() === username)) {
+        msgEl.textContent = 'এই ইউজার আইডি ইতিমধ্যে ব্যবহৃত হয়েছে';
+        msgEl.className = 'text-xs font-semibold text-rose-600';
+        msgEl.classList.remove('hidden');
+        return;
+      }
+
+      const nowStr = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+      appState.collectors.push({
+        id: 'c-' + Date.now(),
+        name,
+        username,
+        passHash: simpleHash(pass),
+        status: 'pending',
+        hiddenFlats: [],
+        registeredAt: nowStr,
+        lastActiveAt: nowStr
+      });
+      pushNotif(`নতুন কালেক্টর অনুমোদনের আবেদন: ${name} (${username})`, 'approval');
+      saveState();
+      msgEl.textContent = 'আবেদন পাঠানো হয়েছে! অ্যাডমিন অনুমোদন দিলে লগইন করতে পারবেন।';
+      msgEl.className = 'text-xs font-semibold text-[#166543]';
+      msgEl.classList.remove('hidden');
+    }
+
+    function submitGateAdminLogin() {
+      const pin = (document.getElementById('gate-admin-pin').value || '').trim();
+      const errEl = document.getElementById('gate-admin-err');
+      if (pin !== appState.adminPin) {
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      document.getElementById('gate-admin-pin').value = '';
+      appState.role = 'admin';
+      appState.isAuthenticated = true;
+      appState.selectedFlatId = 'all';
+      saveState();
+      renderAll();
+      showToast('অ্যাডমিন প্যানেলে স্বাগতম');
+    }
+
+    function logoutCollectorSession() {
+      appState.activeCollector = null;
+      appState.role = 'collector';
+      appState.isAuthenticated = false;
+      appState.selectedFlatId = 'all';
+      saveState();
+      closeCollectorAuthModal();
+      renderAll();
+      showToast('লগআউট সম্পন্ন হয়েছে');
+    }
+
     async function initRealtimeCloud() {
       try {
-        if (typeof window.__firebase_config === 'undefined' || !window.__firebase_config) {
+        if (!window.__firebase_config) {
           updateLiveBadge('offline');
           return;
         }
@@ -1706,6 +1922,7 @@
       if (appState.role === 'admin') return;
       openPinModal('অ্যাডমিন পিন দিন', 'অ্যাডমিন মোডে প্রবেশ করতে পিন দিন', () => {
         appState.role = 'admin';
+        appState.isAuthenticated = true;
         saveState();
         renderAll();
         showToast('অ্যাডমিন মোড চালু হয়েছে');
@@ -1765,16 +1982,6 @@
       m.classList.add('flex');
     }
 
-    function logoutCollectorSession() {
-      appState.activeCollector = null;
-      appState.role = 'collector';
-      appState.selectedFlatId = 'all';
-      saveState();
-      closeCollectorAuthModal();
-      renderAll();
-      showToast('কালেক্টর লগআউট সম্পন্ন হয়েছে');
-    }
-
     function closeCollectorAuthModal() {
       const m = document.getElementById('collector-auth-modal');
       m.classList.add('hidden');
@@ -1816,6 +2023,7 @@
       found.lastActiveAt = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
       appState.activeCollector = { id: found.id, name: found.name, username: found.username };
       appState.role = 'collector';
+      appState.isAuthenticated = true;
       appState.selectedFlatId = 'all';
       saveState();
       closeCollectorAuthModal();
@@ -4753,7 +4961,6 @@
     function renderHandoverBreakdownModal() {
       const mObj = getMonthObj();
       const { handovers } = getCollectorMonthActivity(mObj);
-      const isAdmin = appState.role === 'admin';
 
       const scopedList = selectedLedgerCollector === 'all'
         ? handovers
@@ -5096,6 +5303,19 @@
     }
 
     function renderAll() {
+      const gateEl = document.getElementById('auth-gate-screen');
+      const allowed = !!appState.isAuthenticated && (
+        appState.role === 'admin' ||
+        (appState.activeCollector && appState.activeCollector.name)
+      );
+
+      if (!allowed) {
+        if (gateEl) gateEl.classList.remove('hidden');
+        return;
+      }
+
+      if (gateEl) gateEl.classList.add('hidden');
+
       renderHeader();
       document.getElementById('view-daily').classList.toggle('hidden', appState.isReportView);
       document.getElementById('view-report').classList.toggle('hidden', !appState.isReportView);
@@ -5107,6 +5327,11 @@
     }
 
     Object.assign(window, {
+      switchGateMode,
+      switchGateCollectorTab,
+      submitGateCollectorLogin,
+      submitGateCollectorRegister,
+      submitGateAdminLogin,
       changeMonth,
       requestAdminMode,
       closePinModal,
