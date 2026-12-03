@@ -798,9 +798,15 @@
         </div>
         <div>
           <label id="lbl-maint-photo" class="block text-xs font-semibold text-gray-800 mb-1">খরচের বিল / রসিদের ছবি (ঐচ্ছিক)</label>
-          <button type="button" id="btn-maint-photo-pick" onclick="triggerBillPhotoPicker()" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-dashed border-[#166543] bg-[#e3efe9]/70 text-[#166543] text-xs font-bold hover:bg-[#e3efe9] transition">
-            <span>📷 বিলের ছবি যোগ করুন</span>
-          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-maint-photo-cam" onclick="triggerBillCameraPicker()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-dashed border-[#166543] bg-[#e3efe9]/70 text-[#166543] text-xs font-bold hover:bg-[#e3efe9] transition">
+              <span>📸 ছবি তুলুন</span>
+            </button>
+            <button type="button" id="btn-maint-photo-pick" onclick="triggerBillPhotoPicker()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-gray-300 bg-[#f4f6f5] text-gray-800 text-xs font-bold hover:bg-gray-200/70 transition">
+              <span>🖼️ গ্যালারি</span>
+            </button>
+          </div>
+          <input id="maint-camera-input" type="file" accept="image/*" capture="environment" onchange="handleMaintPhotoSelect(this)" class="hidden" />
           <input id="maint-photo-input" type="file" accept="image/*" onchange="handleMaintPhotoSelect(this)" class="hidden" />
 
           <div id="maint-photo-preview-wrap" class="hidden mt-2 relative bg-[#f8faf9] p-2 rounded-xl border border-gray-300">
@@ -1374,8 +1380,10 @@
       setTxt('lbl-maint-amount', 'টাকার পরিমাণ (AED)', 'Amount (AED)');
       setPh('maint-amount-input', '০', '0');
       setTxt('lbl-maint-photo', 'খরচের বিল / রসিদের ছবি (ঐচ্ছিক)', 'Bill / Receipt Photo (Optional)');
+      const camSpan = document.querySelector('#btn-maint-photo-cam span');
+      if (camSpan) camSpan.textContent = t('📸 ছবি তুলুন', '📸 Take Photo');
       const pickSpan = document.querySelector('#btn-maint-photo-pick span');
-      if (pickSpan) pickSpan.textContent = t('📷 বিলের ছবি যোগ করুন', '📷 Add Bill Photo');
+      if (pickSpan) pickSpan.textContent = t('🖼️ গ্যালারি', '🖼️ Gallery');
       setTxt('btn-maint-photo-clear', 'ছবি বাদ দিন', 'Remove Photo');
       setTxt('btn-maint-save', 'খরচ যোগ করুন', 'Add Expense');
 
@@ -2129,8 +2137,46 @@
       }
     }
 
+    function saveAuthSession() {
+      try {
+        const sessionObj = {
+          isAuthenticated: !!appState.isAuthenticated,
+          role: appState.role,
+          activeCollector: appState.activeCollector
+        };
+        localStorage.setItem('dubai_room_rent_session_v1', JSON.stringify(sessionObj));
+      } catch (e) {}
+    }
+
+    function restoreAuthSession() {
+      try {
+        const raw = localStorage.getItem('dubai_room_rent_session_v1');
+        if (!raw) return false;
+        const s = JSON.parse(raw);
+        if (!s || !s.isAuthenticated) return false;
+        if (s.role === 'admin') {
+          appState.role = 'admin';
+          appState.isAuthenticated = true;
+          return true;
+        }
+        if (s.role === 'collector' && s.activeCollector && s.activeCollector.id) {
+          const validCol = (appState.collectors || []).find(
+            c => c.id === s.activeCollector.id && c.status === 'approved'
+          );
+          if (validCol) {
+            appState.role = 'collector';
+            appState.activeCollector = { id: validCol.id, name: validCol.name, username: validCol.username };
+            appState.isAuthenticated = true;
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
     function saveState() {
       appState.months = purgeEntriesBeforeDec2026(appState.months);
+      saveAuthSession();
       try {
         localStorage.setItem('dubai_room_rent_v6', JSON.stringify(appState));
       } catch (e) {
@@ -2175,7 +2221,9 @@
       } catch (e) {}
       normalizeStateIntegrity();
       ensureCleanDecemberStart();
-      appState.isAuthenticated = false;
+      if (!restoreAuthSession()) {
+        appState.isAuthenticated = false;
+      }
       const liveKey = getDubaiCurrentMonthKey();
       appState.currentLiveMonthKey = liveKey;
       if (!appState.selectedMonthKey || String(appState.selectedMonthKey) < START_EPOCH_MONTH_KEY) {
@@ -2302,6 +2350,7 @@
       appState.role = 'collector';
       appState.isAuthenticated = false;
       appState.selectedFlatId = 'all';
+      try { localStorage.removeItem('dubai_room_rent_session_v1'); } catch (e) {}
       saveState();
       closeCollectorAuthModal();
       renderAll();
@@ -2590,6 +2639,7 @@
       const m = document.getElementById('pin-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      pushAppModalHistory('pin');
       setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
     }
 
@@ -2634,6 +2684,7 @@
       const m = document.getElementById('collector-auth-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      pushAppModalHistory('collector-auth');
     }
 
     function closeCollectorAuthModal() {
@@ -2725,6 +2776,9 @@
 
     function toggleReportView() {
       appState.isReportView = !appState.isReportView;
+      if (appState.isReportView) {
+        pushAppModalHistory('report');
+      }
       renderAll();
     }
 
@@ -3104,6 +3158,7 @@
       const m = document.getElementById('expense-manager-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      pushAppModalHistory('expense-manager');
     }
 
     function closeExpenseManagerModal() {
@@ -3126,6 +3181,7 @@
         const modal = document.getElementById('maint-modal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+        pushAppModalHistory('maint');
       });
     }
 
@@ -3223,6 +3279,7 @@
       const modal = document.getElementById('photo-viewer-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      pushAppModalHistory('photo-viewer');
     }
 
     function closePhotoViewer() {
@@ -3710,6 +3767,7 @@
       const m = document.getElementById('settings-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      pushAppModalHistory('settings');
     }
 
     function closeSettingsModal() {
@@ -4140,6 +4198,7 @@
       const m = document.getElementById('badge-detail-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      pushAppModalHistory('badge-detail');
     }
 
     function closeBadgeDetailModal() {
@@ -4278,6 +4337,7 @@
           const m = document.getElementById('rent-modal');
           m.classList.remove('hidden');
           m.classList.add('flex');
+          pushAppModalHistory('rent');
         }
       );
     }
@@ -4618,6 +4678,7 @@
       const m = document.getElementById('receipt-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      pushAppModalHistory('receipt');
     }
 
     function closeReceiptModal() {
@@ -4851,6 +4912,8 @@
       pendingMaintPhoto = '';
       const inp = document.getElementById('maint-photo-input');
       if (inp) inp.value = '';
+      const camInp = document.getElementById('maint-camera-input');
+      if (camInp) camInp.value = '';
       document.getElementById('maint-photo-preview').src = '';
       document.getElementById('maint-photo-preview-wrap').classList.add('hidden');
     }
@@ -4868,11 +4931,23 @@
           video: { facingMode: { ideal: 'environment' } },
           audio: false
         });
-        video.srcObject = activeCameraStream;
-        box.classList.remove('hidden');
-        box.classList.add('flex');
+        if (video) video.srcObject = activeCameraStream;
+        if (box) {
+          box.classList.remove('hidden');
+          box.classList.add('flex');
+          pushAppModalHistory('live-camera');
+        }
       } catch (err) {
-        showToast(t('ক্যামেরা পারমিশন মেলেনি', 'Camera permission denied'));
+        showToast(t('ক্যামেরা চালু করা যায়নি, অনুগ্রহ করে অনুমতি দিন', 'Unable to open camera, please allow permission'));
+      }
+    }
+
+    function triggerBillCameraPicker() {
+      const camInp = document.getElementById('maint-camera-input');
+      if (camInp) {
+        camInp.click();
+      } else {
+        openLiveCameraBox();
       }
     }
 
@@ -4976,6 +5051,7 @@
       const m = document.getElementById('notif-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      pushAppModalHistory('notif');
     }
 
     function openVacancyBookingList() {
@@ -5010,6 +5086,7 @@
       const m = document.getElementById('notif-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      pushAppModalHistory('notif');
     }
 
     function closeNotifModal() {
@@ -5102,6 +5179,7 @@
       const m = document.getElementById('expense-breakdown-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      pushAppModalHistory('expense-breakdown');
     }
 
     function closeExpenseBreakdownModal() {
@@ -5282,6 +5360,7 @@
       const m = document.getElementById('category-detail-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      pushAppModalHistory('category-detail');
     }
 
     function closeCategoryDetailModal() {
@@ -5452,6 +5531,7 @@
       const m = document.getElementById('collector-ledger-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      pushAppModalHistory('collector-ledger');
     }
 
     function closeCollectorLedgerModal() {
@@ -5797,6 +5877,7 @@
       const m = document.getElementById('handover-breakdown-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      pushAppModalHistory('handover-breakdown');
     }
 
     function closeHandoverBreakdownModal() {
@@ -5888,6 +5969,7 @@
       const m = document.getElementById('admin-archive-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
+      pushAppModalHistory('admin-archive');
     }
 
     function closeAdminArchiveModal() {
@@ -6177,7 +6259,60 @@
       const modal = document.getElementById('photo-viewer-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      pushAppModalHistory('photo-viewer');
     }
+
+    // ==================== MOBILE HARDWARE BACK BUTTON GUARD ====================
+    function pushAppModalHistory(tag) {
+      try {
+        history.pushState({ rreView: tag, ts: Date.now() }, '');
+      } catch (e) {}
+    }
+
+    function handleMobileHardwareBack() {
+      const orderedModals = [
+        { id: 'live-camera-box', close: stopLiveCamera },
+        { id: 'pin-modal', close: closePinModal },
+        { id: 'photo-viewer-modal', close: closePhotoViewer },
+        { id: 'handover-breakdown-modal', close: closeHandoverBreakdownModal },
+        { id: 'maint-modal', close: closeMaintModal },
+        { id: 'collector-auth-modal', close: closeCollectorAuthModal },
+        { id: 'receipt-modal', close: closeReceiptModal },
+        { id: 'admin-archive-modal', close: closeAdminArchiveModal },
+        { id: 'collector-ledger-modal', close: closeCollectorLedgerModal },
+        { id: 'category-detail-modal', close: closeCategoryDetailModal },
+        { id: 'expense-manager-modal', close: closeExpenseManagerModal },
+        { id: 'expense-breakdown-modal', close: closeExpenseBreakdownModal },
+        { id: 'notif-modal', close: closeNotifModal },
+        { id: 'settings-modal', close: closeSettingsModal },
+        { id: 'badge-detail-modal', close: closeBadgeDetailModal },
+        { id: 'rent-modal', close: closeRentModal }
+      ];
+
+      for (const item of orderedModals) {
+        const el = document.getElementById(item.id);
+        if (el && !el.classList.contains('hidden')) {
+          item.close();
+          return;
+        }
+      }
+
+      if (appState.isReportView) {
+        appState.isReportView = false;
+        renderAll();
+        return;
+      }
+
+      try {
+        history.pushState({ rreRoot: true }, '');
+      } catch (e) {}
+    }
+
+    window.addEventListener('popstate', () => {
+      if (appState.isAuthenticated) {
+        handleMobileHardwareBack();
+      }
+    });
 
     function renderAll() {
       applyStaticTranslations();
@@ -6247,6 +6382,7 @@
       toggleBaseRentPaid,
       handleMaintPhotoSelect,
       clearMaintPhoto,
+      triggerBillCameraPicker,
       triggerBillPhotoPicker,
       openLiveCameraBox,
       captureLiveCameraPhoto,
@@ -6304,6 +6440,7 @@
       try {
         applyStaticTranslations();
         loadLocalCache();
+        try { history.replaceState({ rreRoot: true }, ''); history.pushState({ rreRoot: true }, ''); } catch (e) {}
         saveState();
         renderAll();
         initRealtimeCloud();
