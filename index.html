@@ -211,7 +211,7 @@
     <!-- ==================== VIEW 1: DAILY ENTRY & DASHBOARD ==================== -->
     <div id="view-daily" class="space-y-3">
 
-      <!-- Compact Summary Strip (Mobile-Friendly Horizontal Layout) -->
+      <!-- Compact Summary Strip -->
       <section class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-3">
         <div onclick="openIncomeBreakdownModal()" class="card-soft px-3 py-2 sm:p-3.5 cursor-pointer hover:border-emerald-300 transition flex sm:block items-center justify-between gap-2" title="ফ্ল্যাট অনুযায়ী আয় দেখতে ক্লিক করুন">
           <div class="flex items-center gap-1.5 sm:justify-between">
@@ -663,7 +663,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: ADD MAINTENANCE EXPENSE (TOP LAYER z-[75]) ==================== -->
+  <!-- ==================== MODAL 4: ADD MAINTENANCE EXPENSE ==================== -->
   <div id="maint-modal" class="fixed inset-0 z-[75] hidden items-end sm:items-center justify-center modal-backdrop p-0 sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-gray-200 pb-3">
@@ -786,7 +786,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 7: ADMIN SETTINGS (FLATS, ROOMS, COLLECTORS, PIN) ==================== -->
+  <!-- ==================== MODAL 7: ADMIN SETTINGS (FLATS, ROOMS, COLLECTORS & PERMISSIONS, PIN) ==================== -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center modal-backdrop p-0 sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-gray-200 pb-3">
@@ -796,11 +796,11 @@
 
       <div class="grid grid-cols-3 gap-1.5 bg-[#e7ece9] p-1 rounded-xl">
         <button type="button" id="set-tab-flats" onclick="switchSettingsTab('flats')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-[#0f1714] shadow-sm">ফ্ল্যাট ও রুম</button>
-        <button type="button" id="set-tab-collectors" onclick="switchSettingsTab('collectors')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">কালেক্টর অনুমোদন</button>
+        <button type="button" id="set-tab-collectors" onclick="switchSettingsTab('collectors')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">কালেক্টর ও পারমিশন</button>
         <button type="button" id="set-tab-pin" onclick="switchSettingsTab('pin')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">অ্যাডমিন পিন</button>
       </div>
 
-      <!-- Tab 1: Flats & Rooms -->
+      <!-- Tab 1: Flats & Rooms (Add, Edit Room Count, Delete/Cancel Flat) -->
       <div id="set-panel-flats" class="space-y-3">
         <div class="bg-[#f1f5f3] p-3 rounded-2xl space-y-2">
           <p class="text-xs font-bold text-[#0f1714]">নতুন ফ্ল্যাট যোগ করুন (পিন সুরক্ষিত)</p>
@@ -814,10 +814,12 @@
         <div id="settings-flats-list" class="space-y-2"></div>
       </div>
 
-      <!-- Tab 2: Collectors Approval -->
+      <!-- Tab 2: Collectors Approval, Flat Visibility Control & Live Activity Monitor -->
       <div id="set-panel-collectors" class="hidden space-y-3">
-        <p class="text-xs text-gray-600">কালেক্টরদের সেট করা পাসওয়ার্ড গোপন থাকে। আপনি শুধু আইডি অনুমোদন বা বাতিল করতে পারবেন।</p>
-        <div id="settings-collectors-list" class="space-y-2"></div>
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-2.5 text-[11px] text-sky-950">
+          <strong>ফ্ল্যাট হাইড নিয়ন্ত্রণ:</strong> যে ফ্ল্যাটে টিক (✓) তুলে দেবেন, ওই কালেক্টর সেই ফ্ল্যাট দেখতে পাবেন না এবং তার হিসাবেও যোগ-বিয়োগ হবে না।
+        </div>
+        <div id="settings-collectors-list" class="space-y-2.5"></div>
       </div>
 
       <!-- Tab 3: Admin PIN & Reset -->
@@ -866,7 +868,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 9B: CATEGORY / INCOME FLAT-BY-FLAT POPUP (z-[60]) ==================== -->
+  <!-- ==================== MODAL 9B: CATEGORY / INCOME FLAT-BY-FLAT POPUP ==================== -->
   <div id="category-detail-modal" class="fixed inset-0 z-[60] hidden items-center justify-center modal-backdrop p-4 no-print">
     <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-gray-200 pb-2.5">
@@ -880,7 +882,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 10: EXPENSE MANAGER POPUP (DEWA, INTERNET, MAINTENANCE) ==================== -->
+  <!-- ==================== MODAL 10: EXPENSE MANAGER POPUP ==================== -->
   <div id="expense-manager-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center modal-backdrop p-0 sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-gray-200 pb-3">
@@ -900,7 +902,7 @@
         <div id="dewa-flats-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-0.5"></div>
       </div>
 
-      <!-- Shared Internet Bill Card (Only visible when "সব ফ্ল্যাট" is selected) -->
+      <!-- Shared Internet Bill Card -->
       <div id="shared-internet-card" class="bg-[#f4f7f5] border border-gray-200 rounded-2xl p-3.5">
         <div class="flex items-center justify-between gap-3">
           <div>
@@ -927,7 +929,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 11: RECEIPT PHOTO VIEWER (z-[90]) ==================== -->
+  <!-- ==================== MODAL 11: RECEIPT PHOTO VIEWER ==================== -->
   <div id="photo-viewer-modal" class="fixed inset-0 z-[90] hidden items-center justify-center modal-backdrop p-4 no-print">
     <div class="bg-white w-full max-w-md rounded-3xl p-4 shadow-2xl space-y-3">
       <div class="flex items-center justify-between border-b border-gray-200 pb-2">
@@ -951,16 +953,10 @@
         <button type="button" onclick="closeCollectorLedgerModal()" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-800">✕</button>
       </div>
 
-      <!-- Collector Selector Pills -->
       <div id="collector-ledger-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-
-      <!-- Collector KPI Summary -->
       <div id="collector-ledger-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-
-      <!-- Admin Handover / Settlement Box -->
       <div id="collector-handover-box" class="bg-emerald-50/80 border border-emerald-300 rounded-2xl p-3.5 space-y-2.5"></div>
 
-      <!-- Detailed Tabs: Collections | Expenses | Bookings & Vacating -->
       <div class="grid grid-cols-3 gap-1.5 bg-[#e7ece9] p-1 rounded-xl">
         <button type="button" id="cl-subtab-collections" onclick="switchCollectorLedgerSubtab('collections')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-[#0f1714] shadow-sm">ভাড়া আদায় তালিকা</button>
         <button type="button" id="cl-subtab-expenses" onclick="switchCollectorLedgerSubtab('expenses')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">খরচ পরিশোধ</button>
@@ -971,7 +967,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 13: ADMIN ROOM & FLAT PAST ARCHIVE HISTORY (LOSS MANAGEMENT) ==================== -->
+  <!-- ==================== MODAL 13: ADMIN ROOM & FLAT PAST ARCHIVE HISTORY ==================== -->
   <div id="admin-archive-modal" class="fixed inset-0 z-[70] hidden items-end sm:items-center justify-center modal-backdrop p-0 sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-gray-200 pb-2.5">
@@ -979,16 +975,13 @@
         <button type="button" onclick="closeAdminArchiveModal()" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-800">✕</button>
       </div>
 
-      <!-- Flat & Room Filter Selectors -->
       <div class="grid grid-cols-2 gap-2">
         <select id="archive-flat-select" onchange="onArchiveFlatChange()" class="w-full px-3 py-2 text-xs font-bold bg-[#f1f5f3] border border-gray-300 rounded-xl focus:outline-none focus:border-indigo-600"></select>
         <select id="archive-room-select" onchange="renderAdminArchiveModal()" class="w-full px-3 py-2 text-xs font-bold bg-[#f1f5f3] border border-gray-300 rounded-xl focus:outline-none focus:border-indigo-600"></select>
       </div>
 
-      <!-- Loss Management KPI Strip -->
       <div id="archive-kpis" class="grid grid-cols-2 gap-2"></div>
 
-      <!-- Sub-tabs: Tenant Timeline | Maintenance & Expenses | All Audit Logs -->
       <div class="grid grid-cols-3 gap-1 bg-[#e7ece9] p-1 rounded-xl">
         <button type="button" id="arc-tab-tenants" onclick="switchArchiveTab('tenants')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-[#0f1714] shadow-sm">ভাড়াটিয়া</button>
         <button type="button" id="arc-tab-expenses" onclick="switchArchiveTab('expenses')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">খরচ</button>
@@ -1151,6 +1144,35 @@
     let lastLocalWriteAt = 0;
 
     const EDIT_WINDOW_MS = 30 * 60 * 1000;
+
+    function getActiveCollectorRecord() {
+      if (appState.role === 'admin' || !appState.activeCollector) return null;
+      return (appState.collectors || []).find(c => c.id === appState.activeCollector.id) || null;
+    }
+
+    function isFlatAllowedForCurrentUser(flatId) {
+      if (appState.role === 'admin') return true;
+      const col = getActiveCollectorRecord();
+      if (!col) return true;
+      const hidden = Array.isArray(col.hiddenFlats) ? col.hiddenFlats : [];
+      return !hidden.includes(flatId);
+    }
+
+    function getVisibleFlats(mObj = getMonthObj()) {
+      const validConfigIds = new Set((appState.flatsConfig || []).map(fc => fc.id));
+      return (mObj.flats || []).filter(f => validConfigIds.has(f.id) && isFlatAllowedForCurrentUser(f.id));
+    }
+
+    function getVisibleFlatIdsSet(mObj = getMonthObj()) {
+      return new Set(getVisibleFlats(mObj).map(f => f.id));
+    }
+
+    function hasAnyHiddenFlatsForCurrentUser(mObj = getMonthObj()) {
+      if (appState.role === 'admin') return false;
+      const validConfigIds = new Set((appState.flatsConfig || []).map(fc => fc.id));
+      const allActiveFlats = (mObj.flats || []).filter(f => validConfigIds.has(f.id));
+      return allActiveFlats.some(f => !isFlatAllowedForCurrentUser(f.id));
+    }
 
     function getCurrentActorName() {
       if (appState.role === 'admin') return 'Admin';
@@ -1499,6 +1521,9 @@
 
               if (!isInputFocused()) {
                 renderAll();
+                if (!document.getElementById('settings-modal').classList.contains('hidden')) {
+                  renderSettingsContent();
+                }
               } else {
                 renderHeader();
               }
@@ -1660,6 +1685,7 @@
     function logoutCollectorSession() {
       appState.activeCollector = null;
       appState.role = 'collector';
+      appState.selectedFlatId = 'all';
       saveState();
       closeCollectorAuthModal();
       renderAll();
@@ -1704,8 +1730,10 @@
         return;
       }
       errEl.classList.add('hidden');
+      found.lastActiveAt = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
       appState.activeCollector = { id: found.id, name: found.name, username: found.username };
       appState.role = 'collector';
+      appState.selectedFlatId = 'all';
       saveState();
       closeCollectorAuthModal();
       renderAll();
@@ -1729,12 +1757,16 @@
         msgEl.classList.remove('hidden');
         return;
       }
+      const nowStr = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
       appState.collectors.push({
         id: 'c-' + Date.now(),
         name,
         username,
         passHash: simpleHash(pass),
-        status: 'pending'
+        status: 'pending',
+        hiddenFlats: [],
+        registeredAt: nowStr,
+        lastActiveAt: nowStr
       });
       pushNotif(`নতুন কালেক্টর অনুমোদনের আবেদন: ${name} (${username})`, 'approval');
       saveState();
@@ -1787,9 +1819,13 @@
         badge.classList.add('hidden');
       }
 
-      const mObj = getMonthObj();
+      const visibleFlats = getVisibleFlats();
+      if (appState.selectedFlatId !== 'all' && !visibleFlats.some(f => f.id === appState.selectedFlatId)) {
+        appState.selectedFlatId = 'all';
+      }
+
       const filterBar = document.getElementById('flat-filter-bar');
-      const pills = [{ id: 'all', label: 'সব ফ্ল্যাট' }, ...mObj.flats.map(f => ({ id: f.id, label: `ফ্ল্যাট ${f.number}` }))];
+      const pills = [{ id: 'all', label: 'সব ফ্ল্যাট' }, ...visibleFlats.map(f => ({ id: f.id, label: `ফ্ল্যাট ${f.number}` }))];
       filterBar.innerHTML = pills.map(p => {
         const active = appState.selectedFlatId === p.id;
         return `<button type="button" onclick="selectFlat('${p.id}')" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-[#0f1714] text-white' : 'bg-[#e7ece9] text-gray-800 hover:bg-gray-300/70'}">${p.label}</button>`;
@@ -1799,11 +1835,14 @@
     function renderDailyView() {
       const mObj = getMonthObj();
       const isAdmin = appState.role === 'admin';
+      const visibleFlats = getVisibleFlats(mObj);
+      const visibleIdsSet = getVisibleFlatIdsSet(mObj);
       const flatsToShow = appState.selectedFlatId === 'all'
-        ? mObj.flats
-        : mObj.flats.filter(f => f.id === appState.selectedFlatId);
+        ? visibleFlats
+        : visibleFlats.filter(f => f.id === appState.selectedFlatId);
       const lockedPast = !isAdmin && isPastMonth(appState.selectedMonthKey);
       const viewingPastMonth = isPastMonth(appState.selectedMonthKey);
+      const showSharedInternet = appState.selectedFlatId === 'all' && !hasAnyHiddenFlatsForCurrentUser(mObj);
 
       const copyPrevBtn = document.getElementById('btn-copy-prev-month');
       if (copyPrevBtn) {
@@ -1830,10 +1869,10 @@
       });
 
       const maintTotal = (mObj.maintenance || [])
-        .filter(m => appState.selectedFlatId === 'all' || m.flatId === appState.selectedFlatId)
+        .filter(m => visibleIdsSet.has(m.flatId) && (appState.selectedFlatId === 'all' || m.flatId === appState.selectedFlatId))
         .reduce((s, m) => s + (Number(m.amount) || 0), 0);
 
-      const internetCost = appState.selectedFlatId === 'all' ? (Number(mObj.internetBill) || 0) : 0;
+      const internetCost = showSharedInternet ? (Number(mObj.internetBill) || 0) : 0;
       const operationalExpense = dewaTotal + internetCost + maintTotal;
       const finalAdminExpense = operationalExpense + baseRentTotal;
       const displayedTotalExpense = isAdmin ? finalAdminExpense : operationalExpense;
@@ -1846,11 +1885,11 @@
       document.getElementById('card-total-expense').textContent = `${fmtAED(displayedTotalExpense)} AED`;
       document.getElementById('card-expense-sub').textContent = isAdmin
         ? `মূল ${fmtAED(baseRentTotal)} + বিল ${fmtAED(operationalExpense)}`
-        : (appState.selectedFlatId === 'all' ? 'DEWA, নেট ও মেইনটে.' : 'DEWA ও মেইনটে.');
+        : (showSharedInternet ? 'DEWA, নেট ও মেইনটে.' : 'DEWA ও মেইনটে.');
 
       const compactSummary = document.getElementById('expense-compact-summary');
       if (compactSummary) {
-        compactSummary.textContent = `DEWA ${fmtAED(dewaTotal)} • মেইনটেন্যান্স ${fmtAED(maintTotal)}${appState.selectedFlatId === 'all' ? ` • ইন্টারনেট ${fmtAED(internetCost)}` : ''} AED`;
+        compactSummary.textContent = `DEWA ${fmtAED(dewaTotal)} • মেইনটেন্যান্স ${fmtAED(maintTotal)}${showSharedInternet ? ` • ইন্টারনেট ${fmtAED(internetCost)}` : ''} AED`;
       }
 
       const expBtn = document.getElementById('btn-open-expense-mgr');
@@ -1913,6 +1952,11 @@
       }
 
       const container = document.getElementById('flats-rooms-container');
+      if (flatsToShow.length === 0) {
+        container.innerHTML = `<div class="card-soft p-5 text-center text-xs text-gray-600">আপনার অ্যাকাউন্টে এখনো কোনো ফ্ল্যাট প্রদর্শনের অনুমতি দেওয়া হয়নি।</div>`;
+        return;
+      }
+
       container.innerHTML = flatsToShow.map(f => {
         let fExpected = 0;
         let fCollected = 0;
@@ -1948,7 +1992,6 @@
           }
 
           const hasEntry = (Number(r.paidRent) || 0) > 0 || (r.payments && r.payments.length > 0) || !!r.lastEntryAt;
-
           const btnLabel = hasEntry ? 'এডিট / জমা' : '+ জমা';
           const btnClass = 'bg-[#e3efe9] text-[#166543] hover:bg-[#d2e7dc]';
 
@@ -1988,10 +2031,13 @@
     function renderExpenseManagerModal() {
       const mObj = getMonthObj();
       const isAdmin = appState.role === 'admin';
+      const visibleFlats = getVisibleFlats(mObj);
+      const visibleIdsSet = getVisibleFlatIdsSet(mObj);
       const flatsToShow = appState.selectedFlatId === 'all'
-        ? mObj.flats
-        : mObj.flats.filter(f => f.id === appState.selectedFlatId);
+        ? visibleFlats
+        : visibleFlats.filter(f => f.id === appState.selectedFlatId);
       const lockedPast = !isAdmin && isPastMonth(appState.selectedMonthKey);
+      const showSharedInternet = appState.selectedFlatId === 'all' && !hasAnyHiddenFlatsForCurrentUser(mObj);
 
       let dewaTotal = 0;
       flatsToShow.forEach(f => {
@@ -2021,7 +2067,7 @@
       }).join('');
 
       const internetCard = document.getElementById('shared-internet-card');
-      if (appState.selectedFlatId === 'all') {
+      if (showSharedInternet) {
         internetCard.classList.remove('hidden');
         const intInp = document.getElementById('internet-bill-input');
         const hasInet = !!mObj.internetUpdatedAt;
@@ -2034,13 +2080,13 @@
           inetSaveBtn.textContent = (hasInet && !isAdmin && remInetMins > 0) ? `এডিট (${toBn(remInetMins)}মি.)` : 'সেভ';
           inetSaveBtn.className = 'px-3.5 py-2 rounded-xl bg-[#166543] text-white text-xs font-semibold hover:bg-[#115236] transition';
         }
-        const perFlat = mObj.flats.length > 0 ? Math.round((mObj.internetBill || 0) / mObj.flats.length) : 0;
+        const perFlat = visibleFlats.length > 0 ? Math.round((mObj.internetBill || 0) / visibleFlats.length) : 0;
         document.getElementById('internet-per-flat-label').textContent = `প্রতি ফ্ল্যাটে গড় অংশ: ${fmtAED(perFlat)} AED${mObj.internetPaidBy && (Number(mObj.internetBill) || 0) > 0 ? ` • দিয়েছেন: ${mObj.internetPaidBy}` : ''}`;
       } else {
         internetCard.classList.add('hidden');
       }
 
-      const maintItems = (mObj.maintenance || []).filter(m => appState.selectedFlatId === 'all' || m.flatId === appState.selectedFlatId);
+      const maintItems = (mObj.maintenance || []).filter(m => visibleIdsSet.has(m.flatId) && (appState.selectedFlatId === 'all' || m.flatId === appState.selectedFlatId));
       const maintContainer = document.getElementById('maintenance-list');
       if (maintItems.length === 0) {
         maintContainer.innerHTML = `<p class="text-xs text-gray-600 text-center py-2">এই মাসে কোনো মেইনটেন্যান্স খরচ নেই</p>`;
@@ -2082,10 +2128,10 @@
 
     function openMaintModal() {
       guardCollectorPastMonthEdit(() => {
-        const mObj = getMonthObj();
+        const visibleFlats = getVisibleFlats();
         const sel = document.getElementById('maint-flat-select');
-        sel.innerHTML = mObj.flats.map(f => `<option value="${f.id}">ফ্ল্যাট ${f.number}</option>`).join('');
-        if (appState.selectedFlatId !== 'all') {
+        sel.innerHTML = visibleFlats.map(f => `<option value="${f.id}">ফ্ল্যাট ${f.number}</option>`).join('');
+        if (appState.selectedFlatId !== 'all' && visibleFlats.some(f => f.id === appState.selectedFlatId)) {
           sel.value = appState.selectedFlatId;
         }
         document.getElementById('maint-desc-input').value = '';
@@ -2234,12 +2280,15 @@
     function renderReport() {
       const mObj = getMonthObj();
       const isAdmin = appState.role === 'admin';
+      const visibleFlats = getVisibleFlats(mObj);
+      const visibleIdsSet = getVisibleFlatIdsSet(mObj);
       const flatsToShow = appState.selectedFlatId === 'all'
-        ? mObj.flats
-        : mObj.flats.filter(f => f.id === appState.selectedFlatId);
+        ? visibleFlats
+        : visibleFlats.filter(f => f.id === appState.selectedFlatId);
+      const showSharedInternet = appState.selectedFlatId === 'all' && !hasAnyHiddenFlatsForCurrentUser(mObj);
 
       const scopeLabel = appState.selectedFlatId === 'all'
-        ? 'সব ফ্ল্যাট (পূর্ণাঙ্গ)'
+        ? 'সব অনুমোদিত ফ্ল্যাট'
         : `ফ্ল্যাট ${flatsToShow[0] ? flatsToShow[0].number : ''}`;
       const preparerName = getCurrentActorName() || 'Manager';
 
@@ -2263,7 +2312,7 @@
       let totProfit = 0;
 
       const flatTable = document.getElementById('report-flat-table');
-      flatTable.innerHTML = mObj.flats.map(f => {
+      flatTable.innerHTML = visibleFlats.map(f => {
         let exp = 0;
         let coll = 0;
         let curUnpaid = 0;
@@ -2305,14 +2354,14 @@
         `;
       }).join('');
 
-      const sharedInet = Number(mObj.internetBill) || 0;
+      const sharedInet = showSharedInternet ? (Number(mObj.internetBill) || 0) : 0;
       const grandTotalExpense = totDewa + totMaint + sharedInet + (isAdmin ? totBase : 0);
       const grandNetBalance = totColl - grandTotalExpense;
       const collectionPct = totExp > 0 ? Math.round((totColl / totExp) * 100) : 0;
 
       document.getElementById('report-flat-tfoot').innerHTML = `
         <tr>
-          <td class="py-2.5 px-2">সর্বমোট (${toBn(mObj.flats.length)} ফ্ল্যাট)</td>
+          <td class="py-2.5 px-2">সর্বমোট (${toBn(visibleFlats.length)} ফ্ল্যাট)</td>
           <td class="py-2.5 px-2 text-center">${toBn(totRooms)}</td>
           <td class="py-2.5 px-2 text-right">${fmtAED(totExp)}</td>
           <td class="py-2.5 px-2 text-right text-[#166543]">${fmtAED(totColl)}</td>
@@ -2324,7 +2373,9 @@
         </tr>
       `;
 
-      document.getElementById('report-shared-internet-note').textContent = `* যৌথ ইন্টারনেট বিল: ${fmtAED(sharedInet)} AED (সব ফ্ল্যাটের সামগ্রিক ব্যয়ের সাথে যুক্ত হয়েছে)।`;
+      document.getElementById('report-shared-internet-note').textContent = showSharedInternet
+        ? `* যৌথ ইন্টারনেট বিল: ${fmtAED(sharedInet)} AED (সব ফ্ল্যাটের সামগ্রিক ব্যয়ের সাথে যুক্ত হয়েছে)।`
+        : '';
 
       document.getElementById('report-executive-kpis').innerHTML = `
         <div class="bg-[#f4f7f5] p-3 rounded-2xl border border-gray-300">
@@ -2340,7 +2391,7 @@
         <div class="bg-rose-50 p-3 rounded-2xl border border-rose-300">
           <p class="text-[11px] text-rose-900">${isAdmin ? 'সর্বমোট চূড়ান্ত ব্যয়' : 'সর্বমোট পরিচালন ব্যয়'}</p>
           <p class="text-sm sm:text-base font-bold text-rose-600 mt-0.5">${fmtAED(grandTotalExpense)} AED</p>
-          <p class="text-[10px] text-gray-600 mt-0.5">DEWA, ইন্টারনেট, মেইনটে.${isAdmin ? ' ও মূল ভাড়া' : ''}</p>
+          <p class="text-[10px] text-gray-600 mt-0.5">DEWA${showSharedInternet ? ', ইন্টারনেট' : ''}, মেইনটে.${isAdmin ? ' ও মূল ভাড়া' : ''}</p>
         </div>
         <div class="bg-sky-50 p-3 rounded-2xl border border-sky-300">
           <p class="text-[11px] text-sky-950">${isAdmin ? 'চূড়ান্ত নিট লাভ / ক্ষতি' : 'হাতে থাকা উদ্বৃত্ত (Cash Flow)'}</p>
@@ -2351,7 +2402,7 @@
 
       const roomCard = document.getElementById('room-report-card');
       if (appState.selectedFlatId !== 'all') {
-        const selFlat = mObj.flats.find(f => f.id === appState.selectedFlatId);
+        const selFlat = visibleFlats.find(f => f.id === appState.selectedFlatId);
         if (selFlat) {
           roomCard.classList.remove('hidden');
           document.getElementById('room-report-title').textContent = `ফ্ল্যাট ${selFlat.number} • রুম-বাই-রুম হিসাব বিবরণী`;
@@ -2382,7 +2433,7 @@
       }
 
       document.getElementById('report-expense-badge').textContent = `মোট ব্যয়: ${fmtAED(grandTotalExpense)} AED`;
-      const maintList = (mObj.maintenance || []).filter(m => appState.selectedFlatId === 'all' || m.flatId === appState.selectedFlatId);
+      const maintList = (mObj.maintenance || []).filter(m => visibleIdsSet.has(m.flatId) && (appState.selectedFlatId === 'all' || m.flatId === appState.selectedFlatId));
       const maintRowsHtml = maintList.length > 0
         ? maintList.map(item => {
             const fl = mObj.flats.find(f => f.id === item.flatId);
@@ -2400,15 +2451,17 @@
         : `<p class="text-gray-600 text-center py-2">এই মাসে কোনো অতিরিক্ত মেইনটেন্যান্স খরচ নেই।</p>`;
 
       document.getElementById('report-expense-schedule').innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-2">
+        <div class="grid grid-cols-1 ${showSharedInternet ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2 mb-2">
           <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 flex items-center justify-between">
             <span class="font-semibold text-amber-950">মোট DEWA বিল</span>
             <span class="font-bold text-amber-950">${fmtAED(totDewa)} AED</span>
           </div>
-          <div class="bg-indigo-50 border border-indigo-300 rounded-xl p-2.5 flex items-center justify-between">
-            <span class="font-semibold text-indigo-950">যৌথ ইন্টারনেট বিল</span>
-            <span class="font-bold text-indigo-950">${fmtAED(sharedInet)} AED</span>
-          </div>
+          ${showSharedInternet ? `
+            <div class="bg-indigo-50 border border-indigo-300 rounded-xl p-2.5 flex items-center justify-between">
+              <span class="font-semibold text-indigo-950">যৌথ ইন্টারনেট বিল</span>
+              <span class="font-bold text-indigo-950">${fmtAED(sharedInet)} AED</span>
+            </div>
+          ` : ''}
           <div class="bg-sky-50 border border-sky-300 rounded-xl p-2.5 flex items-center justify-between">
             <span class="font-semibold text-sky-950">মোট মেইনটেন্যান্স</span>
             <span class="font-bold text-sky-950">${fmtAED(totMaint)} AED</span>
@@ -2434,7 +2487,9 @@
       const rowsData = keys.map(k => {
         const mo = appState.months[k];
         if (!mo) return { key: k, exp: 0, inc: 0, out: 0, profit: 0 };
-        const fList = appState.selectedFlatId === 'all' ? mo.flats : mo.flats.filter(f => f.id === appState.selectedFlatId);
+        const moVisibleFlats = getVisibleFlats(mo);
+        const moVisibleIds = getVisibleFlatIdsSet(mo);
+        const fList = appState.selectedFlatId === 'all' ? moVisibleFlats : moVisibleFlats.filter(f => f.id === appState.selectedFlatId);
         let exp = 0, inc = 0, dewa = 0, base = 0;
         fList.forEach(f => {
           dewa += Number(f.dewaBill) || 0;
@@ -2445,8 +2500,8 @@
             inc += (Number(r.paidRent) || 0) + pColl;
           });
         });
-        const maint = (mo.maintenance || []).filter(m => appState.selectedFlatId === 'all' || m.flatId === appState.selectedFlatId).reduce((s, m) => s + (Number(m.amount) || 0), 0);
-        const inet = appState.selectedFlatId === 'all' ? (Number(mo.internetBill) || 0) : 0;
+        const maint = (mo.maintenance || []).filter(m => moVisibleIds.has(m.flatId) && (appState.selectedFlatId === 'all' || m.flatId === appState.selectedFlatId)).reduce((s, m) => s + (Number(m.amount) || 0), 0);
+        const inet = showSharedInternet ? (Number(mo.internetBill) || 0) : 0;
         const operationalOut = dewa + maint + inet;
         const totalOut = isAdmin ? (operationalOut + base) : operationalOut;
         const profit = inc - (operationalOut + base);
@@ -2506,9 +2561,11 @@
     function exportReportCSV() {
       const mObj = getMonthObj();
       const isAdmin = appState.role === 'admin';
+      const visibleFlats = getVisibleFlats(mObj);
       const flatsToExport = appState.selectedFlatId === 'all'
-        ? mObj.flats
-        : mObj.flats.filter(f => f.id === appState.selectedFlatId);
+        ? visibleFlats
+        : visibleFlats.filter(f => f.id === appState.selectedFlatId);
+      const showSharedInternet = appState.selectedFlatId === 'all' && !hasAnyHiddenFlatsForCurrentUser(mObj);
 
       const maxRooms = Math.max(13, ...flatsToExport.map(f => (f.rooms || []).length));
       const roomHeaders = [];
@@ -2539,7 +2596,7 @@
       let grandFlatExpense = 0;
       let grandNet = 0;
 
-      const sharedInternetTotal = appState.selectedFlatId === 'all' ? (Number(mObj.internetBill) || 0) : 0;
+      const sharedInternetTotal = showSharedInternet ? (Number(mObj.internetBill) || 0) : 0;
 
       const flatRows = flatsToExport.map((f, idx) => {
         let flatCollected = 0;
@@ -2654,14 +2711,15 @@
       if (flatsListEl) {
         flatsListEl.innerHTML = appState.flatsConfig.map(fc => `
           <div class="flex items-center justify-between gap-2 bg-[#f4f7f5] p-2.5 rounded-xl border border-gray-200 text-xs">
-            <div>
+            <div class="min-w-0">
               <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${fc.number}</p>
               <p class="text-[11px] text-gray-600">রুম: ${toBn(fc.roomCount)}টি • ডিফল্ট ভাড়া: ${fmtAED(fc.defaultRent)} AED</p>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="requestChangeRoomCountWithPin('${fc.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-gray-300 font-bold text-gray-800 hover:bg-rose-50">-</button>
-              <span class="px-1.5 font-bold">${toBn(fc.roomCount)}</span>
-              <button type="button" onclick="requestChangeRoomCountWithPin('${fc.id}', 1)" class="w-7 h-7 rounded-lg bg-white border border-gray-300 font-bold text-[#166543] hover:bg-emerald-50">+</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="requestChangeRoomCountWithPin('${fc.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-gray-300 font-bold text-gray-800 hover:bg-rose-50" title="রুম কমান">-</button>
+              <span class="px-1 font-bold">${toBn(fc.roomCount)}</span>
+              <button type="button" onclick="requestChangeRoomCountWithPin('${fc.id}', 1)" class="w-7 h-7 rounded-lg bg-white border border-gray-300 font-bold text-[#166543] hover:bg-emerald-50" title="রুম বাড়ান">+</button>
+              <button type="button" onclick="requestDeleteFlatWithPin('${fc.id}')" class="ml-1 px-2 py-1.5 rounded-lg bg-rose-100 text-rose-700 font-bold hover:bg-rose-200 transition" title="ফ্ল্যাট বাতিল / মুছে ফেলুন">বাতিল</button>
             </div>
           </div>
         `).join('');
@@ -2672,22 +2730,151 @@
         if (appState.collectors.length === 0) {
           colListEl.innerHTML = `<p class="text-xs text-gray-600 text-center py-4">এখনো কোনো কালেক্টর রেজিস্ট্রেশন করেননি</p>`;
         } else {
-          colListEl.innerHTML = appState.collectors.map(c => `
-            <div class="flex items-center justify-between gap-2 bg-[#f4f7f5] p-2.5 rounded-xl border border-gray-200 text-xs">
-              <div>
-                <p class="font-bold text-[#0f1714]">${c.name} <span class="text-gray-600 font-normal">(@${c.username})</span></p>
-                <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${c.status === 'approved' ? 'bg-emerald-100 text-[#166543]' : 'bg-amber-100 text-amber-900'}">
-                  ${c.status === 'approved' ? 'অনুমোদিত' : 'অনুমোদনের অপেক্ষায়'}
-                </span>
+          const curMonthObj = getMonthObj();
+          const { allPayments, allExpenses, allBookings } = getCollectorMonthActivity(curMonthObj);
+
+          colListEl.innerHTML = appState.collectors.map(c => {
+            const hiddenFlats = Array.isArray(c.hiddenFlats) ? c.hiddenFlats : [];
+            const allowedCount = appState.flatsConfig.filter(fc => !hiddenFlats.includes(fc.id)).length;
+            const cCollected = allPayments.filter(p => p.by === c.name).reduce((s, p) => s + p.amount, 0);
+            const cExpense = allExpenses.filter(e => e.by === c.name).reduce((s, e) => s + e.amount, 0);
+            const cBookings = allBookings.filter(b => b.by === c.name).length;
+
+            const flatTogglesHtml = appState.flatsConfig.map(fc => {
+              const isVisible = !hiddenFlats.includes(fc.id);
+              return `
+                <button type="button" onclick="toggleCollectorFlatVisibility('${c.id}', '${fc.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition flex items-center gap-1 ${isVisible ? 'bg-emerald-100 border-emerald-400 text-[#166543]' : 'bg-gray-200/80 border-gray-300 text-gray-500 line-through'}">
+                  <span>${isVisible ? '✓' : '✕'}</span>
+                  <span>ফ্ল্যাট ${fc.number}</span>
+                </button>
+              `;
+            }).join('');
+
+            return `
+              <div class="bg-[#f4f7f5] p-3 rounded-2xl border border-gray-300 text-xs space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <p class="font-bold text-sm text-[#0f1714]">${c.name}</p>
+                      <span class="text-gray-600">(@${c.username})</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.status === 'approved' ? 'bg-emerald-100 text-[#166543]' : 'bg-amber-100 text-amber-900'}">
+                        ${c.status === 'approved' ? 'অনুমোদিত' : 'অপেক্ষমাণ'}
+                      </span>
+                    </div>
+                    <p class="text-[10px] text-gray-600 mt-0.5">
+                      ${c.registeredAt ? `আবেদন: ${c.registeredAt} • ` : ''}সর্বশেষ সক্রিয়: ${c.lastActiveAt || 'তথ্য নেই'}
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${c.status !== 'approved' ? `<button type="button" onclick="approveCollector('${c.id}')" class="px-2.5 py-1 rounded-lg bg-[#166543] text-white font-bold">অনুমোদন</button>` : ''}
+                    <button type="button" onclick="removeCollector('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-semibold">মুছুন</button>
+                  </div>
+                </div>
+
+                <!-- Live Activity Summary of Collector -->
+                <div class="grid grid-cols-3 gap-1.5 bg-white p-2 rounded-xl border border-gray-200 text-center">
+                  <div>
+                    <p class="text-[10px] text-gray-600">চলতি আদায়</p>
+                    <p class="font-bold text-[#166543]">${fmtAED(cCollected)} AED</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-gray-600">খরচ এন্ট্রি</p>
+                    <p class="font-bold text-rose-600">${fmtAED(cExpense)} AED</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-gray-600">বুকিং / ফ্ল্যাট</p>
+                    <p class="font-bold text-sky-900">${toBn(cBookings)} বুক • ${toBn(allowedCount)}/${toBn(appState.flatsConfig.length)} ফ্ল্যাট</p>
+                  </div>
+                </div>
+
+                <!-- Flat Access / Hide Toggles -->
+                <div class="pt-1 border-t border-gray-200 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-gray-800">কোন ফ্ল্যাটগুলো দেখতে পাবেন:</span>
+                    <button type="button" onclick="setCollectorAllFlats('${c.id}', ${allowedCount < appState.flatsConfig.length})" class="text-[10px] font-bold text-[#166543] hover:underline">
+                      ${allowedCount < appState.flatsConfig.length ? 'সব ফ্ল্যাট দেখান' : 'সব হাইড করুন'}
+                    </button>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5">${flatTogglesHtml}</div>
+                </div>
               </div>
-              <div class="flex items-center gap-1.5">
-                ${c.status !== 'approved' ? `<button type="button" onclick="approveCollector('${c.id}')" class="px-2.5 py-1 rounded-lg bg-[#166543] text-white font-bold">অনুমোদন</button>` : ''}
-                <button type="button" onclick="removeCollector('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-semibold">মুছুন</button>
-              </div>
-            </div>
-          `).join('');
+            `;
+          }).join('');
         }
       }
+    }
+
+    function toggleCollectorFlatVisibility(collectorId, flatId) {
+      if (appState.role !== 'admin') return;
+      const col = appState.collectors.find(c => c.id === collectorId);
+      const fc = appState.flatsConfig.find(f => f.id === flatId);
+      if (!col || !fc) return;
+      if (!Array.isArray(col.hiddenFlats)) col.hiddenFlats = [];
+
+      const idx = col.hiddenFlats.indexOf(flatId);
+      if (idx === -1) {
+        col.hiddenFlats.push(flatId);
+        pushNotif(`Admin: কালেক্টর ${col.name} থেকে ফ্ল্যাট ${fc.number} হাইড করা হয়েছে`);
+        showToast(`${col.name} থেকে ফ্ল্যাট ${fc.number} হাইড করা হয়েছে`);
+      } else {
+        col.hiddenFlats.splice(idx, 1);
+        pushNotif(`Admin: কালেক্টর ${col.name}-কে ফ্ল্যাট ${fc.number} দেখার অনুমতি দেওয়া হয়েছে`);
+        showToast(`${col.name}-কে ফ্ল্যাট ${fc.number} অনুমতি দেওয়া হয়েছে`);
+      }
+
+      saveState();
+      renderSettingsContent();
+      renderAll();
+    }
+
+    function setCollectorAllFlats(collectorId, showAll) {
+      if (appState.role !== 'admin') return;
+      const col = appState.collectors.find(c => c.id === collectorId);
+      if (!col) return;
+      col.hiddenFlats = showAll ? [] : appState.flatsConfig.map(f => f.id);
+      saveState();
+      renderSettingsContent();
+      renderAll();
+      showToast(showAll ? `${col.name}-কে সব ফ্ল্যাট দেখানো হচ্ছে` : `${col.name} থেকে সব ফ্ল্যাট হাইড করা হয়েছে`);
+    }
+
+    function requestDeleteFlatWithPin(flatId) {
+      if (appState.role !== 'admin') return;
+      if (appState.flatsConfig.length <= 1) {
+        showToast('অন্তত একটি ফ্ল্যাট রাখতে হবে');
+        return;
+      }
+      const fc = appState.flatsConfig.find(f => f.id === flatId);
+      if (!fc) return;
+
+      openPinModal(
+        'ফ্ল্যাট বাতিল নিশ্চিত করুন',
+        `ফ্ল্যাট ${fc.number} স্থায়ীভাবে বাতিল / মুছে ফেলতে অ্যাডমিন পিন দিন`,
+        () => {
+          appState.flatsConfig = appState.flatsConfig.filter(f => f.id !== flatId);
+          Object.values(appState.months).forEach(mo => {
+            if (Array.isArray(mo.flats)) {
+              mo.flats = mo.flats.filter(f => f.id !== flatId);
+            }
+            if (Array.isArray(mo.maintenance)) {
+              mo.maintenance = mo.maintenance.filter(m => m.flatId !== flatId);
+            }
+          });
+          (appState.collectors || []).forEach(c => {
+            if (Array.isArray(c.hiddenFlats)) {
+              c.hiddenFlats = c.hiddenFlats.filter(id => id !== flatId);
+            }
+          });
+          if (appState.selectedFlatId === flatId) {
+            appState.selectedFlatId = 'all';
+          }
+          pushNotif(`Admin: ফ্ল্যাট ${fc.number} বাতিল / মুছে ফেলা হয়েছে`);
+          saveState();
+          renderSettingsContent();
+          renderAll();
+          showToast(`ফ্ল্যাট ${fc.number} বাতিল করা হয়েছে`);
+        }
+      );
     }
 
     function requestAddFlatWithPin() {
@@ -2865,6 +3052,7 @@
     }
 
     function openBadgeDetails(flatId, roomId, type) {
+      if (!isFlatAllowedForCurrentUser(flatId)) return;
       const mObj = getMonthObj();
       const flat = mObj.flats.find(f => f.id === flatId);
       const room = flat ? flat.rooms.find(r => r.id === roomId) : null;
@@ -2947,6 +3135,7 @@
     }
 
     function openRentModal(flatId, roomId) {
+      if (!isFlatAllowedForCurrentUser(flatId)) return;
       const mObj = getMonthObj();
       const flat = mObj.flats.find(f => f.id === flatId);
       const room = flat.rooms.find(r => r.id === roomId);
@@ -3286,6 +3475,11 @@
           recordEditAudit(`ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} (${changes.join(', ')})`, room);
         }
 
+        const activeCol = getActiveCollectorRecord();
+        if (activeCol) {
+          activeCol.lastActiveAt = nowDateTime;
+        }
+
         saveState();
         closeRentModal();
         renderAll();
@@ -3613,9 +3807,9 @@
 
     function openVacancyBookingList() {
       document.getElementById('notif-modal-title').textContent = 'খালি হবে ও অগ্রিম বুকিং তালিকা';
-      const mObj = getMonthObj();
+      const visibleFlats = getVisibleFlats();
       const items = [];
-      mObj.flats.forEach(f => {
+      visibleFlats.forEach(f => {
         f.rooms.forEach(r => {
           if (r.vacatingNextMonth || r.bookedNextMonth) {
             items.push({ flat: f, room: r });
@@ -3654,9 +3848,12 @@
     function openExpenseBreakdownModal() {
       const mObj = getMonthObj();
       const isAdmin = appState.role === 'admin';
+      const visibleFlats = getVisibleFlats(mObj);
+      const visibleIdsSet = getVisibleFlatIdsSet(mObj);
       const flatsToShow = appState.selectedFlatId === 'all'
-        ? mObj.flats
-        : mObj.flats.filter(f => f.id === appState.selectedFlatId);
+        ? visibleFlats
+        : visibleFlats.filter(f => f.id === appState.selectedFlatId);
+      const showSharedInternet = appState.selectedFlatId === 'all' && !hasAnyHiddenFlatsForCurrentUser(mObj);
 
       let dewaTotal = 0;
       let baseRentPaidTotal = 0;
@@ -3669,14 +3866,14 @@
         }
       });
 
-      const maintItems = (mObj.maintenance || []).filter(m => appState.selectedFlatId === 'all' || m.flatId === appState.selectedFlatId);
+      const maintItems = (mObj.maintenance || []).filter(m => visibleIdsSet.has(m.flatId) && (appState.selectedFlatId === 'all' || m.flatId === appState.selectedFlatId));
       const maintTotal = maintItems.reduce((s, m) => s + (Number(m.amount) || 0), 0);
-      const internetCost = appState.selectedFlatId === 'all' ? (Number(mObj.internetBill) || 0) : 0;
+      const internetCost = showSharedInternet ? (Number(mObj.internetBill) || 0) : 0;
       const operationalTotal = dewaTotal + internetCost + maintTotal;
       const grandTotal = isAdmin ? (operationalTotal + baseRentPaidTotal) : operationalTotal;
 
       const scopeLabel = appState.selectedFlatId === 'all'
-        ? 'সব ফ্ল্যাট'
+        ? 'সব অনুমোদিত ফ্ল্যাট'
         : `ফ্ল্যাট ${flatsToShow[0] ? flatsToShow[0].number : ''}`;
 
       document.getElementById('expense-modal-title').textContent = `${isAdmin ? 'চূড়ান্ত মোট ব্যয়' : 'মোট ব্যয়'} • ${scopeLabel}`;
@@ -3713,7 +3910,7 @@
           <span class="text-sm font-bold text-sky-950">${fmtAED(maintTotal)} AED</span>
         </div>
 
-        ${appState.selectedFlatId === 'all' ? `
+        ${showSharedInternet ? `
           <div onclick="openCategoryDetailModal('internet')" class="cursor-pointer bg-indigo-50 hover:bg-indigo-100 border border-indigo-300 rounded-2xl p-3 flex items-center justify-between transition">
             <div>
               <p class="font-bold text-indigo-950 flex items-center gap-1"><span>যৌথ ইন্টারনেট বিল</span><span class="text-[10px]">▸</span></p>
@@ -3746,9 +3943,10 @@
 
     function openCategoryDetailModal(category) {
       const mObj = getMonthObj();
+      const visibleFlats = getVisibleFlats(mObj);
       const flatsToShow = appState.selectedFlatId === 'all'
-        ? mObj.flats
-        : mObj.flats.filter(f => f.id === appState.selectedFlatId);
+        ? visibleFlats
+        : visibleFlats.filter(f => f.id === appState.selectedFlatId);
 
       const titleEl = document.getElementById('cat-detail-title');
       const subEl = document.getElementById('cat-detail-subtitle');
@@ -3882,8 +4080,8 @@
       } else if (category === 'internet') {
         titleEl.textContent = 'যৌথ ইন্টারনেট বিল • ফ্ল্যাট অনুযায়ী অংশ';
         const totalInet = Number(mObj.internetBill) || 0;
-        const perFlat = mObj.flats.length > 0 ? Math.round(totalInet / mObj.flats.length) : 0;
-        const rowsHtml = mObj.flats.map(f => `
+        const perFlat = visibleFlats.length > 0 ? Math.round(totalInet / visibleFlats.length) : 0;
+        const rowsHtml = visibleFlats.map(f => `
           <div class="bg-[#f4f7f5] border border-gray-200 rounded-2xl p-3 flex items-center justify-between">
             <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${f.number}</p>
             <span class="text-sm font-bold text-indigo-950">${fmtAED(perFlat)} AED</span>
@@ -3913,6 +4111,10 @@
     // ==================== COLLECTOR LEDGER & SETTLEMENT ====================
     function getCollectorMonthActivity(mObj) {
       const IGNORED_NAMES = new Set(['c1', 'collector1', 'প্রধান কালেক্টর', 'রহিম', 'অজানা', '']);
+      const visibleFlats = getVisibleFlats(mObj);
+      const visibleIdsSet = getVisibleFlatIdsSet(mObj);
+      const showSharedInternet = !hasAnyHiddenFlatsForCurrentUser(mObj);
+
       const collectorNamesSet = new Set();
       appState.collectors.forEach(c => {
         if (c.status === 'approved' && !IGNORED_NAMES.has(c.id) && !IGNORED_NAMES.has(c.name)) {
@@ -3926,7 +4128,7 @@
       const allVacancies = [];
       const allExpenses = [];
 
-      (mObj.flats || []).forEach(f => {
+      visibleFlats.forEach(f => {
         if ((Number(f.dewaBill) || 0) > 0) {
           const who = (f.dewaPaidBy && !IGNORED_NAMES.has(f.dewaPaidBy)) ? f.dewaPaidBy : 'Admin';
           collectorNamesSet.add(who);
@@ -3992,7 +4194,7 @@
         });
       });
 
-      if ((Number(mObj.internetBill) || 0) > 0) {
+      if (showSharedInternet && (Number(mObj.internetBill) || 0) > 0) {
         const who = (mObj.internetPaidBy && !IGNORED_NAMES.has(mObj.internetPaidBy)) ? mObj.internetPaidBy : 'Admin';
         collectorNamesSet.add(who);
         allExpenses.push({
@@ -4007,6 +4209,7 @@
       }
 
       (mObj.maintenance || []).forEach(item => {
+        if (!visibleIdsSet.has(item.flatId)) return;
         const fl = (mObj.flats || []).find(f => f.id === item.flatId);
         const who = (item.addedBy && !IGNORED_NAMES.has(item.addedBy)) ? item.addedBy : 'Admin';
         collectorNamesSet.add(who);
@@ -4271,7 +4474,7 @@
       showToast('জমার রেকর্ড মুছে ফেলা হয়েছে');
     }
 
-    // ==================== ADMIN PAST ARCHIVE HISTORY (ALL COLLECTORS & ADMIN) ====================
+    // ==================== ADMIN PAST ARCHIVE HISTORY ====================
     function openAdminArchiveModal() {
       if (appState.role !== 'admin') return;
       const flatSel = document.getElementById('archive-flat-select');
@@ -4615,7 +4818,10 @@
       closeSettingsModal,
       switchSettingsTab,
       requestAddFlatWithPin,
+      requestDeleteFlatWithPin,
       requestChangeRoomCountWithPin,
+      toggleCollectorFlatVisibility,
+      setCollectorAllFlats,
       approveCollector,
       removeCollector,
       updateAdminPin,
