@@ -562,6 +562,11 @@
         </div>
       </div>
 
+      <div id="modal-paid-notice-banner" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-3 text-xs">
+        <p class="font-bold text-[#166543]">এই মাসের ভাড়া ইতিমধ্যে সম্পূর্ণ পরিশোধিত</p>
+        <p id="modal-paid-notice-text" class="text-[11px] text-emerald-900 mt-0.5"></p>
+      </div>
+
       <div id="modal-prev-due-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3 flex items-center justify-between">
         <div>
           <p class="text-xs font-bold text-amber-950">আগের মাসের বকেয়া আছে</p>
@@ -1111,7 +1116,6 @@
     const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
     // ==================== FRESH START CUTOFF: DECEMBER 2026 ====================
-    // All entries before 2026-12 are permanently purged; everything from 2026-12 onward is safely preserved.
     const START_EPOCH_MONTH_KEY = '2026-12';
 
     function toBn(val) {
@@ -2109,7 +2113,7 @@
       window._toastTimer = setTimeout(() => {
         el.classList.add('hidden');
         el.classList.remove('flex');
-      }, 2600);
+      }, 2800);
     }
 
     function pushNotif(text, type = 'info') {
@@ -3765,10 +3769,24 @@
           document.getElementById('rent-modal-title').textContent = `ফ্ল্যাট ${flat.number} • রুম ${toBn(room.roomNo)}`;
           document.getElementById('rent-modal-subtitle').textContent = formatMonthBn(appState.selectedMonthKey);
 
-          const curDue = Math.max(0, (room.expectedRent || 0) - (room.paidRent || 0));
-          document.getElementById('modal-expected-val').textContent = fmtAED(room.expectedRent);
-          document.getElementById('modal-paid-val').textContent = fmtAED(room.paidRent);
+          const expRentVal = Number(room.expectedRent) || 0;
+          const paidRentVal = Number(room.paidRent) || 0;
+          const curDue = Math.max(0, expRentVal - paidRentVal);
+          document.getElementById('modal-expected-val').textContent = fmtAED(expRentVal);
+          document.getElementById('modal-paid-val').textContent = fmtAED(paidRentVal);
           document.getElementById('modal-due-val').textContent = fmtAED(curDue);
+
+          const paidNoticeBanner = document.getElementById('modal-paid-notice-banner');
+          const paidNoticeText = document.getElementById('modal-paid-notice-text');
+          if (paidNoticeBanner && paidNoticeText) {
+            if (expRentVal > 0 && paidRentVal >= expRentVal) {
+              const payers = Array.from(new Set((room.payments || []).filter(p => p.type === 'current').map(p => p.collector).filter(Boolean)));
+              paidNoticeBanner.classList.remove('hidden');
+              paidNoticeText.textContent = `আদায় হয়েছে: ${fmtAED(paidRentVal)} AED${payers.length > 0 ? ` • আদায়কারী: ${payers.join(', ')}` : ''}। ডাবল ভাড়া এন্ট্রি বন্ধ রাখা হয়েছে।`;
+            } else {
+              paidNoticeBanner.classList.add('hidden');
+            }
+          }
 
           const prevDue = getRoomPrevDue(flatId, roomId);
           const prevBanner = document.getElementById('modal-prev-due-banner');
@@ -3783,7 +3801,7 @@
           document.getElementById('rent-amount-input').value = curDue > 0 ? curDue : '';
 
           const expInp = document.getElementById('rent-expected-input');
-          const isRentLockedForCollector = !isAdmin && (Number(room.expectedRent) || 0) > 0 && !!room.rentLocked;
+          const isRentLockedForCollector = !isAdmin && expRentVal > 0 && !!room.rentLocked;
           expInp.value = room.expectedRent || '';
           expInp.disabled = isRentLockedForCollector;
 
@@ -3957,172 +3975,210 @@
       document.getElementById('booking-fields').classList.toggle('hidden', !checked);
     }
 
+    function executeSaveRoomRent(collectorName, allowOverpayment = false) {
+      const mObj = getMonthObj();
+      const flat = mObj.flats.find(f => f.id === activeModalFlatId);
+      const room = flat.rooms.find(r => r.id === activeModalRoomId);
+      const isAdmin = appState.role === 'admin';
+
+      const oldExpected = Number(room.expectedRent) || 0;
+      const oldDeposit = Number(room.depositHeld) || 0;
+      const oldPaid = Number(room.paidRent) || 0;
+      const wasVacating = !!room.vacatingNextMonth;
+      const wasBooked = !!room.bookedNextMonth;
+      const hadPreviousState = oldPaid > 0 || (room.payments && room.payments.length > 0) || !!room.lastEntryAt;
+
+      const entryType = document.getElementById('rent-entry-type').value;
+      const amount = Math.max(0, Number(document.getElementById('rent-amount-input').value) || 0);
+      const method = document.getElementById('rent-method-input').value;
+
+      const isRentLockedForCollector = !isAdmin && oldExpected > 0 && !!room.rentLocked;
+      const newExpected = isRentLockedForCollector
+        ? oldExpected
+        : Math.max(0, Number(document.getElementById('rent-expected-input').value) || 0);
+      const newDeposit = Math.max(0, Number(document.getElementById('rent-deposit-input').value) || 0);
+      const savedPhone = document.getElementById('rent-tenant-phone-input').value.trim();
+
+      if (entryType === 'current' && amount > 0 && newExpected > 0 && (oldPaid + amount) > newExpected && !allowOverpayment) {
+        const payers = Array.from(new Set((room.payments || []).filter(p => p.type === 'current').map(p => p.collector).filter(Boolean)));
+        const payerInfo = payers.length > 0 ? ` (${payers.join(', ')})` : '';
+        const remAllowed = Math.max(0, newExpected - oldPaid);
+
+        if (isAdmin) {
+          openPinModal(
+            'অতিরিক্ত / ডাবল ভাড়া নিশ্চিত করুন',
+            `নির্ধারিত ভাড়া ${fmtAED(newExpected)} AED এর মধ্যে ইতিমধ্যে ${fmtAED(oldPaid)} AED${payerInfo} আদায় হয়েছে। তবুও আরও ${fmtAED(amount)} AED যোগ করতে অ্যাডমিন পিন দিন`,
+            () => executeSaveRoomRent(collectorName, true)
+          );
+          return;
+        }
+
+        if (remAllowed === 0) {
+          showToast(`এই মাসের ভাড়া (${fmtAED(newExpected)} AED) ইতিমধ্যে পরিশোধিত${payerInfo}! ডাবল জমা নেওয়া যাবে না।`);
+        } else {
+          showToast(`সর্বোচ্চ বাকি ${fmtAED(remAllowed)} AED জমা দিতে পারবেন (ইতিমধ্যে ${fmtAED(oldPaid)} AED আদায় হয়েছে)`);
+        }
+        return;
+      }
+
+      if (entryType === 'prev_due' && amount > 0) {
+        const prevDueAvail = getRoomPrevDue(flat.id, room.id);
+        if (prevDueAvail <= 0) {
+          showToast('এই রুমের আগের মাসের কোনো বকেয়া বাকি নেই');
+          return;
+        }
+        if (amount > prevDueAvail && !isAdmin) {
+          showToast(`আগের মাসের বকেয়া মাত্র ${fmtAED(prevDueAvail)} AED বাকি আছে`);
+          return;
+        }
+      }
+
+      const changes = [];
+      if (hadPreviousState && oldExpected !== newExpected) {
+        changes.push(`নির্ধারিত ভাড়া ${fmtAED(oldExpected)} → ${fmtAED(newExpected)} AED`);
+      }
+      if (hadPreviousState && oldDeposit !== newDeposit) {
+        changes.push(`ডিপোজিট ${fmtAED(oldDeposit)} → ${fmtAED(newDeposit)} AED`);
+      }
+
+      room.expectedRent = newExpected;
+      if (newExpected > 0) {
+        room.rentLocked = true;
+      } else if (isAdmin) {
+        room.rentLocked = false;
+      }
+      room.depositHeld = newDeposit;
+      room.tenantPhone = savedPhone;
+
+      const nowVacating = document.getElementById('rent-vacating-check').checked;
+      room.vacatingNextMonth = nowVacating;
+      room.vacateDate = document.getElementById('rent-vacate-date').value.trim();
+      room.depositRefund = Math.max(0, Number(document.getElementById('rent-deposit-refund').value) || 0);
+      const manualVacateConfirmer = document.getElementById('rent-vacate-confirmed-by').value.trim();
+
+      const nowD = new Date(getAccurateNow());
+      const nowDateTime = `${nowD.toLocaleDateString('en-GB')} ${nowD.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+
+      if (nowVacating) {
+        const finalVacateConfirmer = manualVacateConfirmer || room.vacatedConfirmedBy || collectorName;
+        const isNewOrChangedConfirmer = !wasVacating || room.vacatedConfirmedBy !== finalVacateConfirmer;
+        room.vacatedConfirmedBy = finalVacateConfirmer;
+        if (!room.vacatedConfirmedDate) room.vacatedConfirmedDate = nowDateTime;
+
+        if (isNewOrChangedConfirmer) {
+          pushNotif(`রুম খালি কনফার্ম: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} (তারিখ: ${room.vacateDate || 'নির্ধারিত নয়'}) • কনফার্ম: ${finalVacateConfirmer}`, 'vacancy');
+          if (!Array.isArray(room.editHistory)) room.editHistory = [];
+          room.editHistory.unshift({
+            id: 'eh-vac-' + getAccurateNow(),
+            text: `রুম খালি হওয়ার নোটিশ কনফার্ম করেছেন: ${finalVacateConfirmer}`,
+            time: nowDateTime
+          });
+        }
+      } else {
+        if (wasVacating) {
+          pushNotif(`রুম খালি নোটিশ বাতিল: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} • ${collectorName}`, 'vacancy');
+        }
+        room.vacatedConfirmedBy = '';
+        room.vacatedConfirmedDate = '';
+      }
+
+      const nowBooked = document.getElementById('rent-booked-check').checked;
+      room.bookedNextMonth = nowBooked;
+      room.bookingTenantName = document.getElementById('booking-tenant-name').value.trim();
+      room.bookingTenantPhone = document.getElementById('booking-tenant-phone').value.trim();
+      room.bookingRent = Math.max(0, Number(document.getElementById('booking-rent-amount').value) || 0);
+      room.bookingDeposit = Math.max(0, Number(document.getElementById('booking-deposit-amount').value) || 0);
+      const manualBookingConfirmer = document.getElementById('booking-confirmed-by').value.trim();
+
+      if (nowBooked) {
+        const finalBookingConfirmer = manualBookingConfirmer || room.bookedBy || collectorName;
+        const isNewOrChangedBooker = !wasBooked || room.bookedBy !== finalBookingConfirmer;
+        room.bookedBy = finalBookingConfirmer;
+        if (!room.bookedDate) room.bookedDate = nowDateTime;
+
+        if (isNewOrChangedBooker) {
+          pushNotif(`রুম বুকিং কনফার্ম: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} • ভাড়াটিয়া: ${room.bookingTenantName || '-'} • কনফার্ম: ${finalBookingConfirmer}`, 'booking');
+          if (!Array.isArray(room.editHistory)) room.editHistory = [];
+          room.editHistory.unshift({
+            id: 'eh-bk-' + getAccurateNow(),
+            text: `অগ্রিম বুকিং কনফার্ম করেছেন: ${finalBookingConfirmer} (ভাড়াটিয়া: ${room.bookingTenantName || '-'})`,
+            time: nowDateTime
+          });
+        }
+      } else {
+        if (wasBooked) {
+          pushNotif(`রুম বুকিং বাতিল: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} • ${collectorName}`, 'booking');
+        }
+        room.bookedBy = '';
+        room.bookedDate = '';
+      }
+
+      if (amount > 0) {
+        if (entryType === 'current') {
+          room.paidRent = oldPaid + amount;
+          if (hadPreviousState) {
+            changes.push(`জমা ${fmtAED(oldPaid)} → ${fmtAED(room.paidRent)} AED (+${fmtAED(amount)})`);
+          }
+        } else if (hadPreviousState) {
+          changes.push(`বকেয়া আদায় +${fmtAED(amount)} AED`);
+        }
+        room.payments.push({
+          id: getAccurateNow(),
+          type: entryType,
+          amount,
+          method,
+          collector: collectorName,
+          date: nowD.toLocaleDateString('en-GB')
+        });
+
+        const remCurDue = Math.max(0, (room.expectedRent || 0) - (room.paidRent || 0));
+        const remPrevDue = getRoomPrevDue(flat.id, room.id);
+        const totalRemainingDue = remCurDue + remPrevDue;
+
+        pushNotif(`ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)}: ${fmtAED(amount)} AED জমা (${collectorName})`);
+
+        lastReceiptData = {
+          flatId: flat.id,
+          roomId: room.id,
+          flatNo: flat.number,
+          roomNo: room.roomNo,
+          monthEn: formatMonthEn(appState.selectedMonthKey),
+          typeEn: entryType === 'prev_due' ? 'Previous Month Due Clearance' : 'Regular Monthly Rent',
+          amount,
+          methodEn: method === 'ব্যাংক' ? 'Bank Transfer' : 'Cash',
+          remainingDue: totalRemainingDue,
+          collector: collectorName,
+          phone: room.tenantPhone || room.bookingTenantPhone || ''
+        };
+      }
+
+      if (!room.lastEntryAt) {
+        room.lastEntryAt = getAccurateNow();
+      } else if (changes.length > 0) {
+        recordEditAudit(`ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} (${changes.join(', ')})`, room);
+      }
+
+      propagateRoomDefaultsToFutureMonths(appState.selectedMonthKey, flat.id, room.id);
+
+      const activeCol = getActiveCollectorRecord();
+      if (activeCol) {
+        activeCol.lastActiveAt = nowDateTime;
+      }
+
+      saveState();
+      closeRentModal();
+      renderAll();
+
+      if (amount > 0 && lastReceiptData) {
+        openReceiptModal(lastReceiptData);
+      } else {
+        showToast('সংরক্ষিত হয়েছে');
+      }
+    }
+
     function saveRoomRent() {
       ensureAuthenticatedActor((collectorName) => {
-        const mObj = getMonthObj();
-        const flat = mObj.flats.find(f => f.id === activeModalFlatId);
-        const room = flat.rooms.find(r => r.id === activeModalRoomId);
-        const isAdmin = appState.role === 'admin';
-
-        const oldExpected = Number(room.expectedRent) || 0;
-        const oldDeposit = Number(room.depositHeld) || 0;
-        const oldPaid = Number(room.paidRent) || 0;
-        const wasVacating = !!room.vacatingNextMonth;
-        const wasBooked = !!room.bookedNextMonth;
-        const hadPreviousState = oldPaid > 0 || (room.payments && room.payments.length > 0) || !!room.lastEntryAt;
-
-        const entryType = document.getElementById('rent-entry-type').value;
-        const amount = Math.max(0, Number(document.getElementById('rent-amount-input').value) || 0);
-        const method = document.getElementById('rent-method-input').value;
-
-        const isRentLockedForCollector = !isAdmin && oldExpected > 0 && !!room.rentLocked;
-        const newExpected = isRentLockedForCollector
-          ? oldExpected
-          : Math.max(0, Number(document.getElementById('rent-expected-input').value) || 0);
-        const newDeposit = Math.max(0, Number(document.getElementById('rent-deposit-input').value) || 0);
-        const savedPhone = document.getElementById('rent-tenant-phone-input').value.trim();
-
-        const changes = [];
-        if (hadPreviousState && oldExpected !== newExpected) {
-          changes.push(`নির্ধারিত ভাড়া ${fmtAED(oldExpected)} → ${fmtAED(newExpected)} AED`);
-        }
-        if (hadPreviousState && oldDeposit !== newDeposit) {
-          changes.push(`ডিপোজিট ${fmtAED(oldDeposit)} → ${fmtAED(newDeposit)} AED`);
-        }
-
-        room.expectedRent = newExpected;
-        if (newExpected > 0) {
-          room.rentLocked = true;
-        } else if (isAdmin) {
-          room.rentLocked = false;
-        }
-        room.depositHeld = newDeposit;
-        room.tenantPhone = savedPhone;
-
-        const nowVacating = document.getElementById('rent-vacating-check').checked;
-        room.vacatingNextMonth = nowVacating;
-        room.vacateDate = document.getElementById('rent-vacate-date').value.trim();
-        room.depositRefund = Math.max(0, Number(document.getElementById('rent-deposit-refund').value) || 0);
-        const manualVacateConfirmer = document.getElementById('rent-vacate-confirmed-by').value.trim();
-
-        const nowD = new Date(getAccurateNow());
-        const nowDateTime = `${nowD.toLocaleDateString('en-GB')} ${nowD.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
-
-        if (nowVacating) {
-          const finalVacateConfirmer = manualVacateConfirmer || room.vacatedConfirmedBy || collectorName;
-          const isNewOrChangedConfirmer = !wasVacating || room.vacatedConfirmedBy !== finalVacateConfirmer;
-          room.vacatedConfirmedBy = finalVacateConfirmer;
-          if (!room.vacatedConfirmedDate) room.vacatedConfirmedDate = nowDateTime;
-
-          if (isNewOrChangedConfirmer) {
-            pushNotif(`রুম খালি কনফার্ম: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} (তারিখ: ${room.vacateDate || 'নির্ধারিত নয়'}) • কনফার্ম: ${finalVacateConfirmer}`, 'vacancy');
-            if (!Array.isArray(room.editHistory)) room.editHistory = [];
-            room.editHistory.unshift({
-              id: 'eh-vac-' + getAccurateNow(),
-              text: `রুম খালি হওয়ার নোটিশ কনফার্ম করেছেন: ${finalVacateConfirmer}`,
-              time: nowDateTime
-            });
-          }
-        } else {
-          if (wasVacating) {
-            pushNotif(`রুম খালি নোটিশ বাতিল: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} • ${collectorName}`, 'vacancy');
-          }
-          room.vacatedConfirmedBy = '';
-          room.vacatedConfirmedDate = '';
-        }
-
-        const nowBooked = document.getElementById('rent-booked-check').checked;
-        room.bookedNextMonth = nowBooked;
-        room.bookingTenantName = document.getElementById('booking-tenant-name').value.trim();
-        room.bookingTenantPhone = document.getElementById('booking-tenant-phone').value.trim();
-        room.bookingRent = Math.max(0, Number(document.getElementById('booking-rent-amount').value) || 0);
-        room.bookingDeposit = Math.max(0, Number(document.getElementById('booking-deposit-amount').value) || 0);
-        const manualBookingConfirmer = document.getElementById('booking-confirmed-by').value.trim();
-
-        if (nowBooked) {
-          const finalBookingConfirmer = manualBookingConfirmer || room.bookedBy || collectorName;
-          const isNewOrChangedBooker = !wasBooked || room.bookedBy !== finalBookingConfirmer;
-          room.bookedBy = finalBookingConfirmer;
-          if (!room.bookedDate) room.bookedDate = nowDateTime;
-
-          if (isNewOrChangedBooker) {
-            pushNotif(`রুম বুকিং কনফার্ম: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} • ভাড়াটিয়া: ${room.bookingTenantName || '-'} • কনফার্ম: ${finalBookingConfirmer}`, 'booking');
-            if (!Array.isArray(room.editHistory)) room.editHistory = [];
-            room.editHistory.unshift({
-              id: 'eh-bk-' + getAccurateNow(),
-              text: `অগ্রিম বুকিং কনফার্ম করেছেন: ${finalBookingConfirmer} (ভাড়াটিয়া: ${room.bookingTenantName || '-'})`,
-              time: nowDateTime
-            });
-          }
-        } else {
-          if (wasBooked) {
-            pushNotif(`রুম বুকিং বাতিল: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} • ${collectorName}`, 'booking');
-          }
-          room.bookedBy = '';
-          room.bookedDate = '';
-        }
-
-        if (amount > 0) {
-          if (entryType === 'current') {
-            room.paidRent = oldPaid + amount;
-            if (hadPreviousState) {
-              changes.push(`জমা ${fmtAED(oldPaid)} → ${fmtAED(room.paidRent)} AED (+${fmtAED(amount)})`);
-            }
-          } else if (hadPreviousState) {
-            changes.push(`বকেয়া আদায় +${fmtAED(amount)} AED`);
-          }
-          room.payments.push({
-            id: getAccurateNow(),
-            type: entryType,
-            amount,
-            method,
-            collector: collectorName,
-            date: nowD.toLocaleDateString('en-GB')
-          });
-
-          const remCurDue = Math.max(0, (room.expectedRent || 0) - (room.paidRent || 0));
-          const remPrevDue = getRoomPrevDue(flat.id, room.id);
-          const totalRemainingDue = remCurDue + remPrevDue;
-
-          pushNotif(`ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)}: ${fmtAED(amount)} AED জমা (${collectorName})`);
-
-          lastReceiptData = {
-            flatId: flat.id,
-            roomId: room.id,
-            flatNo: flat.number,
-            roomNo: room.roomNo,
-            monthEn: formatMonthEn(appState.selectedMonthKey),
-            typeEn: entryType === 'prev_due' ? 'Previous Month Due Clearance' : 'Regular Monthly Rent',
-            amount,
-            methodEn: method === 'ব্যাংক' ? 'Bank Transfer' : 'Cash',
-            remainingDue: totalRemainingDue,
-            collector: collectorName,
-            phone: room.tenantPhone || room.bookingTenantPhone || ''
-          };
-        }
-
-        if (!room.lastEntryAt) {
-          room.lastEntryAt = getAccurateNow();
-        } else if (changes.length > 0) {
-          recordEditAudit(`ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} (${changes.join(', ')})`, room);
-        }
-
-        propagateRoomDefaultsToFutureMonths(appState.selectedMonthKey, flat.id, room.id);
-
-        const activeCol = getActiveCollectorRecord();
-        if (activeCol) {
-          activeCol.lastActiveAt = nowDateTime;
-        }
-
-        saveState();
-        closeRentModal();
-        renderAll();
-
-        if (amount > 0 && lastReceiptData) {
-          openReceiptModal(lastReceiptData);
-        } else {
-          showToast('সংরক্ষিত হয়েছে');
-        }
+        executeSaveRoomRent(collectorName, false);
       });
     }
 
