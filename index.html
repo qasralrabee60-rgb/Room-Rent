@@ -3860,7 +3860,7 @@
             if (expRentVal > 0 && paidRentVal >= expRentVal) {
               const payers = Array.from(new Set((room.payments || []).filter(p => p.type === 'current').map(p => p.collector).filter(Boolean)));
               paidNoticeBanner.classList.remove('hidden');
-              paidNoticeText.textContent = `আদায় হয়েছে: ${fmtAED(paidRentVal)} AED${payers.length > 0 ? ` • আদায়কারী: ${payers.join(', ')}` : ''}। ডাবল ভাড়া এন্ট্রি বন্ধ রাখা হয়েছে।`;
+              paidNoticeText.textContent = `আদায় হয়েছে: ${fmtAED(paidRentVal)} AED${payers.length > 0 ? ` • আদায়কারী: ${payers.join(', ')}` : ''}`;
             } else {
               paidNoticeBanner.classList.add('hidden');
             }
