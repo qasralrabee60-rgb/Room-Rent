@@ -2861,7 +2861,7 @@
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
                     ${c.status !== 'approved' ? `<button type="button" onclick="approveCollector('${c.id}')" class="px-2.5 py-1 rounded-lg bg-[#166543] text-white font-bold">অনুমোদন</button>` : ''}
-                    <button type="button" onclick="removeCollector('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-semibold">মুছুন</button>
+                    <button type="button" onclick="requestRemoveCollectorWithPin('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-semibold hover:bg-rose-200 transition">মুছুন</button>
                   </div>
                 </div>
 
@@ -3885,12 +3885,27 @@
       }
     }
 
-    function removeCollector(id) {
-      appState.collectors = appState.collectors.filter(x => x.id !== id);
-      saveState();
-      renderSettingsContent();
-      renderHeader();
-      showToast('কালেক্টর মুছে ফেলা হয়েছে');
+    function requestRemoveCollectorWithPin(id) {
+      if (appState.role !== 'admin') return;
+      const col = appState.collectors.find(x => x.id === id);
+      if (!col) return;
+
+      openPinModal(
+        'কালেক্টর আইডি মুছুন',
+        `কালেক্টর "${col.name}" (@${col.username}) মুছে ফেলতে অ্যাডমিন পিন দিন`,
+        () => {
+          appState.collectors = appState.collectors.filter(x => x.id !== id);
+          if (appState.activeCollector && appState.activeCollector.id === id) {
+            appState.activeCollector = null;
+          }
+          pushNotif(`Admin: কালেক্টর আইডি "${col.name}" (@${col.username}) মুছে ফেলা হয়েছে`);
+          saveState();
+          renderSettingsContent();
+          renderHeader();
+          renderAll();
+          showToast(`${col.name} মুছে ফেলা হয়েছে`);
+        }
+      );
     }
 
     function updateAdminPin() {
@@ -4521,7 +4536,7 @@
                   ✓ কনফার্ম
                 </button>
                 ${isAdmin ? `
-                  <button type="button" onclick="rejectHandoverOrder('${h.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold hover:bg-rose-200 transition">
+                  <button type="button" onclick="rejectHandoverOrder('${h.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold hover:bg-rose-200 transition">
                     বাতিল
                   </button>
                 ` : ''}
@@ -5150,7 +5165,7 @@
       toggleCollectorFlatVisibility,
       setCollectorAllFlats,
       approveCollector,
-      removeCollector,
+      requestRemoveCollectorWithPin,
       updateAdminPin,
       openNotifications,
       openVacancyBookingList,
