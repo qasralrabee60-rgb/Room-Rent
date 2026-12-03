@@ -1000,7 +1000,7 @@
             <p id="internet-per-flat-label" class="text-[11px] text-gray-600 mt-0.5">সব ফ্ল্যাটের সামগ্রিক খরচে যোগ হবে</p>
           </div>
           <div class="flex items-center gap-2">
-            <input id="internet-bill-input" type="number" min="0" placeholder="০" class="w-24 px-3 py-2 text-sm font-bold text-right bg-white border border-gray-300 rounded-xl focus:outline-none focus:border-[#166543]" />
+            <input id="internet-bill-input" type="number" min="0" placeholder="০" class="w-24 px-3 py-2 text-sm font-bold text-right bg-white border border-gray-300 rounded-xl focus:outline-none focus:border-[#166543] disabled:opacity-60 disabled:bg-gray-100" />
             <button type="button" onclick="saveInternetBill()" class="px-3.5 py-2 rounded-xl bg-[#166543] text-white text-xs font-semibold hover:bg-[#115236] transition">সেভ</button>
           </div>
         </div>
@@ -1015,6 +1015,12 @@
           </button>
         </div>
         <div id="maintenance-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
+      </div>
+
+      <!-- Bill Edit Audit History -->
+      <div id="expense-edit-history-wrap" class="hidden bg-amber-50/70 border border-amber-300 rounded-2xl p-3 space-y-1.5">
+        <p class="text-xs font-bold text-amber-950">বিল সংশোধন হিস্ট্রি</p>
+        <div id="expense-edit-history-list" class="space-y-1 max-h-28 overflow-y-auto text-[11px]"></div>
       </div>
     </div>
   </div>
@@ -1309,6 +1315,23 @@
       }
     }
 
+    function recordExpenseEditAudit(summaryText, mObj = getMonthObj()) {
+      const actorName = getCurrentActorName() || 'Admin';
+      const actor = appState.role === 'admin' ? 'Admin' : `কালেক্টর (${actorName})`;
+      const timeStr = new Date(getAccurateNow()).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = new Date(getAccurateNow()).toLocaleDateString('en-GB');
+      const fullLog = `[বিল সংশোধন] ${actor}: ${summaryText}`;
+      pushNotif(fullLog, 'edit');
+      if (mObj) {
+        if (!Array.isArray(mObj.expenseEditHistory)) mObj.expenseEditHistory = [];
+        mObj.expenseEditHistory.unshift({
+          id: 'eeh-' + getAccurateNow() + Math.random().toString(36).slice(2, 5),
+          text: `${actor}: ${summaryText}`,
+          time: `${dateStr} ${timeStr}`
+        });
+      }
+    }
+
     function isPastMonth(mKey = appState.selectedMonthKey) {
       const liveKey = appState.currentLiveMonthKey || getDubaiCurrentMonthKey();
       return String(mKey) < String(liveKey);
@@ -1354,6 +1377,34 @@
         openPinModal(
           lockTitle || 'এন্ট্রি লক হয়ে গেছে',
           '৩০ মিনিট সময় শেষ হওয়ায় পরিবর্তন করতে অ্যাডমিন পিন দিন',
+          () => callback(true)
+        );
+      });
+    }
+
+    // Strict Single-Entry Lock for Bills (DEWA / Internet):
+    // Once saved by anyone, collectors CANNOT overwrite; ONLY Admin (or Admin PIN) can modify, with full audit history.
+    function guardStrictBillEntryAction(hasExistingEntry, lockTitle, lockDesc, callback) {
+      ensureAuthenticatedActor(() => {
+        if (appState.role === 'admin') {
+          callback(false);
+          return;
+        }
+        if (!canCollectorEditMonth(appState.selectedMonthKey)) {
+          openPinModal(
+            'পূর্বের মাস লক করা আছে',
+            'আগের মাসের হিসাব পরিবর্তন করতে অ্যাডমিন পিন দিন',
+            () => callback(true)
+          );
+          return;
+        }
+        if (!hasExistingEntry) {
+          callback(false);
+          return;
+        }
+        openPinModal(
+          lockTitle || 'বিল এন্ট্রি লক করা আছে',
+          lockDesc || 'একবার বিল সেভ হয়ে গেলে কেবল অ্যাডমিনই সংশোধন করতে পারবেন—অ্যাডমিন পিন দিন',
           () => callback(true)
         );
       });
@@ -1527,7 +1578,8 @@
         internetPaidBy: '',
         flats,
         maintenance: [],
-        collectorHandovers: []
+        collectorHandovers: [],
+        expenseEditHistory: []
       };
     }
 
@@ -2634,19 +2686,22 @@
       document.getElementById('dewa-total-badge').textContent = `মোট: ${fmtAED(dewaTotal)} AED`;
       document.getElementById('dewa-flats-list').innerHTML = flatsToShow.map(f => {
         const hasDewa = (Number(f.dewaBill) || 0) > 0 || !!f.dewaUpdatedAt;
-        const remMins = hasDewa ? getRemainingEditMinutes(f.dewaUpdatedAt) : 0;
-        const dewaLocked = lockedPast || (!isAdmin && hasDewa && remMins === 0);
-        const dewaBtnText = (hasDewa && !isAdmin && remMins > 0) ? `এডিট (${toBn(remMins)}মি.)` : 'সেভ';
+        // Strict single-entry lock: once saved by anyone, collectors CANNOT edit; only Admin can edit
+        const dewaLockedForCollector = lockedPast || (!isAdmin && hasDewa);
+        const dewaBtnText = (hasDewa && !isAdmin) ? 'সংশোধন' : (hasDewa && isAdmin ? 'আপডেট' : 'সেভ');
+        const dewaBtnClass = (hasDewa && !isAdmin)
+          ? 'px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-950 border border-amber-300 hover:bg-amber-200 text-[11px] font-bold'
+          : 'px-2.5 py-1.5 rounded-lg bg-[#166543] text-white hover:bg-[#115236] text-[11px] font-semibold';
 
         return `
           <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-gray-200">
-            <div>
+            <div class="min-w-0">
               <span class="text-xs font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(f.number)} DEWA</span>
-              ${f.dewaPaidBy && (Number(f.dewaBill) || 0) > 0 ? `<p class="text-[10px] text-gray-600">জমা: ${escHtml(f.dewaPaidBy)}</p>` : ''}
+              ${hasDewa ? `<p class="text-[10px] text-gray-600 truncate">এন্ট্রি: ${escHtml(f.dewaPaidBy || 'Admin')}</p>` : ''}
             </div>
-            <div class="flex items-center gap-1.5">
-              <input id="dewa-inp-${escHtml(f.id)}" type="number" min="0" ${dewaLocked ? 'disabled' : ''} value="${f.dewaBill || ''}" placeholder="০" class="w-20 px-2.5 py-1.5 text-xs font-bold text-right bg-[#f8faf9] border border-gray-300 rounded-lg focus:outline-none focus:border-[#166543] disabled:opacity-60" />
-              <button type="button" onclick="saveFlatDewa('${escHtml(f.id)}')" class="px-2.5 py-1.5 rounded-lg bg-[#166543] text-white hover:bg-[#115236] text-[11px] font-semibold">${dewaBtnText}</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <input id="dewa-inp-${escHtml(f.id)}" type="number" min="0" ${dewaLockedForCollector ? 'disabled' : ''} value="${f.dewaBill || ''}" placeholder="০" class="w-20 px-2.5 py-1.5 text-xs font-bold text-right bg-[#f8faf9] border border-gray-300 rounded-lg focus:outline-none focus:border-[#166543] disabled:opacity-65 disabled:bg-gray-100" />
+              <button type="button" onclick="saveFlatDewa('${escHtml(f.id)}')" class="${dewaBtnClass}">${dewaBtnText}</button>
             </div>
           </div>
         `;
@@ -2656,18 +2711,20 @@
       if (showSharedInternet) {
         internetCard.classList.remove('hidden');
         const intInp = document.getElementById('internet-bill-input');
-        const hasInet = !!mObj.internetUpdatedAt;
-        const remInetMins = hasInet ? getRemainingEditMinutes(mObj.internetUpdatedAt) : 0;
-        const inetLocked = lockedPast || (!isAdmin && hasInet && remInetMins === 0);
+        const hasInet = (Number(mObj.internetBill) || 0) > 0 || !!mObj.internetUpdatedAt;
+        // Strict single-entry lock: once saved by anyone, collectors CANNOT edit; only Admin can edit
+        const inetLockedForCollector = lockedPast || (!isAdmin && hasInet);
         intInp.value = mObj.internetBill || '';
-        intInp.disabled = inetLocked;
+        intInp.disabled = inetLockedForCollector;
         const inetSaveBtn = internetCard.querySelector('button');
         if (inetSaveBtn) {
-          inetSaveBtn.textContent = (hasInet && !isAdmin && remInetMins > 0) ? `এডিট (${toBn(remInetMins)}মি.)` : 'সেভ';
-          inetSaveBtn.className = 'px-3.5 py-2 rounded-xl bg-[#166543] text-white text-xs font-semibold hover:bg-[#115236] transition';
+          inetSaveBtn.textContent = (hasInet && !isAdmin) ? 'সংশোধন' : (hasInet && isAdmin ? 'আপডেট' : 'সেভ');
+          inetSaveBtn.className = (hasInet && !isAdmin)
+            ? 'px-3 py-2 rounded-xl bg-amber-100 text-amber-950 border border-amber-300 text-xs font-bold hover:bg-amber-200 transition'
+            : 'px-3.5 py-2 rounded-xl bg-[#166543] text-white text-xs font-semibold hover:bg-[#115236] transition';
         }
         const perFlat = visibleFlats.length > 0 ? Math.round((mObj.internetBill || 0) / visibleFlats.length) : 0;
-        document.getElementById('internet-per-flat-label').textContent = `প্রতি ফ্ল্যাটে গড় অংশ: ${fmtAED(perFlat)} AED${mObj.internetPaidBy && (Number(mObj.internetBill) || 0) > 0 ? ` • দিয়েছেন: ${mObj.internetPaidBy}` : ''}`;
+        document.getElementById('internet-per-flat-label').textContent = `প্রতি ফ্ল্যাটে গড় অংশ: ${fmtAED(perFlat)} AED${hasInet ? ` • এন্ট্রি: ${mObj.internetPaidBy || 'Admin'}` : ''}`;
       } else {
         internetCard.classList.add('hidden');
       }
@@ -2694,6 +2751,23 @@
             </div>
           `;
         }).join('');
+      }
+
+      const expHistWrap = document.getElementById('expense-edit-history-wrap');
+      const expHistList = document.getElementById('expense-edit-history-list');
+      const histItems = Array.isArray(mObj.expenseEditHistory) ? mObj.expenseEditHistory : [];
+      if (expHistWrap && expHistList) {
+        if (histItems.length > 0) {
+          expHistWrap.classList.remove('hidden');
+          expHistList.innerHTML = histItems.map(eh => `
+            <div class="bg-white border border-amber-200 px-2.5 py-1.5 rounded-lg flex items-start justify-between gap-2">
+              <span class="text-amber-950">${escHtml(eh.text)}</span>
+              <span class="text-[10px] text-amber-800 shrink-0">${escHtml(eh.time)}</span>
+            </div>
+          `).join('');
+        } else {
+          expHistWrap.classList.add('hidden');
+        }
       }
     }
 
@@ -2779,13 +2853,17 @@
       const target = (mObj.maintenance || []).find(m => m.id === maintId);
       if (!target) return;
 
-      guardTimedCollectorAction(
-        target.createdAt,
-        'মেইনটেন্যান্স এন্ট্রি লক হয়ে গেছে',
+      guardStrictBillEntryAction(
+        true,
+        'মেইনটেন্যান্স খরচ মুছুন',
+        'খরচ মুছতে কেবল অ্যাডমিনই পারবেন—অ্যাডমিন পিন দিন',
         (usedAdminPin) => {
           const fl = mObj.flats.find(f => f.id === target.flatId);
           mObj.maintenance = (mObj.maintenance || []).filter(m => m.id !== maintId);
-          recordEditAudit(`ফ্ল্যাট ${fl ? fl.number : ''} মেইনটেন্যান্স "${target.desc}" (${fmtAED(target.amount)} AED) মুছে ফেলা হয়েছে${usedAdminPin ? ' (অ্যাডমিন পিন)' : ''}`);
+          recordExpenseEditAudit(
+            `ফ্ল্যাট ${fl ? fl.number : ''} মেইনটেন্যান্স "${target.desc}" (${fmtAED(target.amount)} AED) মুছে ফেলা হয়েছে${usedAdminPin ? ' (অ্যাডমিন পিন)' : ''}`,
+            mObj
+          );
           saveState();
           renderAll();
           renderExpenseManagerModal();
@@ -4271,23 +4349,39 @@
       if (!flat) return;
       const hasDewa = (Number(flat.dewaBill) || 0) > 0 || !!flat.dewaUpdatedAt;
 
-      guardTimedCollectorAction(
-        hasDewa ? flat.dewaUpdatedAt : null,
-        `ফ্ল্যাট ${flat.number} DEWA বিল লক হয়ে গেছে`,
-        () => {
+      guardStrictBillEntryAction(
+        hasDewa,
+        `ফ্ল্যাট ${flat.number} DEWA বিল লক করা আছে`,
+        `ফ্ল্যাট ${flat.number} DEWA বিল ইতিমধ্যে সেভ করা হয়েছে (${flat.dewaPaidBy || 'Admin'})। পরিবর্তন করতে অ্যাডমিন পিন দিন`,
+        (usedAdminPin) => {
           const inp = document.getElementById(`dewa-inp-${flatId}`);
           if (!inp) return;
+          if (inp.disabled) {
+            inp.disabled = false;
+            inp.focus();
+            inp.select();
+            showToast(`ফ্ল্যাট ${flat.number} DEWA বিল পরিবর্তন করে আবার সেভ চাপুন`);
+            return;
+          }
           const oldBill = Number(flat.dewaBill) || 0;
           const newBill = Math.max(0, Number(inp.value) || 0);
-          const actorName = getCurrentActorName() || 'Admin';
-          flat.dewaBill = newBill;
-          if (newBill > 0) flat.dewaPaidBy = actorName;
+          const actorName = usedAdminPin ? 'Admin (পিন)' : (getCurrentActorName() || 'Admin');
 
+          if (!hasDewa && newBill <= 0) {
+            showToast('সঠিক DEWA বিল লিখুন');
+            return;
+          }
+
+          flat.dewaBill = newBill;
           if (!flat.dewaUpdatedAt) {
             flat.dewaUpdatedAt = getAccurateNow();
+            flat.dewaPaidBy = actorName;
             pushNotif(`ফ্ল্যাট ${flat.number} DEWA বিল: ${fmtAED(newBill)} AED (${actorName})`);
           } else if (oldBill !== newBill) {
-            recordEditAudit(`ফ্ল্যাট ${flat.number} DEWA বিল ${fmtAED(oldBill)} → ${fmtAED(newBill)} AED`);
+            recordExpenseEditAudit(
+              `ফ্ল্যাট ${flat.number} DEWA বিল ${fmtAED(oldBill)} → ${fmtAED(newBill)} AED (পূর্বের এন্ট্রি: ${flat.dewaPaidBy || 'Admin'})`,
+              mObj
+            );
           }
 
           saveState();
@@ -4300,23 +4394,41 @@
 
     function saveInternetBill() {
       const mObj = getMonthObj();
-      const hasInet = !!mObj.internetUpdatedAt;
+      const hasInet = (Number(mObj.internetBill) || 0) > 0 || !!mObj.internetUpdatedAt;
 
-      guardTimedCollectorAction(
-        hasInet ? mObj.internetUpdatedAt : null,
-        'যৌথ ইন্টারনেট বিল লক হয়ে গেছে',
-        () => {
+      guardStrictBillEntryAction(
+        hasInet,
+        'যৌথ ইন্টারনেট বিল লক করা আছে',
+        `যৌথ ইন্টারনেট বিল ইতিমধ্যে সেভ করা হয়েছে (${mObj.internetPaidBy || 'Admin'})। পরিবর্তন করতে অ্যাডমিন পিন দিন`,
+        (usedAdminPin) => {
+          const inp = document.getElementById('internet-bill-input');
+          if (!inp) return;
+          if (inp.disabled) {
+            inp.disabled = false;
+            inp.focus();
+            inp.select();
+            showToast('যৌথ ইন্টারনেট বিল পরিবর্তন করে আবার সেভ চাপুন');
+            return;
+          }
           const oldBill = Number(mObj.internetBill) || 0;
-          const newBill = Math.max(0, Number(document.getElementById('internet-bill-input').value) || 0);
-          const actorName = getCurrentActorName() || 'Admin';
-          mObj.internetBill = newBill;
-          if (newBill > 0) mObj.internetPaidBy = actorName;
+          const newBill = Math.max(0, Number(inp.value) || 0);
+          const actorName = usedAdminPin ? 'Admin (পিন)' : (getCurrentActorName() || 'Admin');
 
+          if (!hasInet && newBill <= 0) {
+            showToast('সঠিক ইন্টারনেট বিল লিখুন');
+            return;
+          }
+
+          mObj.internetBill = newBill;
           if (!mObj.internetUpdatedAt) {
             mObj.internetUpdatedAt = getAccurateNow();
+            mObj.internetPaidBy = actorName;
             pushNotif(`যৌথ ইন্টারনেট বিল: ${fmtAED(newBill)} AED (${actorName})`);
           } else if (oldBill !== newBill) {
-            recordEditAudit(`যৌথ ইন্টারনেট বিল ${fmtAED(oldBill)} → ${fmtAED(newBill)} AED`);
+            recordExpenseEditAudit(
+              `যৌথ ইন্টারনেট বিল ${fmtAED(oldBill)} → ${fmtAED(newBill)} AED (পূর্বের এন্ট্রি: ${mObj.internetPaidBy || 'Admin'})`,
+              mObj
+            );
           }
 
           saveState();
@@ -5553,6 +5665,19 @@
           });
         });
 
+        if (selectedRoom === 'all') {
+          (mo.expenseEditHistory || []).forEach(eeh => {
+            auditArchiveRows.push({
+              monthKey: mKey,
+              monthLabel,
+              flatNumber: 'বিল',
+              roomNo: '-',
+              text: eeh.text,
+              time: eeh.time || ''
+            });
+          });
+        }
+
         (mo.maintenance || []).forEach(item => {
           if (selectedFlat !== 'all' && item.flatId !== selectedFlat) return;
           const fl = (mo.flats || []).find(f => f.id === item.flatId);
@@ -5652,7 +5777,7 @@
           listEl.innerHTML = sortedAudit.map(au => `
             <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2 flex items-start justify-between gap-2">
               <div>
-                <span class="font-bold text-amber-950 text-[11px]">${escHtml(au.monthLabel)} • ফ্ল্যাট ${escHtml(au.flatNumber)} রুম ${toBn(au.roomNo)}</span>
+                <span class="font-bold text-amber-950 text-[11px]">${escHtml(au.monthLabel)} • ${au.roomNo === '-' ? 'খরচ ও বিল' : `ফ্ল্যাট ${escHtml(au.flatNumber)} রুম ${toBn(au.roomNo)}`}</span>
                 <p class="text-gray-900">${escHtml(au.text)}</p>
               </div>
               <span class="text-[10px] text-gray-600 shrink-0">${escHtml(au.time)}</span>
