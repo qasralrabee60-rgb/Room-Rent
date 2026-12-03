@@ -231,7 +231,7 @@
               <path d="M174 236 L256 168 L338 236 L338 332 Q338 344 326 344 L186 344 Q174 344 174 332 Z" fill="url(#hdrHouse)"/>
               <rect x="236" y="208" width="40" height="42" rx="8" fill="#fff6db"/>
               <polyline points="182,334 236,288 264,306 322,254" fill="none" stroke="#29a869" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="306" cy="324" r="38" fill="url(#gateCoin)" stroke="#b56e0c" stroke-width="4"/>
+              <circle cx="306" cy="324" r="38" fill="url(#hdrCoin)" stroke="#b56e0c" stroke-width="4"/>
               <text x="306" y="335" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="28" fill="#7c4700">د.إ</text>
               <text x="256" y="450" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="92" letter-spacing="6" fill="#ffffff">RRE</text>
             </svg>
@@ -1119,6 +1119,14 @@
     function fmtAED(num) {
       return toBn(Math.round(Number(num) || 0).toLocaleString('en-US'));
     }
+    function escHtml(val) {
+      return String(val == null ? '' : val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
     function simpleHash(str) {
       let h = 2166136261;
       for (let i = 0; i < str.length; i++) {
@@ -1127,6 +1135,23 @@
       }
       return (h >>> 0).toString(16);
     }
+
+    function getDubaiCurrentMonthKey() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Dubai',
+          year: 'numeric',
+          month: '2-digit'
+        }).formatToParts(new Date());
+        const y = parts.find(p => p.type === 'year')?.value;
+        const m = parts.find(p => p.type === 'month')?.value;
+        if (y && m) return `${y}-${m}`;
+      } catch (e) {}
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    const DEFAULT_ADMIN_PIN_HASH = simpleHash('1234');
 
     const INITIAL_FLATS_CONFIG = [
       { id: 'f106', number: '১০৬', roomCount: 8, defaultRent: 0, baseRent: 0 },
@@ -1139,14 +1164,16 @@
       { id: 'f601', number: '৬০১', roomCount: 13, defaultRent: 0, baseRent: 0 }
     ];
 
+    const initialLiveKey = getDubaiCurrentMonthKey();
+
     let appState = {
-      adminPin: '1234',
+      adminPinHash: DEFAULT_ADMIN_PIN_HASH,
       role: 'collector',
       isAuthenticated: false,
       activeCollector: null,
       collectors: [],
-      selectedMonthKey: '2026-12',
-      currentLiveMonthKey: '2026-12',
+      selectedMonthKey: initialLiveKey,
+      currentLiveMonthKey: initialLiveKey,
       selectedFlatId: 'all',
       isReportView: false,
       reportMonthCount: 1,
@@ -1170,10 +1197,26 @@
     let currentUser = null;
     let sharedDocRef = null;
     let firestoreSetDocFn = null;
+    let firestoreGetDocFn = null;
+    let firestoreDocFn = null;
+    let firestoreCollectionFn = null;
+    let appIdGlobal = 'room-rent-and-expence';
     let isRemoteApplying = false;
     let lastLocalWriteAt = 0;
+    let photoMemoryCache = {};
+    let serverTimeOffsetMs = 0;
 
     const EDIT_WINDOW_MS = 30 * 60 * 1000;
+
+    function getAccurateNow() {
+      return Date.now() + serverTimeOffsetMs;
+    }
+
+    function checkAdminPinMatch(rawPin) {
+      const clean = String(rawPin || '').trim();
+      if (!clean) return false;
+      return simpleHash(clean) === (appState.adminPinHash || DEFAULT_ADMIN_PIN_HASH);
+    }
 
     function getActiveCollectorRecord() {
       if (appState.role === 'admin' || !appState.activeCollector) return null;
@@ -1225,27 +1268,27 @@
 
     function getRemainingEditMinutes(createdAt) {
       if (!createdAt) return 0;
-      const elapsed = Date.now() - Number(createdAt);
+      const elapsed = getAccurateNow() - Number(createdAt);
       if (elapsed >= EDIT_WINDOW_MS) return 0;
       return Math.max(1, Math.ceil((EDIT_WINDOW_MS - elapsed) / 60000));
     }
 
     function isWithin30MinWindow(createdAt) {
       if (!createdAt) return false;
-      return (Date.now() - Number(createdAt)) < EDIT_WINDOW_MS;
+      return (getAccurateNow() - Number(createdAt)) < EDIT_WINDOW_MS;
     }
 
     function recordEditAudit(summaryText, targetObj = null) {
       const actorName = getCurrentActorName() || 'Admin';
       const actor = appState.role === 'admin' ? 'Admin' : `কালেক্টর (${actorName})`;
-      const timeStr = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
-      const dateStr = new Date().toLocaleDateString('en-GB');
+      const timeStr = new Date(getAccurateNow()).toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = new Date(getAccurateNow()).toLocaleDateString('en-GB');
       const fullLog = `[এডিট] ${actor}: ${summaryText}`;
       pushNotif(fullLog, 'edit');
       if (targetObj) {
         if (!Array.isArray(targetObj.editHistory)) targetObj.editHistory = [];
         targetObj.editHistory.unshift({
-          id: 'eh-' + Date.now() + Math.random().toString(36).slice(2, 5),
+          id: 'eh-' + getAccurateNow() + Math.random().toString(36).slice(2, 5),
           text: `${actor}: ${summaryText}`,
           time: `${dateStr} ${timeStr}`
         });
@@ -1253,7 +1296,7 @@
     }
 
     function isPastMonth(mKey = appState.selectedMonthKey) {
-      const liveKey = appState.currentLiveMonthKey || '2026-12';
+      const liveKey = appState.currentLiveMonthKey || getDubaiCurrentMonthKey();
       return String(mKey) < String(liveKey);
     }
 
@@ -1528,23 +1571,104 @@
       return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     }
 
+    function buildCompactMonthsForCloud() {
+      const compactMonths = {};
+      Object.keys(appState.months || {}).forEach(mKey => {
+        const mo = appState.months[mKey];
+        if (!mo) return;
+        const copyMo = {
+          ...mo,
+          maintenance: (mo.maintenance || []).map(item => {
+            if (item && item.photo && item.photo.startsWith('data:image')) {
+              photoMemoryCache[item.id] = item.photo;
+              return { ...item, photo: 'cloud:' + item.id, hasPhoto: true };
+            }
+            return item;
+          })
+        };
+        compactMonths[mKey] = copyMo;
+      });
+      return compactMonths;
+    }
+
+    function mergeMonthsSmart(localMonths, remoteMonths) {
+      const merged = { ...(localMonths || {}) };
+      Object.keys(remoteMonths || {}).forEach(mKey => {
+        const rMo = remoteMonths[mKey];
+        const lMo = merged[mKey];
+        if (!lMo) {
+          merged[mKey] = rMo;
+          return;
+        }
+        const mUpdated = Number(rMo.updatedAt || 0);
+        const lUpdated = Number(lMo.updatedAt || 0);
+        if (mUpdated >= lUpdated) {
+          merged[mKey] = rMo;
+        }
+      });
+      return merged;
+    }
+
+    async function saveBillPhotoToCloudDoc(photoId, dataUrl) {
+      if (!db || !currentUser || !firestoreSetDocFn || !firestoreDocFn || !photoId || !dataUrl) return;
+      try {
+        const pRef = firestoreDocFn(db, 'artifacts', appIdGlobal, 'public', 'data', 'rent_bill_photos', String(photoId));
+        await firestoreSetDocFn(pRef, {
+          photo: dataUrl,
+          createdAt: getAccurateNow()
+        });
+      } catch (e) {}
+    }
+
+    async function loadBillPhotoFromCloudDoc(photoId) {
+      if (photoMemoryCache[photoId]) return photoMemoryCache[photoId];
+      if (!db || !currentUser || !firestoreGetDocFn || !firestoreDocFn) return '';
+      try {
+        const pRef = firestoreDocFn(db, 'artifacts', appIdGlobal, 'public', 'data', 'rent_bill_photos', String(photoId));
+        const snap = await firestoreGetDocFn(pRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data && data.photo) {
+            photoMemoryCache[photoId] = data.photo;
+            return data.photo;
+          }
+        }
+      } catch (e) {}
+      return '';
+    }
+
     async function syncToCloud() {
       if (!sharedDocRef || !currentUser || !firestoreSetDocFn || isRemoteApplying) return;
       updateLiveBadge('syncing');
       lastLocalWriteAt = Date.now();
 
+      const curKey = appState.selectedMonthKey;
+      if (appState.months[curKey]) {
+        appState.months[curKey].updatedAt = getAccurateNow();
+      }
+
+      const compactMonths = buildCompactMonthsForCloud();
+
       const sharedPayload = {
-        adminPin: appState.adminPin,
+        adminPinHash: appState.adminPinHash || DEFAULT_ADMIN_PIN_HASH,
         collectors: appState.collectors,
         flatsConfig: appState.flatsConfig,
-        monthsJson: JSON.stringify(appState.months),
+        monthsJson: JSON.stringify(compactMonths),
         notifications: appState.notifications,
-        updatedAt: Date.now(),
+        updatedAt: getAccurateNow(),
         updatedBy: getCurrentActorName() || 'System'
       };
 
       try {
         await firestoreSetDocFn(sharedDocRef, sharedPayload, { merge: true });
+        if (firestoreDocFn && appState.months[curKey]) {
+          const monthDocRef = firestoreDocFn(db, 'artifacts', appIdGlobal, 'public', 'data', 'rent_ledger_months', curKey);
+          await firestoreSetDocFn(monthDocRef, {
+            monthKey: curKey,
+            monthJson: JSON.stringify(compactMonths[curKey]),
+            updatedAt: getAccurateNow()
+          }, { merge: true });
+        }
         updateLiveBadge('live');
       } catch (err) {
         updateLiveBadge('offline');
@@ -1554,48 +1678,33 @@
     function saveState() {
       try {
         localStorage.setItem('dubai_room_rent_v6', JSON.stringify(appState));
-      } catch (e) {}
+      } catch (e) {
+        try {
+          const lightState = { ...appState, months: buildCompactMonthsForCloud() };
+          localStorage.setItem('dubai_room_rent_v6', JSON.stringify(lightState));
+        } catch (e2) {}
+      }
       syncToCloud();
     }
 
-    function cleanDemoArtifacts() {
-      const DEMO_NAMES = new Set(['c1', 'collector1', 'প্রধান কালেক্টর', 'রহিম', 'হাসান', 'অজানা']);
-      appState.collectors = (appState.collectors || []).filter(c => !DEMO_NAMES.has(c.id) && !DEMO_NAMES.has(c.name));
-      if (appState.activeCollector && (DEMO_NAMES.has(appState.activeCollector.id) || DEMO_NAMES.has(appState.activeCollector.name))) {
-        appState.activeCollector = null;
+    function normalizeStateIntegrity() {
+      if (appState.adminPin && !appState.adminPinHash) {
+        appState.adminPinHash = simpleHash(String(appState.adminPin));
+        delete appState.adminPin;
       }
-      (appState.flatsConfig || []).forEach(fc => {
-        if (fc.defaultRent === 1400 || fc.defaultRent === 1350) fc.defaultRent = 0;
-        if ([8500, 9200, 11000, 12500].includes(fc.baseRent)) fc.baseRent = 0;
-      });
+      if (!appState.adminPinHash) {
+        appState.adminPinHash = DEFAULT_ADMIN_PIN_HASH;
+      }
       Object.keys(appState.months || {}).forEach(mKey => {
         const mo = appState.months[mKey];
         if (!mo) return;
-        let hasDemoOnly = false;
         (mo.flats || []).forEach(f => {
-          if ([8500, 9200, 11000, 12500].includes(f.baseRent) && !f.baseRentPaid) {
-            f.baseRent = 0;
-          }
           (f.rooms || []).forEach(r => {
-            if (r.bookingTenantName === 'হাসান' || r.bookedBy === 'রহিম' || r.bookingTenantPhone === '0501234567') {
-              hasDemoOnly = true;
-            }
-            if (Array.isArray(r.payments) && r.payments.some(p => p.collector === 'রহিম' || p.collector === 'অজানা')) {
-              hasDemoOnly = true;
-            }
-            const untouchedRoom = (Number(r.paidRent) || 0) === 0 && (!r.payments || r.payments.length === 0) && !r.lastEntryAt;
-            if (untouchedRoom) {
-              if (r.expectedRent === 1400 || r.expectedRent === 1350) r.expectedRent = 0;
-              if (r.depositHeld === 500) r.depositHeld = 0;
-            }
             if ((Number(r.expectedRent) || 0) > 0 && typeof r.rentLocked === 'undefined') {
               r.rentLocked = true;
             }
           });
         });
-        if (hasDemoOnly) {
-          delete appState.months[mKey];
-        }
       });
     }
 
@@ -1609,9 +1718,11 @@
           }
         }
       } catch (e) {}
-      cleanDemoArtifacts();
+      normalizeStateIntegrity();
       appState.isAuthenticated = false;
-      appState.currentLiveMonthKey = '2026-12';
+      const liveKey = getDubaiCurrentMonthKey();
+      appState.currentLiveMonthKey = liveKey;
+      if (!appState.selectedMonthKey) appState.selectedMonthKey = liveKey;
       getMonthObj(appState.selectedMonthKey);
     }
 
@@ -1662,7 +1773,8 @@
       }
 
       errEl.classList.add('hidden');
-      found.lastActiveAt = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+      const nowD = new Date(getAccurateNow());
+      found.lastActiveAt = `${nowD.toLocaleDateString('en-GB')} ${nowD.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
       appState.activeCollector = { id: found.id, name: found.name, username: found.username };
       appState.role = 'collector';
       appState.isAuthenticated = true;
@@ -1691,9 +1803,10 @@
         return;
       }
 
-      const nowStr = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+      const nowD = new Date(getAccurateNow());
+      const nowStr = `${nowD.toLocaleDateString('en-GB')} ${nowD.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
       appState.collectors.push({
-        id: 'c-' + Date.now(),
+        id: 'c-' + getAccurateNow(),
         name,
         username,
         passHash: simpleHash(pass),
@@ -1712,7 +1825,7 @@
     function submitGateAdminLogin() {
       const pin = (document.getElementById('gate-admin-pin').value || '').trim();
       const errEl = document.getElementById('gate-admin-err');
-      if (pin !== appState.adminPin) {
+      if (!checkAdminPinMatch(pin)) {
         errEl.classList.remove('hidden');
         return;
       }
@@ -1743,18 +1856,21 @@
           updateLiveBadge('offline');
           return;
         }
-        const [{ initializeApp }, { getAuth, signInAnonymously, signInWithCustomToken }, { getFirestore, doc, setDoc, onSnapshot }] = await Promise.all([
+        const [{ initializeApp }, { getAuth, signInAnonymously, signInWithCustomToken }, { getFirestore, doc, setDoc, getDoc, collection, onSnapshot }] = await Promise.all([
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
         ]);
 
-        const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'room-rent-and-expence';
+        appIdGlobal = typeof window.__app_id !== 'undefined' ? window.__app_id : 'room-rent-and-expence';
         const firebaseConfig = JSON.parse(window.__firebase_config);
         const fbApp = initializeApp(firebaseConfig);
         auth = getAuth(fbApp);
         db = getFirestore(fbApp);
         firestoreSetDocFn = setDoc;
+        firestoreGetDocFn = getDoc;
+        firestoreDocFn = doc;
+        firestoreCollectionFn = collection;
 
         if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
           await signInWithCustomToken(auth, window.__initial_auth_token);
@@ -1768,7 +1884,7 @@
           return;
         }
 
-        sharedDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'rent_ledger_shared', 'main_workspace');
+        sharedDocRef = doc(db, 'artifacts', appIdGlobal, 'public', 'data', 'rent_ledger_shared', 'main_workspace');
         updateLiveBadge('live');
 
         onSnapshot(
@@ -1785,7 +1901,11 @@
 
             isRemoteApplying = true;
             try {
-              if (data.adminPin) appState.adminPin = data.adminPin;
+              if (data.adminPinHash) {
+                appState.adminPinHash = data.adminPinHash;
+              } else if (data.adminPin) {
+                appState.adminPinHash = simpleHash(String(data.adminPin));
+              }
               if (Array.isArray(data.collectors)) {
                 appState.collectors = data.collectors;
                 if (appState.activeCollector) {
@@ -1803,16 +1923,18 @@
               if (typeof data.monthsJson === 'string') {
                 const parsedMonths = JSON.parse(data.monthsJson);
                 if (parsedMonths && typeof parsedMonths === 'object') {
-                  appState.months = parsedMonths;
+                  appState.months = mergeMonthsSmart(appState.months, parsedMonths);
                 }
               }
               if (Array.isArray(data.notifications)) {
                 appState.notifications = data.notifications;
               }
 
-              cleanDemoArtifacts();
+              normalizeStateIntegrity();
               getMonthObj(appState.selectedMonthKey);
-              localStorage.setItem('dubai_room_rent_v6', JSON.stringify(appState));
+              try {
+                localStorage.setItem('dubai_room_rent_v6', JSON.stringify(appState));
+              } catch (e) {}
 
               if (!isInputFocused()) {
                 renderAll();
@@ -1837,6 +1959,32 @@
             updateLiveBadge('offline');
           }
         );
+
+        const monthsColRef = collection(db, 'artifacts', appIdGlobal, 'public', 'data', 'rent_ledger_months');
+        onSnapshot(
+          monthsColRef,
+          (qSnap) => {
+            if (Date.now() - lastLocalWriteAt < 700) return;
+            let changed = false;
+            qSnap.forEach(docSnap => {
+              const d = docSnap.data();
+              if (d && d.monthKey && typeof d.monthJson === 'string') {
+                try {
+                  const mData = JSON.parse(d.monthJson);
+                  const cur = appState.months[d.monthKey];
+                  if (!cur || Number(mData.updatedAt || 0) > Number(cur.updatedAt || 0)) {
+                    appState.months[d.monthKey] = mData;
+                    changed = true;
+                  }
+                } catch (e) {}
+              }
+            });
+            if (changed && !isInputFocused()) {
+              renderAll();
+            }
+          },
+          () => {}
+        );
       } catch (e) {
         updateLiveBadge('offline');
       }
@@ -1856,12 +2004,13 @@
     }
 
     function pushNotif(text, type = 'info') {
+      const nowD = new Date(getAccurateNow());
       appState.notifications.unshift({
-        id: Date.now() + Math.random(),
+        id: getAccurateNow() + Math.random(),
         text,
         type,
-        date: new Date().toLocaleDateString('en-GB'),
-        time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })
+        date: nowD.toLocaleDateString('en-GB'),
+        time: nowD.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })
       });
       if (appState.notifications.length > 60) appState.notifications.pop();
     }
@@ -1902,22 +2051,34 @@
     }
 
     function getRoomPrevDue(flatId, roomId, mKey = appState.selectedMonthKey) {
-      const prevKey = getPrevMonthKey(mKey);
-      const prevMonth = appState.months[prevKey];
-      if (!prevMonth) return 0;
-      const pFlat = prevMonth.flats.find(f => f.id === flatId);
-      if (!pFlat) return 0;
-      const pRoom = pFlat.rooms.find(r => r.id === roomId);
-      if (!pRoom) return 0;
-      const unpaidInPrev = Math.max(0, (pRoom.expectedRent || 0) - (pRoom.paidRent || 0));
+      const priorKeys = Object.keys(appState.months || {})
+        .filter(k => String(k) < String(mKey))
+        .sort();
+
+      let totalUnpaidPrior = 0;
+      let totalPrevDueCollected = 0;
+
+      priorKeys.forEach(k => {
+        const mo = appState.months[k];
+        if (!mo || !Array.isArray(mo.flats)) return;
+        const fl = mo.flats.find(f => f.id === flatId);
+        if (!fl || !Array.isArray(fl.rooms)) return;
+        const rm = fl.rooms.find(r => r.id === roomId);
+        if (!rm) return;
+        totalUnpaidPrior += Math.max(0, (Number(rm.expectedRent) || 0) - (Number(rm.paidRent) || 0));
+        totalPrevDueCollected += (rm.payments || [])
+          .filter(p => p.type === 'prev_due')
+          .reduce((s, p) => s + (Number(p.amount) || 0), 0);
+      });
 
       const curMonth = getMonthObj(mKey);
-      const cFlat = curMonth.flats.find(f => f.id === flatId);
-      const cRoom = cFlat ? cFlat.rooms.find(r => r.id === roomId) : null;
+      const cFlat = (curMonth.flats || []).find(f => f.id === flatId);
+      const cRoom = cFlat ? (cFlat.rooms || []).find(r => r.id === roomId) : null;
       const prevDueCollectedNow = cRoom
-        ? (cRoom.payments || []).filter(p => p.type === 'prev_due').reduce((s, p) => s + (p.amount || 0), 0)
+        ? (cRoom.payments || []).filter(p => p.type === 'prev_due').reduce((s, p) => s + (Number(p.amount) || 0), 0)
         : 0;
-      return Math.max(0, unpaidInPrev - prevDueCollectedNow);
+
+      return Math.max(0, totalUnpaidPrior - totalPrevDueCollected - prevDueCollectedNow);
     }
 
     function requestAdminMode() {
@@ -1952,7 +2113,7 @@
 
     function verifyAdminPin() {
       const val = document.getElementById('admin-pin-input').value.trim();
-      if (val === appState.adminPin) {
+      if (checkAdminPinMatch(val)) {
         const cb = pendingPinCallback;
         closePinModal();
         if (cb) cb();
@@ -2022,7 +2183,8 @@
         return;
       }
       errEl.classList.add('hidden');
-      found.lastActiveAt = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+      const nowD = new Date(getAccurateNow());
+      found.lastActiveAt = `${nowD.toLocaleDateString('en-GB')} ${nowD.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
       appState.activeCollector = { id: found.id, name: found.name, username: found.username };
       appState.role = 'collector';
       appState.isAuthenticated = true;
@@ -2050,9 +2212,10 @@
         msgEl.classList.remove('hidden');
         return;
       }
-      const nowStr = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+      const nowD = new Date(getAccurateNow());
+      const nowStr = `${nowD.toLocaleDateString('en-GB')} ${nowD.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
       appState.collectors.push({
-        id: 'c-' + Date.now(),
+        id: 'c-' + getAccurateNow(),
         name,
         username,
         passHash: simpleHash(pass),
@@ -2130,10 +2293,10 @@
       }
 
       const filterBar = document.getElementById('flat-filter-bar');
-      const pills = [{ id: 'all', label: 'সব ফ্ল্যাট' }, ...visibleFlats.map(f => ({ id: f.id, label: `ফ্ল্যাট ${f.number}` }))];
+      const pills = [{ id: 'all', label: 'সব ফ্ল্যাট' }, ...visibleFlats.map(f => ({ id: f.id, label: `ফ্ল্যাট ${escHtml(f.number)}` }))];
       filterBar.innerHTML = pills.map(p => {
         const active = appState.selectedFlatId === p.id;
-        return `<button type="button" onclick="selectFlat('${p.id}')" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-[#0f1714] text-white' : 'bg-[#e7ece9] text-gray-800 hover:bg-gray-300/70'}">${p.label}</button>`;
+        return `<button type="button" onclick="selectFlat('${escHtml(p.id)}')" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-[#0f1714] text-white' : 'bg-[#e7ece9] text-gray-800 hover:bg-gray-300/70'}">${p.label}</button>`;
       }).join('');
     }
 
@@ -2240,12 +2403,12 @@
         document.getElementById('base-rent-list').innerHTML = flatsToShow.map(f => `
           <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-emerald-200">
             <div>
-              <p class="text-xs font-bold text-[#0f1714]">ফ্ল্যাট ${f.number}</p>
+              <p class="text-xs font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(f.number)}</p>
               <p class="text-[10px] text-gray-600">মূল ভাড়া (AED)</p>
             </div>
             <div class="flex items-center gap-1.5">
-              <input id="base-rent-inp-${f.id}" type="number" min="0" value="${f.baseRent || ''}" placeholder="০" onchange="updateBaseRentAmount('${f.id}', this.value)" class="w-20 px-2 py-1 text-xs font-bold text-right bg-[#f4f6f5] border border-gray-300 rounded-xl" />
-              <button type="button" onclick="toggleBaseRentPaid('${f.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${f.baseRentPaid ? 'bg-[#166543] text-white' : 'bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200'}">
+              <input id="base-rent-inp-${escHtml(f.id)}" type="number" min="0" value="${f.baseRent || ''}" placeholder="০" onchange="updateBaseRentAmount('${escHtml(f.id)}', this.value)" class="w-20 px-2 py-1 text-xs font-bold text-right bg-[#f4f6f5] border border-gray-300 rounded-xl" />
+              <button type="button" onclick="toggleBaseRentPaid('${escHtml(f.id)}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${f.baseRentPaid ? 'bg-[#166543] text-white' : 'bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200'}">
                 ${f.baseRentPaid ? 'পরিশোধিত ✓' : 'পরিশোধ করুন'}
               </button>
             </div>
@@ -2289,10 +2452,10 @@
           }
 
           if (r.vacatingNextMonth) {
-            statusBadges.push(`<button type="button" onclick="openBadgeDetails('${f.id}', '${r.id}', 'vacancy')" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 transition flex items-center gap-1"><span>খালি হবে</span><span class="text-[9px]">▾</span></button>`);
+            statusBadges.push(`<button type="button" onclick="openBadgeDetails('${escHtml(f.id)}', '${escHtml(r.id)}', 'vacancy')" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 transition flex items-center gap-1"><span>খালি হবে</span><span class="text-[9px]">▾</span></button>`);
           }
           if (r.bookedNextMonth) {
-            statusBadges.push(`<button type="button" onclick="openBadgeDetails('${f.id}', '${r.id}', 'booking')" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-950 hover:bg-sky-200 transition flex items-center gap-1"><span>বুক হয়েছে</span><span class="text-[9px]">▾</span></button>`);
+            statusBadges.push(`<button type="button" onclick="openBadgeDetails('${escHtml(f.id)}', '${escHtml(r.id)}', 'booking')" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-950 hover:bg-sky-200 transition flex items-center gap-1"><span>বুক হয়েছে</span><span class="text-[9px]">▾</span></button>`);
           }
 
           const hasEntry = (Number(r.paidRent) || 0) > 0 || (r.payments && r.payments.length > 0) || !!r.lastEntryAt;
@@ -2309,7 +2472,7 @@
                   ভাড়া <span class="font-semibold text-[#0f1714]">${fmtAED(expRent)}</span> • আদায় <span class="font-bold text-[#166543]">${fmtAED(paidRent)}</span>${prevColl > 0 ? ` <span class="text-amber-800 font-semibold">(+বকেয়া ${fmtAED(prevColl)})</span>` : ''} • ডিপোজিট <span class="font-semibold text-[#0f1714]">${fmtAED(r.depositHeld)}</span>
                 </p>
               </div>
-              <button type="button" onclick="openRentModal('${f.id}', '${r.id}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-[#e3efe9] text-[#166543] hover:bg-[#d2e7dc] text-xs font-bold transition">
+              <button type="button" onclick="openRentModal('${escHtml(f.id)}', '${escHtml(r.id)}')" class="shrink-0 px-3 py-1.5 rounded-xl bg-[#e3efe9] text-[#166543] hover:bg-[#d2e7dc] text-xs font-bold transition">
                 ${btnLabel}
               </button>
             </div>
@@ -2320,7 +2483,7 @@
           <div class="card-soft p-3.5">
             <div class="flex items-center justify-between pb-2 border-b border-gray-200">
               <div class="flex items-center gap-2">
-                <h3 class="text-sm sm:text-base font-bold text-[#0f1714]">ফ্ল্যাট ${f.number}</h3>
+                <h3 class="text-sm sm:text-base font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(f.number)}</h3>
                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-200 text-gray-800">${toBn(f.rooms.length)} রুম</span>
               </div>
               <p class="text-xs sm:text-sm font-bold text-[#166543]">${fmtAED(fCollected)} <span class="text-gray-600 font-normal">/ ${fmtAED(fExpected)} AED</span></p>
@@ -2358,12 +2521,12 @@
         return `
           <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-gray-200">
             <div>
-              <span class="text-xs font-bold text-[#0f1714]">ফ্ল্যাট ${f.number} DEWA</span>
-              ${f.dewaPaidBy && (Number(f.dewaBill) || 0) > 0 ? `<p class="text-[10px] text-gray-600">জমা: ${f.dewaPaidBy}</p>` : ''}
+              <span class="text-xs font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(f.number)} DEWA</span>
+              ${f.dewaPaidBy && (Number(f.dewaBill) || 0) > 0 ? `<p class="text-[10px] text-gray-600">জমা: ${escHtml(f.dewaPaidBy)}</p>` : ''}
             </div>
             <div class="flex items-center gap-1.5">
-              <input id="dewa-inp-${f.id}" type="number" min="0" ${dewaLocked ? 'disabled' : ''} value="${f.dewaBill || ''}" placeholder="০" class="w-20 px-2.5 py-1.5 text-xs font-bold text-right bg-[#f8faf9] border border-gray-300 rounded-lg focus:outline-none focus:border-[#166543] disabled:opacity-60" />
-              <button type="button" onclick="saveFlatDewa('${f.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#166543] text-white hover:bg-[#115236] text-[11px] font-semibold">${dewaBtnText}</button>
+              <input id="dewa-inp-${escHtml(f.id)}" type="number" min="0" ${dewaLocked ? 'disabled' : ''} value="${f.dewaBill || ''}" placeholder="০" class="w-20 px-2.5 py-1.5 text-xs font-bold text-right bg-[#f8faf9] border border-gray-300 rounded-lg focus:outline-none focus:border-[#166543] disabled:opacity-60" />
+              <button type="button" onclick="saveFlatDewa('${escHtml(f.id)}')" class="px-2.5 py-1.5 rounded-lg bg-[#166543] text-white hover:bg-[#115236] text-[11px] font-semibold">${dewaBtnText}</button>
             </div>
           </div>
         `;
@@ -2399,14 +2562,14 @@
           return `
             <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-xl border border-gray-200 text-xs">
               <div class="min-w-0 flex-1">
-                <span class="font-bold text-[#0f1714]">ফ্ল্যাট ${fl ? fl.number : ''}</span>
-                <span class="text-gray-800 ml-1.5">${item.desc}</span>
-                <span class="text-[10px] text-gray-600 ml-1">(${item.addedBy || ''})</span>
+                <span class="font-bold text-[#0f1714]">ফ্ল্যাট ${fl ? escHtml(fl.number) : ''}</span>
+                <span class="text-gray-800 ml-1.5">${escHtml(item.desc)}</span>
+                <span class="text-[10px] text-gray-600 ml-1">(${escHtml(item.addedBy || '')})</span>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${item.photo ? `<button type="button" onclick="openMaintPhotoViewer('${item.id}')" class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-900 border border-sky-300 text-[11px] font-bold hover:bg-sky-200">বিল ছবি</button>` : ''}
+                ${(item.photo || item.hasPhoto) ? `<button type="button" onclick="openMaintPhotoViewer('${escHtml(item.id)}')" class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-900 border border-sky-300 text-[11px] font-bold hover:bg-sky-200">বিল ছবি</button>` : ''}
                 <span class="font-bold text-rose-600">${fmtAED(item.amount)} AED</span>
-                <button type="button" onclick="deleteMaintenance('${item.id}')" class="text-gray-600 hover:text-rose-600 px-1" title="মুছুন">✕</button>
+                <button type="button" onclick="deleteMaintenance('${escHtml(item.id)}')" class="text-gray-600 hover:text-rose-600 px-1" title="মুছুন">✕</button>
               </div>
             </div>
           `;
@@ -2431,7 +2594,7 @@
       guardCollectorPastMonthEdit(() => {
         const visibleFlats = getVisibleFlats();
         const sel = document.getElementById('maint-flat-select');
-        sel.innerHTML = visibleFlats.map(f => `<option value="${f.id}">ফ্ল্যাট ${f.number}</option>`).join('');
+        sel.innerHTML = visibleFlats.map(f => `<option value="${escHtml(f.id)}">ফ্ল্যাট ${escHtml(f.number)}</option>`).join('');
         if (appState.selectedFlatId !== 'all' && visibleFlats.some(f => f.id === appState.selectedFlatId)) {
           sel.value = appState.selectedFlatId;
         }
@@ -2463,15 +2626,24 @@
         const mObj = getMonthObj();
         if (!Array.isArray(mObj.maintenance)) mObj.maintenance = [];
         const flat = mObj.flats.find(f => f.id === flatId);
+        const maintId = 'm-' + getAccurateNow();
+        const photoData = pendingMaintPhoto || '';
+
+        if (photoData) {
+          photoMemoryCache[maintId] = photoData;
+          saveBillPhotoToCloudDoc(maintId, photoData);
+        }
+
         mObj.maintenance.unshift({
-          id: 'm-' + Date.now(),
+          id: maintId,
           flatId,
           desc,
           amount,
-          photo: pendingMaintPhoto || '',
+          photo: photoData ? 'cloud:' + maintId : '',
+          hasPhoto: !!photoData,
           addedBy: actorName,
-          createdAt: Date.now(),
-          date: new Date().toLocaleDateString('en-GB')
+          createdAt: getAccurateNow(),
+          date: new Date(getAccurateNow()).toLocaleDateString('en-GB')
         });
         pushNotif(`মেইনটেন্যান্স খরচ: ফ্ল্যাট ${flat ? flat.number : ''} - ${desc} (${fmtAED(amount)} AED) • ${actorName}`);
         saveState();
@@ -2502,13 +2674,26 @@
       );
     }
 
-    function openMaintPhotoViewer(maintId) {
+    async function openMaintPhotoViewer(maintId) {
       const mObj = getMonthObj();
       const item = (mObj.maintenance || []).find(m => m.id === maintId);
-      if (!item || !item.photo) return;
+      if (!item || (!item.photo && !item.hasPhoto)) return;
       const fl = mObj.flats.find(f => f.id === item.flatId);
       document.getElementById('photo-viewer-title').textContent = `বিল ছবি • ফ্ল্যাট ${fl ? fl.number : ''} (${item.desc})`;
-      document.getElementById('photo-viewer-img').src = item.photo;
+
+      let imgSrc = '';
+      if (item.photo && item.photo.startsWith('data:image')) {
+        imgSrc = item.photo;
+      } else {
+        imgSrc = await loadBillPhotoFromCloudDoc(maintId);
+      }
+
+      if (!imgSrc) {
+        showToast('ছবি লোড করা সম্ভব হয়নি');
+        return;
+      }
+
+      document.getElementById('photo-viewer-img').src = imgSrc;
       const modal = document.getElementById('photo-viewer-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -2595,12 +2780,13 @@
         ? 'সব ফ্ল্যাট'
         : `ফ্ল্যাট ${flatsToShow[0] ? flatsToShow[0].number : ''}`;
       const preparerName = getCurrentActorName() || 'Manager';
+      const nowD = new Date(getAccurateNow());
 
       document.getElementById('report-scope-badge').textContent = scopeLabel;
       document.getElementById('report-meta-line').textContent = `রিপোর্টিং মাস: ${formatMonthBn(appState.selectedMonthKey)} (${formatMonthEn(appState.selectedMonthKey)}) • প্রস্তুতকারক: ${preparerName}`;
       document.getElementById('report-month-tag').textContent = formatMonthBn(appState.selectedMonthKey);
       document.getElementById('sig-prepared-by').textContent = `প্রস্তুতকারক: ${preparerName}`;
-      document.getElementById('report-generated-timestamp').textContent = `রিপোর্ট তৈরির সময়: ${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
+      document.getElementById('report-generated-timestamp').textContent = `রিপোর্ট তৈরির সময়: ${nowD.toLocaleDateString('en-GB')} ${nowD.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
 
       document.getElementById('th-rep-base').classList.toggle('hidden', !isAdmin);
       document.getElementById('th-rep-profit').classList.toggle('hidden', !isAdmin);
@@ -2644,8 +2830,8 @@
         totProfit += fProfit;
 
         return `
-          <tr onclick="selectFlat('${f.id}')" class="cursor-pointer hover:bg-emerald-50/70 transition ${isSel ? 'bg-emerald-50 font-semibold' : ''}">
-            <td class="py-2.5 px-2 font-bold text-[#0f1714]">ফ্ল্যাট ${f.number}</td>
+          <tr onclick="selectFlat('${escHtml(f.id)}')" class="cursor-pointer hover:bg-emerald-50/70 transition ${isSel ? 'bg-emerald-50 font-semibold' : ''}">
+            <td class="py-2.5 px-2 font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(f.number)}</td>
             <td class="py-2.5 px-2 text-center text-gray-700">${toBn(f.rooms.length)}</td>
             <td class="py-2.5 px-2 text-right">${fmtAED(exp)}</td>
             <td class="py-2.5 px-2 text-right font-semibold text-[#166543]">${fmtAED(coll)}</td>
@@ -2744,9 +2930,9 @@
             return `
               <div class="flex items-center justify-between bg-[#f4f7f5] px-3 py-2 rounded-xl border border-gray-200">
                 <div>
-                  <span class="font-bold text-[#0f1714]">ফ্ল্যাট ${fl ? fl.number : ''}</span>
-                  <span class="text-gray-800 ml-1.5">— ${item.desc}</span>
-                  <span class="text-[10px] text-gray-600 ml-1">(${item.date || ''})</span>
+                  <span class="font-bold text-[#0f1714]">ফ্ল্যাট ${fl ? escHtml(fl.number) : ''}</span>
+                  <span class="text-gray-800 ml-1.5">— ${escHtml(item.desc)}</span>
+                  <span class="text-[10px] text-gray-600 ml-1">(${escHtml(item.date || '')})</span>
                 </div>
                 <span class="font-bold text-rose-600">${fmtAED(item.amount)} AED</span>
               </div>
@@ -3016,14 +3202,14 @@
         flatsListEl.innerHTML = appState.flatsConfig.map(fc => `
           <div class="flex items-center justify-between gap-2 bg-[#f4f7f5] p-2.5 rounded-xl border border-gray-200 text-xs">
             <div class="min-w-0">
-              <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${fc.number}</p>
+              <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(fc.number)}</p>
               <p class="text-[11px] text-gray-600">রুম: ${toBn(fc.roomCount)}টি</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="requestChangeRoomCountWithPin('${fc.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-gray-300 font-bold text-gray-800 hover:bg-rose-50">-</button>
+              <button type="button" onclick="requestChangeRoomCountWithPin('${escHtml(fc.id)}', -1)" class="w-7 h-7 rounded-lg bg-white border border-gray-300 font-bold text-gray-800 hover:bg-rose-50">-</button>
               <span class="px-1 font-bold">${toBn(fc.roomCount)}</span>
-              <button type="button" onclick="requestChangeRoomCountWithPin('${fc.id}', 1)" class="w-7 h-7 rounded-lg bg-white border border-gray-300 font-bold text-[#166543] hover:bg-emerald-50">+</button>
-              <button type="button" onclick="requestDeleteFlatWithPin('${fc.id}')" class="ml-1 px-2 py-1.5 rounded-lg bg-rose-100 text-rose-700 font-bold hover:bg-rose-200 transition">বাতিল</button>
+              <button type="button" onclick="requestChangeRoomCountWithPin('${escHtml(fc.id)}', 1)" class="w-7 h-7 rounded-lg bg-white border border-gray-300 font-bold text-[#166543] hover:bg-emerald-50">+</button>
+              <button type="button" onclick="requestDeleteFlatWithPin('${escHtml(fc.id)}')" class="ml-1 px-2 py-1.5 rounded-lg bg-rose-100 text-rose-700 font-bold hover:bg-rose-200 transition">বাতিল</button>
             </div>
           </div>
         `).join('');
@@ -3047,9 +3233,9 @@
             const flatTogglesHtml = appState.flatsConfig.map(fc => {
               const isVisible = !hiddenFlats.includes(fc.id);
               return `
-                <button type="button" onclick="toggleCollectorFlatVisibility('${c.id}', '${fc.id}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition flex items-center gap-1 ${isVisible ? 'bg-emerald-100 border-emerald-400 text-[#166543]' : 'bg-gray-200/80 border-gray-300 text-gray-500 line-through'}">
+                <button type="button" onclick="toggleCollectorFlatVisibility('${escHtml(c.id)}', '${escHtml(fc.id)}')" class="px-2 py-1 rounded-lg text-[11px] font-bold border transition flex items-center gap-1 ${isVisible ? 'bg-emerald-100 border-emerald-400 text-[#166543]' : 'bg-gray-200/80 border-gray-300 text-gray-500 line-through'}">
                   <span>${isVisible ? '✓' : '✕'}</span>
-                  <span>ফ্ল্যাট ${fc.number}</span>
+                  <span>ফ্ল্যাট ${escHtml(fc.number)}</span>
                 </button>
               `;
             }).join('');
@@ -3059,19 +3245,19 @@
                 <div class="flex items-start justify-between gap-2">
                   <div>
                     <div class="flex items-center gap-1.5 flex-wrap">
-                      <p class="font-bold text-sm text-[#0f1714]">${c.name}</p>
-                      <span class="text-gray-600">(@${c.username})</span>
+                      <p class="font-bold text-sm text-[#0f1714]">${escHtml(c.name)}</p>
+                      <span class="text-gray-600">(@${escHtml(c.username)})</span>
                       <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.status === 'approved' ? 'bg-emerald-100 text-[#166543]' : 'bg-amber-100 text-amber-900'}">
                         ${c.status === 'approved' ? 'অনুমোদিত' : 'অপেক্ষমাণ'}
                       </span>
                     </div>
                     <p class="text-[10px] text-gray-600 mt-0.5">
-                      সর্বশেষ সক্রিয়: ${c.lastActiveAt || 'তথ্য নেই'}
+                      সর্বশেষ সক্রিয়: ${escHtml(c.lastActiveAt || 'তথ্য নেই')}
                     </p>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
-                    ${c.status !== 'approved' ? `<button type="button" onclick="approveCollector('${c.id}')" class="px-2.5 py-1 rounded-lg bg-[#166543] text-white font-bold">অনুমোদন</button>` : ''}
-                    <button type="button" onclick="requestRemoveCollectorWithPin('${c.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-semibold hover:bg-rose-200 transition">মুছুন</button>
+                    ${c.status !== 'approved' ? `<button type="button" onclick="approveCollector('${escHtml(c.id)}')" class="px-2.5 py-1 rounded-lg bg-[#166543] text-white font-bold">অনুমোদন</button>` : ''}
+                    <button type="button" onclick="requestRemoveCollectorWithPin('${escHtml(c.id)}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-semibold hover:bg-rose-200 transition">মুছুন</button>
                   </div>
                 </div>
 
@@ -3093,7 +3279,7 @@
                 <div class="pt-1 border-t border-gray-200 space-y-1.5">
                   <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold text-gray-800">ফ্ল্যাট পারমিশন:</span>
-                    <button type="button" onclick="setCollectorAllFlats('${c.id}', ${allowedCount < appState.flatsConfig.length})" class="text-[10px] font-bold text-[#166543] hover:underline">
+                    <button type="button" onclick="setCollectorAllFlats('${escHtml(c.id)}', ${allowedCount < appState.flatsConfig.length})" class="text-[10px] font-bold text-[#166543] hover:underline">
                       ${allowedCount < appState.flatsConfig.length ? 'সব দেখান' : 'সব হাইড'}
                     </button>
                   </div>
@@ -3188,7 +3374,7 @@
         return;
       }
       openPinModal('নতুন ফ্ল্যাট নিশ্চিত করুন', 'নতুন ফ্ল্যাট যোগ করতে অ্যাডমিন পিন দিন', () => {
-        const newId = 'f' + Date.now();
+        const newId = 'f' + getAccurateNow();
         const bnNum = toBn(numRaw);
         appState.flatsConfig.push({ id: newId, number: bnNum, roomCount: rCount, defaultRent: dRent, baseRent: 0 });
         Object.values(appState.months).forEach(mo => {
@@ -3372,11 +3558,11 @@
         html += `
           <div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 space-y-1.5">
             <p class="font-bold text-amber-950">রুম খালি হওয়ার তথ্য</p>
-            <p class="text-amber-900">খালি হওয়ার তারিখ: <strong>${room.vacateDate || 'নির্ধারিত নয়'}</strong></p>
+            <p class="text-amber-900">খালি হওয়ার তারিখ: <strong>${escHtml(room.vacateDate || 'নির্ধারিত নয়')}</strong></p>
             <p class="text-amber-900">ফেরতযোগ্য ডিপোজিট: <strong>${fmtAED(room.depositRefund)} AED</strong></p>
             <div class="pt-1.5 mt-1 border-t border-amber-300/80 flex items-center justify-between gap-2">
               <span class="text-amber-900">কনফার্ম করেছেন:</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-200/80 text-amber-950 font-bold">${confirmerName}${room.vacatedConfirmedDate ? ` • ${room.vacatedConfirmedDate}` : ''}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-200/80 text-amber-950 font-bold">${escHtml(confirmerName)}${room.vacatedConfirmedDate ? ` • ${escHtml(room.vacatedConfirmedDate)}` : ''}</span>
             </div>
           </div>
         `;
@@ -3387,16 +3573,16 @@
         html += `
           <div class="bg-sky-50 border border-sky-300 rounded-2xl p-3 space-y-1.5">
             <p class="font-bold text-sky-950">অগ্রিম বুকিংয়ের তথ্য</p>
-            <p class="text-sky-900">ভাড়াটিয়ার নাম: <strong>${room.bookingTenantName || '-'}</strong></p>
-            <p class="text-sky-900">WhatsApp নাম্বার: <strong>${room.bookingTenantPhone || 'দেওয়া হয়নি'}</strong></p>
+            <p class="text-sky-900">ভাড়াটিয়ার নাম: <strong>${escHtml(room.bookingTenantName || '-')}</strong></p>
+            <p class="text-sky-900">WhatsApp নাম্বার: <strong>${escHtml(room.bookingTenantPhone || 'দেওয়া হয়নি')}</strong></p>
             <p class="text-sky-900">নির্ধারিত ভাড়া: <strong>${fmtAED(room.bookingRent)} AED</strong></p>
             <p class="text-sky-900">ডিপোজিট জমা: <strong>${fmtAED(room.bookingDeposit)} AED</strong></p>
             <div class="pt-1.5 mt-1 border-t border-sky-300/80 flex items-center justify-between gap-2">
               <span class="text-sky-900">বুকিং কনফার্ম করেছেন:</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-sky-200/80 text-sky-950 font-bold">${bookerName}${room.bookedDate ? ` • ${room.bookedDate}` : ''}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-200/80 text-sky-950 font-bold">${escHtml(bookerName)}${room.bookedDate ? ` • ${escHtml(room.bookedDate)}` : ''}</span>
             </div>
             ${room.bookingTenantPhone ? `
-              <button type="button" onclick="sendDirectBookingWA('${flat.id}', '${room.id}')" class="w-full mt-1.5 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition">
+              <button type="button" onclick="sendDirectBookingWA('${escHtml(flat.id)}', '${escHtml(room.id)}')" class="w-full mt-1.5 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition">
                 WhatsApp-এ পাঠান ↗
               </button>
             ` : ''}
@@ -3507,10 +3693,10 @@
           } else {
             histEl.innerHTML = room.payments.map(p => `
               <div class="flex items-center justify-between bg-gray-100 px-2.5 py-1.5 rounded-lg">
-                <span>${p.type === 'prev_due' ? 'বকেয়া আদায়' : 'নিয়মিত ভাড়া'} (${p.method}) • ${p.collector || ''}</span>
+                <span>${p.type === 'prev_due' ? 'বকেয়া আদায়' : 'নিয়মিত ভাড়া'} (${escHtml(p.method)}) • ${escHtml(p.collector || '')}</span>
                 <div class="flex items-center gap-1.5">
                   <span class="font-bold text-[#166543]">${fmtAED(p.amount)} AED</span>
-                  ${isAdmin ? `<button type="button" onclick="deleteSingleRoomPayment('${p.id}')" class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold hover:bg-rose-200" title="মুছুন">✕</button>` : ''}
+                  ${isAdmin ? `<button type="button" onclick="deleteSingleRoomPayment('${escHtml(p.id)}')" class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold hover:bg-rose-200" title="মুছুন">✕</button>` : ''}
                 </div>
               </div>
             `).join('');
@@ -3522,8 +3708,8 @@
             editHistWrap.classList.remove('hidden');
             editHistEl.innerHTML = room.editHistory.map(eh => `
               <div class="bg-amber-50 border border-amber-300 px-2.5 py-1.5 rounded-lg flex items-start justify-between gap-2">
-                <span class="text-amber-950">${eh.text}</span>
-                <span class="text-[10px] text-amber-800 shrink-0">${eh.time}</span>
+                <span class="text-amber-950">${escHtml(eh.text)}</span>
+                <span class="text-[10px] text-amber-800 shrink-0">${escHtml(eh.time)}</span>
               </div>
             `).join('');
           } else {
@@ -3697,7 +3883,8 @@
         room.depositRefund = Math.max(0, Number(document.getElementById('rent-deposit-refund').value) || 0);
         const manualVacateConfirmer = document.getElementById('rent-vacate-confirmed-by').value.trim();
 
-        const nowDateTime = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+        const nowD = new Date(getAccurateNow());
+        const nowDateTime = `${nowD.toLocaleDateString('en-GB')} ${nowD.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
 
         if (nowVacating) {
           const finalVacateConfirmer = manualVacateConfirmer || room.vacatedConfirmedBy || collectorName;
@@ -3709,7 +3896,7 @@
             pushNotif(`রুম খালি কনফার্ম: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} (তারিখ: ${room.vacateDate || 'নির্ধারিত নয়'}) • কনফার্ম: ${finalVacateConfirmer}`, 'vacancy');
             if (!Array.isArray(room.editHistory)) room.editHistory = [];
             room.editHistory.unshift({
-              id: 'eh-vac-' + Date.now(),
+              id: 'eh-vac-' + getAccurateNow(),
               text: `রুম খালি হওয়ার নোটিশ কনফার্ম করেছেন: ${finalVacateConfirmer}`,
               time: nowDateTime
             });
@@ -3740,7 +3927,7 @@
             pushNotif(`রুম বুকিং কনফার্ম: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} • ভাড়াটিয়া: ${room.bookingTenantName || '-'} • কনফার্ম: ${finalBookingConfirmer}`, 'booking');
             if (!Array.isArray(room.editHistory)) room.editHistory = [];
             room.editHistory.unshift({
-              id: 'eh-bk-' + Date.now(),
+              id: 'eh-bk-' + getAccurateNow(),
               text: `অগ্রিম বুকিং কনফার্ম করেছেন: ${finalBookingConfirmer} (ভাড়াটিয়া: ${room.bookingTenantName || '-'})`,
               time: nowDateTime
             });
@@ -3763,12 +3950,12 @@
             changes.push(`বকেয়া আদায় +${fmtAED(amount)} AED`);
           }
           room.payments.push({
-            id: Date.now(),
+            id: getAccurateNow(),
             type: entryType,
             amount,
             method,
             collector: collectorName,
-            date: new Date().toLocaleDateString('en-GB')
+            date: nowD.toLocaleDateString('en-GB')
           });
 
           const remCurDue = Math.max(0, (room.expectedRent || 0) - (room.paidRent || 0));
@@ -3793,7 +3980,7 @@
         }
 
         if (!room.lastEntryAt) {
-          room.lastEntryAt = Date.now();
+          room.lastEntryAt = getAccurateNow();
         } else if (changes.length > 0) {
           recordEditAudit(`ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} (${changes.join(', ')})`, room);
         }
@@ -3820,12 +4007,12 @@
     function openReceiptModal(data) {
       const box = document.getElementById('receipt-preview-box');
       box.innerHTML = `
-        <div class="flex justify-between"><span>মাস:</span><strong class="text-[#0f1714]">${data.monthEn}</strong></div>
-        <div class="flex justify-between"><span>ফ্ল্যাট ও রুম:</span><strong class="text-[#0f1714]">ফ্ল্যাট ${data.flatNo} • রুম ${toBn(data.roomNo)}</strong></div>
+        <div class="flex justify-between"><span>মাস:</span><strong class="text-[#0f1714]">${escHtml(data.monthEn)}</strong></div>
+        <div class="flex justify-between"><span>ফ্ল্যাট ও রুম:</span><strong class="text-[#0f1714]">ফ্ল্যাট ${escHtml(data.flatNo)} • রুম ${toBn(data.roomNo)}</strong></div>
         <div class="flex justify-between"><span>ধরন:</span><strong class="text-[#0f1714]">${data.typeEn === 'Previous Month Due Clearance' ? 'বকেয়া আদায়' : 'নিয়মিত ভাড়া'}</strong></div>
         <div class="flex justify-between"><span>জমা:</span><strong class="text-[#166543]">${fmtAED(data.amount)} AED (${data.methodEn === 'Bank Transfer' ? 'ব্যাংক / অ্যাকাউন্ট' : 'নগদ'})</strong></div>
         <div class="flex justify-between"><span>অবশিষ্ট বাকি:</span><strong class="${data.remainingDue > 0 ? 'text-rose-600' : 'text-[#166543]'}">${fmtAED(data.remainingDue)} AED</strong></div>
-        <div class="flex justify-between"><span>কালেক্টর:</span><strong class="text-[#0f1714]">${data.collector}</strong></div>
+        <div class="flex justify-between"><span>কালেক্টর:</span><strong class="text-[#0f1714]">${escHtml(data.collector)}</strong></div>
       `;
       document.getElementById('receipt-phone-input').value = data.phone || '';
       const m = document.getElementById('receipt-modal');
@@ -3919,7 +4106,7 @@
           if (newBill > 0) flat.dewaPaidBy = actorName;
 
           if (!flat.dewaUpdatedAt) {
-            flat.dewaUpdatedAt = Date.now();
+            flat.dewaUpdatedAt = getAccurateNow();
             pushNotif(`ফ্ল্যাট ${flat.number} DEWA বিল: ${fmtAED(newBill)} AED (${actorName})`);
           } else if (oldBill !== newBill) {
             recordEditAudit(`ফ্ল্যাট ${flat.number} DEWA বিল ${fmtAED(oldBill)} → ${fmtAED(newBill)} AED`);
@@ -3948,7 +4135,7 @@
           if (newBill > 0) mObj.internetPaidBy = actorName;
 
           if (!mObj.internetUpdatedAt) {
-            mObj.internetUpdatedAt = Date.now();
+            mObj.internetUpdatedAt = getAccurateNow();
             pushNotif(`যৌথ ইন্টারনেট বিল: ${fmtAED(newBill)} AED (${actorName})`);
           } else if (oldBill !== newBill) {
             recordEditAudit(`যৌথ ইন্টারনেট বিল ${fmtAED(oldBill)} → ${fmtAED(newBill)} AED`);
@@ -4124,7 +4311,8 @@
         showToast('কমপক্ষে ৪ সংখ্যার পিন দিন');
         return;
       }
-      appState.adminPin = np;
+      appState.adminPinHash = simpleHash(np);
+      delete appState.adminPin;
       saveState();
       document.getElementById('new-admin-pin-input').value = '';
       showToast('অ্যাডমিন পিন পরিবর্তিত হয়েছে');
@@ -4138,8 +4326,8 @@
       } else {
         list.innerHTML = appState.notifications.map(n => `
           <div class="bg-[#f4f7f5] p-2.5 rounded-xl border border-gray-200 flex items-center justify-between gap-2">
-            <span class="text-gray-900">${n.text}</span>
-            <span class="text-[10px] text-gray-600 shrink-0 text-right">${n.date ? `${n.date}<br/>` : ''}${n.time}</span>
+            <span class="text-gray-900">${escHtml(n.text)}</span>
+            <span class="text-[10px] text-gray-600 shrink-0 text-right">${n.date ? `${escHtml(n.date)}<br/>` : ''}${escHtml(n.time)}</span>
           </div>
         `).join('');
       }
@@ -4164,16 +4352,16 @@
         list.innerHTML = `<p class="text-gray-600 text-center py-4">কোনো খালি বা বুকিং রুম নেই</p>`;
       } else {
         list.innerHTML = items.map(({ flat, room }) => `
-          <div onclick="closeNotifModal(); openBadgeDetails('${flat.id}', '${room.id}', 'all')" class="cursor-pointer bg-[#f4f7f5] p-3 rounded-2xl border border-gray-200 space-y-1 hover:bg-emerald-50/70">
+          <div onclick="closeNotifModal(); openBadgeDetails('${escHtml(flat.id)}', '${escHtml(room.id)}', 'all')" class="cursor-pointer bg-[#f4f7f5] p-3 rounded-2xl border border-gray-200 space-y-1 hover:bg-emerald-50/70">
             <div class="flex items-center justify-between">
-              <strong class="text-[#0f1714]">ফ্ল্যাট ${flat.number} • রুম ${toBn(room.roomNo)}</strong>
+              <strong class="text-[#0f1714]">ফ্ল্যাট ${escHtml(flat.number)} • রুম ${toBn(room.roomNo)}</strong>
               <div class="flex gap-1">
                 ${room.vacatingNextMonth ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950">খালি হবে</span>' : ''}
                 ${room.bookedNextMonth ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-950">বুক হয়েছে</span>' : ''}
               </div>
             </div>
-            ${room.vacatingNextMonth ? `<p class="text-amber-900">খালি: ${room.vacateDate || '-'} • ফেরত ডিপোজিট: ${fmtAED(room.depositRefund)} AED${room.vacatedConfirmedBy ? ` • কনফার্ম: <strong>${room.vacatedConfirmedBy}</strong>` : ''}</p>` : ''}
-            ${room.bookedNextMonth ? `<p class="text-sky-900">বুকিং: ${room.bookingTenantName || '-'} (${room.bookingTenantPhone || '-'}) • ভাড়া ${fmtAED(room.bookingRent)}${room.bookedBy ? ` • কনফার্ম: <strong>${room.bookedBy}</strong>` : ''}</p>` : ''}
+            ${room.vacatingNextMonth ? `<p class="text-amber-900">খালি: ${escHtml(room.vacateDate || '-')} • ফেরত ডিপোজিট: ${fmtAED(room.depositRefund)} AED${room.vacatedConfirmedBy ? ` • কনফার্ম: <strong>${escHtml(room.vacatedConfirmedBy)}</strong>` : ''}</p>` : ''}
+            ${room.bookedNextMonth ? `<p class="text-sky-900">বুকিং: ${escHtml(room.bookingTenantName || '-')} (${escHtml(room.bookingTenantPhone || '-')}) • ভাড়া ${fmtAED(room.bookingRent)}${room.bookedBy ? ` • কনফার্ম: <strong>${escHtml(room.bookedBy)}</strong>` : ''}</p>` : ''}
           </div>
         `).join('');
       }
@@ -4316,7 +4504,7 @@
           return `
             <div class="bg-[#f4f7f5] border border-gray-200 rounded-2xl p-3 flex items-center justify-between gap-2">
               <div>
-                <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${f.number} <span class="text-[10px] font-semibold text-gray-600">(${toBn(pct)}%)</span></p>
+                <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(f.number)} <span class="text-[10px] font-semibold text-gray-600">(${toBn(pct)}%)</span></p>
                 <p class="text-[11px] text-gray-600">নির্ধারিত: ${fmtAED(exp)} • বাকি: <span class="${due > 0 ? 'text-rose-600 font-semibold' : 'text-gray-600'}">${fmtAED(due)}</span></p>
               </div>
               <span class="text-sm font-bold text-[#166543]">${fmtAED(coll)} AED</span>
@@ -4343,7 +4531,7 @@
           return `
             <div class="bg-[#f4f7f5] border border-gray-200 rounded-2xl p-3 flex items-center justify-between gap-2">
               <div>
-                <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${f.number}</p>
+                <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(f.number)}</p>
                 <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${f.baseRentPaid ? 'bg-emerald-100 text-[#166543]' : 'bg-amber-100 text-amber-900'}">
                   ${f.baseRentPaid ? 'পরিশোধিত ✓' : 'অপরিশোধিত'}
                 </span>
@@ -4368,7 +4556,7 @@
           totalDewa += bill;
           return `
             <div class="bg-[#f4f7f5] border border-gray-200 rounded-2xl p-3 flex items-center justify-between gap-2">
-              <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${f.number}</p>
+              <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(f.number)}</p>
               <span class="text-sm font-bold ${bill > 0 ? 'text-amber-900' : 'text-gray-600'}">${fmtAED(bill)} AED</span>
             </div>
           `;
@@ -4392,9 +4580,9 @@
             ? `<div class="mt-2 pt-2 border-t border-gray-300 space-y-1">
                 ${fItems.map(item => `
                   <div class="flex items-center justify-between text-[11px] text-gray-800">
-                    <span>• ${item.desc}</span>
+                    <span>• ${escHtml(item.desc)}</span>
                     <div class="flex items-center gap-1.5">
-                      ${item.photo ? `<button type="button" onclick="openMaintPhotoViewer('${item.id}')" class="px-1.5 py-0.5 rounded bg-white text-sky-900 border border-sky-300 text-[10px] font-bold">বিল ছবি</button>` : ''}
+                      ${(item.photo || item.hasPhoto) ? `<button type="button" onclick="openMaintPhotoViewer('${escHtml(item.id)}')" class="px-1.5 py-0.5 rounded bg-white text-sky-900 border border-sky-300 text-[10px] font-bold">বিল ছবি</button>` : ''}
                       <span class="font-semibold text-gray-900">${fmtAED(item.amount)} AED</span>
                     </div>
                   </div>
@@ -4405,7 +4593,7 @@
           return `
             <div class="bg-[#f4f7f5] border border-gray-200 rounded-2xl p-3">
               <div class="flex items-center justify-between">
-                <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${f.number} <span class="text-[11px] font-normal text-gray-600">(${toBn(fItems.length)}টি এন্ট্রি)</span></p>
+                <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(f.number)} <span class="text-[11px] font-normal text-gray-600">(${toBn(fItems.length)}টি এন্ট্রি)</span></p>
                 <span class="text-sm font-bold ${fSum > 0 ? 'text-sky-950' : 'text-gray-600'}">${fmtAED(fSum)} AED</span>
               </div>
               ${details}
@@ -4426,7 +4614,7 @@
         const perFlat = visibleFlats.length > 0 ? Math.round(totalInet / visibleFlats.length) : 0;
         const rowsHtml = visibleFlats.map(f => `
           <div class="bg-[#f4f7f5] border border-gray-200 rounded-2xl p-3 flex items-center justify-between">
-            <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${f.number}</p>
+            <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(f.number)}</p>
             <span class="text-sm font-bold text-indigo-950">${fmtAED(perFlat)} AED</span>
           </div>
         `).join('');
@@ -4473,14 +4661,13 @@
     }
 
     function getCollectorMonthActivity(mObj) {
-      const IGNORED_NAMES = new Set(['c1', 'collector1', 'প্রধান কালেক্টর', 'রহিম', 'অজানা', '']);
       const visibleFlats = getVisibleFlats(mObj);
       const visibleIdsSet = getVisibleFlatIdsSet(mObj);
       const showSharedInternet = !hasAnyHiddenFlatsForCurrentUser(mObj);
 
       const collectorNamesSet = new Set();
       appState.collectors.forEach(c => {
-        if (c.status === 'approved' && !IGNORED_NAMES.has(c.id) && !IGNORED_NAMES.has(c.name)) {
+        if (c.status === 'approved' && c.name) {
           collectorNamesSet.add(c.name);
         }
       });
@@ -4493,7 +4680,7 @@
 
       visibleFlats.forEach(f => {
         if ((Number(f.dewaBill) || 0) > 0) {
-          const who = (f.dewaPaidBy && !IGNORED_NAMES.has(f.dewaPaidBy)) ? f.dewaPaidBy : 'Admin';
+          const who = f.dewaPaidBy ? f.dewaPaidBy : 'Admin';
           collectorNamesSet.add(who);
           allExpenses.push({
             id: `dewa-${f.id}`,
@@ -4508,7 +4695,7 @@
 
         (f.rooms || []).forEach(r => {
           (r.payments || []).forEach(p => {
-            const who = (p.collector && !IGNORED_NAMES.has(p.collector)) ? p.collector : 'Admin';
+            const who = p.collector ? p.collector : 'Admin';
             collectorNamesSet.add(who);
             allPayments.push({
               id: p.id,
@@ -4558,7 +4745,7 @@
       });
 
       if (showSharedInternet && (Number(mObj.internetBill) || 0) > 0) {
-        const who = (mObj.internetPaidBy && !IGNORED_NAMES.has(mObj.internetPaidBy)) ? mObj.internetPaidBy : 'Admin';
+        const who = mObj.internetPaidBy ? mObj.internetPaidBy : 'Admin';
         collectorNamesSet.add(who);
         allExpenses.push({
           id: 'internet-shared',
@@ -4574,7 +4761,7 @@
       (mObj.maintenance || []).forEach(item => {
         if (!visibleIdsSet.has(item.flatId)) return;
         const fl = (mObj.flats || []).find(f => f.id === item.flatId);
-        const who = (item.addedBy && !IGNORED_NAMES.has(item.addedBy)) ? item.addedBy : 'Admin';
+        const who = item.addedBy ? item.addedBy : 'Admin';
         collectorNamesSet.add(who);
         allExpenses.push({
           id: item.id,
@@ -4590,7 +4777,7 @@
       if (!Array.isArray(mObj.collectorHandovers)) mObj.collectorHandovers = [];
       const normalizedHandovers = mObj.collectorHandovers.map(normalizeHandoverItem);
       normalizedHandovers.forEach(h => {
-        if (h.collector && !IGNORED_NAMES.has(h.collector)) {
+        if (h.collector) {
           collectorNamesSet.add(h.collector);
         }
       });
@@ -4650,8 +4837,8 @@
       const tabs = ['all', ...collectorNames];
       document.getElementById('collector-ledger-tabs').innerHTML = tabs.map(name => {
         const active = selectedLedgerCollector === name;
-        const label = name === 'all' ? `সবাই (${toBn(collectorNames.length)})` : name;
-        return `<button type="button" onclick="selectLedgerCollector('${name.replace(/'/g, "\\'")}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-[#0f1714] text-white' : 'bg-[#e7ece9] text-gray-800 hover:bg-gray-300/70'}">${label}</button>`;
+        const label = name === 'all' ? `সবাই (${toBn(collectorNames.length)})` : escHtml(name);
+        return `<button type="button" onclick="selectLedgerCollector('${escHtml(name)}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-[#0f1714] text-white' : 'bg-[#e7ece9] text-gray-800 hover:bg-gray-300/70'}">${label}</button>`;
       }).join('');
 
       const filterByWho = (item) => selectedLedgerCollector === 'all' || item.by === selectedLedgerCollector;
@@ -4707,7 +4894,7 @@
       const orderFormHtml = targetCollectorForOrder ? `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p class="text-xs font-bold text-[#0f1714]">${targetCollectorForOrder} — জমা দেওয়ার অর্ডার / রিকোয়েস্ট</p>
+            <p class="text-xs font-bold text-[#0f1714]">${escHtml(targetCollectorForOrder)} — জমা দেওয়ার অর্ডার / রিকোয়েস্ট</p>
             <p class="text-[11px] text-gray-700">হাতে নগদ পাওনা: <strong class="text-amber-950">${fmtAED(netCashInHand)} AED</strong> • অ্যাডমিন কনফার্ম করলে চূড়ান্ত হবে</p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
@@ -4717,7 +4904,7 @@
             </select>
             <input id="handover-amount-inp" type="number" min="0" value="${netCashInHand > 0 ? netCashInHand : ''}" placeholder="পরিমাণ (AED)" class="w-28 px-2.5 py-1.5 text-xs font-bold bg-white border border-emerald-300 rounded-xl focus:outline-none" />
             <input id="handover-note-inp" type="text" placeholder="রেফারেন্স / মন্তব্য" class="w-32 px-2.5 py-1.5 text-xs bg-white border border-emerald-300 rounded-xl focus:outline-none" />
-            <button type="button" onclick="createCollectorHandoverOrder('${targetCollectorForOrder.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-[#166543] text-white text-xs font-bold hover:bg-[#115236] transition">
+            <button type="button" onclick="createCollectorHandoverOrder('${escHtml(targetCollectorForOrder)}')" class="px-3 py-1.5 rounded-xl bg-[#166543] text-white text-xs font-bold hover:bg-[#115236] transition">
               + জমা অর্ডার দিন
             </button>
           </div>
@@ -4738,34 +4925,34 @@
               ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold">অ্যাডমিন কনফার্ম বাকি</span>`
               : (isRejected
                 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">বাতিলকৃত</span>`
-                : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#166543] font-bold">কনফার্মড ✓ (${h.confirmedBy || 'Admin'})</span>`);
+                : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#166543] font-bold">কনফার্মড ✓ (${escHtml(h.confirmedBy || 'Admin')})</span>`);
 
             const actionBtnsHtml = isPending ? `
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="confirmHandoverOrder('${h.id}')" class="px-2.5 py-1 rounded-lg bg-[#166543] text-white font-bold hover:bg-[#115236] transition">
+                <button type="button" onclick="confirmHandoverOrder('${escHtml(h.id)}')" class="px-2.5 py-1 rounded-lg bg-[#166543] text-white font-bold hover:bg-[#115236] transition">
                   ✓ কনফার্ম
                 </button>
                 ${isAdmin ? `
-                  <button type="button" onclick="rejectHandoverOrder('${h.id}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold hover:bg-rose-200 transition">
+                  <button type="button" onclick="rejectHandoverOrder('${escHtml(h.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold hover:bg-rose-200 transition">
                     বাতিল
                   </button>
                 ` : ''}
               </div>
             ` : (isAdmin ? `
-              <button type="button" onclick="deleteCollectorHandover('${h.id}')" class="text-rose-600 hover:text-rose-800 px-1" title="মুছুন">✕</button>
+              <button type="button" onclick="deleteCollectorHandover('${escHtml(h.id)}')" class="text-rose-600 hover:text-rose-800 px-1" title="মুছুন">✕</button>
             ` : '');
 
             return `
               <div class="bg-white border ${isPending ? 'border-amber-300' : 'border-gray-200'} px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 flex-wrap">
                 <div class="space-y-0.5">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <strong>${h.collector}</strong>
+                    <strong>${escHtml(h.collector)}</strong>
                     <span>→</span>
-                    <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-900 font-bold">${h.channel}</span>
+                    <span class="px-2 py-0.5 rounded bg-gray-100 text-gray-900 font-bold">${escHtml(h.channel)}</span>
                     <strong class="text-[#166543] text-xs">${fmtAED(h.amount)} AED</strong>
                     ${badgeHtml}
                   </div>
-                  <p class="text-[10px] text-gray-600">${h.note} • অর্ডার: ${h.requestedAt}${h.confirmedAt ? ` • কনফার্ম: ${h.confirmedAt}` : ''}</p>
+                  <p class="text-[10px] text-gray-600">${escHtml(h.note)} • অর্ডার: ${escHtml(h.requestedAt)}${h.confirmedAt ? ` • কনফার্ম: ${escHtml(h.confirmedAt)}` : ''}</p>
                 </div>
                 ${actionBtnsHtml}
               </div>
@@ -4792,8 +4979,8 @@
           listBox.innerHTML = payments.map(p => `
             <div class="bg-[#f4f7f5] border border-gray-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
               <div>
-                <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${p.flatNumber} • রুম ${toBn(p.roomNo)} <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-[#166543] ml-1">${p.by}</span></p>
-                <p class="text-[11px] text-gray-700">${p.type === 'prev_due' ? 'বকেয়া আদায়' : 'নিয়মিত ভাড়া'} • মাধ্যম: ${p.method}${p.date ? ` • ${p.date}` : ''}</p>
+                <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(p.flatNumber)} • রুম ${toBn(p.roomNo)} <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-[#166543] ml-1">${escHtml(p.by)}</span></p>
+                <p class="text-[11px] text-gray-700">${p.type === 'prev_due' ? 'বকেয়া আদায়' : 'নিয়মিত ভাড়া'} • মাধ্যম: ${escHtml(p.method)}${p.date ? ` • ${escHtml(p.date)}` : ''}</p>
               </div>
               <span class="text-sm font-bold text-[#166543] shrink-0">${fmtAED(p.amount)} AED</span>
             </div>
@@ -4806,8 +4993,8 @@
           listBox.innerHTML = expenses.map(e => `
             <div class="bg-[#f4f7f5] border border-gray-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
               <div>
-                <p class="font-bold text-[#0f1714]">${e.desc} <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 ml-1">${e.by}</span></p>
-                <p class="text-[11px] text-gray-700">খাত: ${e.category}${e.date ? ` • ${e.date}` : ''}</p>
+                <p class="font-bold text-[#0f1714]">${escHtml(e.desc)} <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 ml-1">${escHtml(e.by)}</span></p>
+                <p class="text-[11px] text-gray-700">খাত: ${escHtml(e.category)}${e.date ? ` • ${escHtml(e.date)}` : ''}</p>
               </div>
               <span class="text-sm font-bold text-rose-600 shrink-0">${fmtAED(e.amount)} AED</span>
             </div>
@@ -4820,8 +5007,8 @@
           const bookingRows = bookings.map(b => `
             <div class="bg-sky-50 border border-sky-300 rounded-xl p-2.5 flex items-center justify-between gap-2">
               <div>
-                <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${b.flatNumber} • রুম ${toBn(b.roomNo)} <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-950 ml-1">বুকিং: ${b.by}</span></p>
-                <p class="text-[11px] text-gray-800">ভাড়াটিয়া: <strong>${b.tenantName}</strong>${b.tenantPhone ? ` (${b.tenantPhone})` : ''} • ভাড়া: ${fmtAED(b.bookingRent)} AED${b.date ? ` • ${b.date}` : ''}</p>
+                <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(b.flatNumber)} • রুম ${toBn(b.roomNo)} <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-sky-100 text-sky-950 ml-1">বুকিং: ${escHtml(b.by)}</span></p>
+                <p class="text-[11px] text-gray-800">ভাড়াটিয়া: <strong>${escHtml(b.tenantName)}</strong>${b.tenantPhone ? ` (${escHtml(b.tenantPhone)})` : ''} • ভাড়া: ${fmtAED(b.bookingRent)} AED${b.date ? ` • ${escHtml(b.date)}` : ''}</p>
               </div>
               <div class="text-right shrink-0">
                 <p class="text-[10px] text-gray-700">ডিপোজিট জমা</p>
@@ -4833,8 +5020,8 @@
           const vacancyRows = vacancies.map(v => `
             <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 flex items-center justify-between gap-2">
               <div>
-                <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${v.flatNumber} • রুম ${toBn(v.roomNo)} <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 ml-1">খালি: ${v.by}</span></p>
-                <p class="text-[11px] text-gray-800">তারিখ: <strong>${v.vacateDate}</strong>${v.date ? ` • ${v.date}` : ''}</p>
+                <p class="font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(v.flatNumber)} • রুম ${toBn(v.roomNo)} <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 ml-1">খালি: ${escHtml(v.by)}</span></p>
+                <p class="text-[11px] text-gray-800">তারিখ: <strong>${escHtml(v.vacateDate)}</strong>${v.date ? ` • ${escHtml(v.date)}` : ''}</p>
               </div>
               <div class="text-right shrink-0">
                 <p class="text-[10px] text-gray-700">ফেরত ডিপোজিট</p>
@@ -4858,12 +5045,13 @@
         return;
       }
 
-      const nowStr = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+      const nowD = new Date(getAccurateNow());
+      const nowStr = `${nowD.toLocaleDateString('en-GB')} ${nowD.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
       const mObj = getMonthObj();
       if (!Array.isArray(mObj.collectorHandovers)) mObj.collectorHandovers = [];
 
       mObj.collectorHandovers.unshift({
-        id: 'ho-' + Date.now(),
+        id: 'ho-' + getAccurateNow(),
         collector: collectorName,
         amount: amt,
         channel,
@@ -4888,7 +5076,8 @@
       if (!target) return;
 
       const doConfirm = () => {
-        const nowStr = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+        const nowD = new Date(getAccurateNow());
+        const nowStr = `${nowD.toLocaleDateString('en-GB')} ${nowD.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
         target.status = 'confirmed';
         target.confirmedBy = 'Admin';
         target.confirmedAt = nowStr;
@@ -4921,9 +5110,10 @@
       const target = mObj.collectorHandovers.find(h => h.id === orderId);
       if (!target) return;
 
+      const nowD = new Date(getAccurateNow());
       target.status = 'rejected';
       target.confirmedBy = 'Admin (বাতিল)';
-      target.confirmedAt = `${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
+      target.confirmedAt = `${nowD.toLocaleDateString('en-GB')} ${nowD.toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })}`;
       pushNotif(`Admin: ${target.collector} এর ${fmtAED(target.amount)} AED জমা অর্ডার বাতিল করা হয়েছে`);
       saveState();
       renderHeader();
@@ -4990,18 +5180,18 @@
               <div class="bg-[#f4f7f5] border ${isPending ? 'border-amber-300' : 'border-gray-200'} rounded-xl p-2.5 flex items-center justify-between gap-2">
                 <div class="space-y-0.5 min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <strong class="text-[#0f1714]">${h.collector}</strong>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isBank ? 'bg-indigo-100 text-indigo-900' : 'bg-emerald-100 text-[#166543]'}">${h.channel}</span>
+                    <strong class="text-[#0f1714]">${escHtml(h.collector)}</strong>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isBank ? 'bg-indigo-100 text-indigo-900' : 'bg-emerald-100 text-[#166543]'}">${escHtml(h.channel)}</span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPending ? 'bg-amber-100 text-amber-900' : (isRejected ? 'bg-rose-100 text-rose-700' : 'bg-emerald-600 text-white')}">
                       ${isPending ? 'পেন্ডিং' : (isRejected ? 'বাতিল' : 'কনফার্মড')}
                     </span>
                   </div>
-                  <p class="text-[11px] text-gray-700 truncate">${h.note}</p>
-                  <p class="text-[10px] text-gray-600">অর্ডার: ${h.requestedAt}${h.confirmedBy ? ` • ${h.confirmedBy} (${h.confirmedAt})` : ''}</p>
+                  <p class="text-[11px] text-gray-700 truncate">${escHtml(h.note)}</p>
+                  <p class="text-[10px] text-gray-600">অর্ডার: ${escHtml(h.requestedAt)}${h.confirmedBy ? ` • ${escHtml(h.confirmedBy)} (${escHtml(h.confirmedAt)})` : ''}</p>
                 </div>
                 <div class="text-right shrink-0 space-y-1">
                   <p class="text-xs sm:text-sm font-bold text-[#0f1714]">${fmtAED(h.amount)} AED</p>
-                  ${isPending ? `<button type="button" onclick="confirmHandoverOrder('${h.id}')" class="px-2 py-0.5 rounded-lg bg-[#166543] text-white text-[10px] font-bold">কনফার্ম</button>` : ''}
+                  ${isPending ? `<button type="button" onclick="confirmHandoverOrder('${escHtml(h.id)}')" class="px-2 py-0.5 rounded-lg bg-[#166543] text-white text-[10px] font-bold">কনফার্ম</button>` : ''}
                 </div>
               </div>
             `;
@@ -5032,7 +5222,7 @@
       if (flatSel) {
         flatSel.innerHTML = [
           `<option value="all">সব ফ্ল্যাট</option>`,
-          ...appState.flatsConfig.map(fc => `<option value="${fc.id}">ফ্ল্যাট ${fc.number}</option>`)
+          ...appState.flatsConfig.map(fc => `<option value="${escHtml(fc.id)}">ফ্ল্যাট ${escHtml(fc.number)}</option>`)
         ].join('');
         flatSel.value = appState.selectedFlatId !== 'all' ? appState.selectedFlatId : 'all';
       }
@@ -5197,7 +5387,8 @@
             amount: Number(item.amount) || 0,
             by: item.addedBy || 'Admin',
             date: item.date || '',
-            photo: item.photo || ''
+            photo: item.photo || '',
+            hasPhoto: !!item.hasPhoto
           });
         });
       });
@@ -5234,21 +5425,21 @@
             <div class="bg-[#f4f7f5] border border-gray-200 rounded-xl p-2.5 space-y-1">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded bg-[#0f1714] text-white text-[10px] font-bold">${row.monthLabel}</span>
-                  <span class="font-bold text-[#0f1714]">ফ্ল্যাট ${row.flatNumber} • রুম ${toBn(row.roomNo)}</span>
+                  <span class="px-2 py-0.5 rounded bg-[#0f1714] text-white text-[10px] font-bold">${escHtml(row.monthLabel)}</span>
+                  <span class="font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(row.flatNumber)} • রুম ${toBn(row.roomNo)}</span>
                   ${row.vacating ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950">খালি</span>` : ''}
-                  ${row.booked ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-950">বুকিং: ${row.bookingName || 'হ্যাঁ'}</span>` : ''}
+                  ${row.booked ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-950">বুকিং: ${escHtml(row.bookingName || 'হ্যাঁ')}</span>` : ''}
                 </div>
                 <span class="text-xs font-bold text-[#166543]">${fmtAED(row.collected)} / ${fmtAED(row.expectedRent)}</span>
               </div>
               <div class="text-[11px] text-gray-700 flex flex-wrap gap-x-2.5">
                 <span>ডিপোজিট: ${fmtAED(row.depositHeld)}</span>
-                ${row.tenantPhone ? `<span>• ${row.tenantPhone}</span>` : ''}
+                ${row.tenantPhone ? `<span>• ${escHtml(row.tenantPhone)}</span>` : ''}
                 ${row.due > 0 ? `<span class="text-rose-600 font-bold">• বাকি ${fmtAED(row.due)}</span>` : ''}
-                <span>• ${row.collectors}</span>
+                <span>• ${escHtml(row.collectors)}</span>
               </div>
-              ${row.vacating ? `<p class="text-[11px] text-amber-900">খালি: ${row.vacateDate || '-'} • ফেরত: ${fmtAED(row.depositRefund)} • ${row.vacatedBy || 'Admin'}</p>` : ''}
-              ${row.booked ? `<p class="text-[11px] text-sky-900">বুকিং: ${row.bookingName || '-'} (${row.bookingPhone || '-'}) • ভাড়া ${fmtAED(row.bookingRent)} • ${row.bookedBy || 'Admin'}</p>` : ''}
+              ${row.vacating ? `<p class="text-[11px] text-amber-900">খালি: ${escHtml(row.vacateDate || '-')} • ফেরত: ${fmtAED(row.depositRefund)} • ${escHtml(row.vacatedBy || 'Admin')}</p>` : ''}
+              ${row.booked ? `<p class="text-[11px] text-sky-900">বুকিং: ${escHtml(row.bookingName || '-')} (${escHtml(row.bookingPhone || '-')}) • ভাড়া ${fmtAED(row.bookingRent)} • ${escHtml(row.bookedBy || 'Admin')}</p>` : ''}
             </div>
           `).join('');
         }
@@ -5261,13 +5452,13 @@
             <div class="bg-[#f4f7f5] border border-gray-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-900 text-[10px] font-bold">${ex.monthLabel}</span>
-                  <span class="font-bold text-[#0f1714]">ফ্ল্যাট ${ex.flatNumber} • ${ex.desc}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-900 text-[10px] font-bold">${escHtml(ex.monthLabel)}</span>
+                  <span class="font-bold text-[#0f1714]">ফ্ল্যাট ${escHtml(ex.flatNumber)} • ${escHtml(ex.desc)}</span>
                 </div>
-                <p class="text-[11px] text-gray-700 mt-0.5">${ex.by}${ex.date ? ` • ${ex.date}` : ''}</p>
+                <p class="text-[11px] text-gray-700 mt-0.5">${escHtml(ex.by)}${ex.date ? ` • ${escHtml(ex.date)}` : ''}</p>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${ex.photo ? `<button type="button" onclick="openArchivePhotoDirect('${ex.monthKey}', '${ex.id}')" class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-bold">ছবি</button>` : ''}
+                ${(ex.photo || ex.hasPhoto) ? `<button type="button" onclick="openArchivePhotoDirect('${escHtml(ex.monthKey)}', '${escHtml(ex.id)}')" class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-bold">ছবি</button>` : ''}
                 <span class="text-xs font-bold text-rose-600">${fmtAED(ex.amount)} AED</span>
               </div>
             </div>
@@ -5281,24 +5472,37 @@
           listEl.innerHTML = sortedAudit.map(au => `
             <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2 flex items-start justify-between gap-2">
               <div>
-                <span class="font-bold text-amber-950 text-[11px]">${au.monthLabel} • ফ্ল্যাট ${au.flatNumber} রুম ${toBn(au.roomNo)}</span>
-                <p class="text-gray-900">${au.text}</p>
+                <span class="font-bold text-amber-950 text-[11px]">${escHtml(au.monthLabel)} • ফ্ল্যাট ${escHtml(au.flatNumber)} রুম ${toBn(au.roomNo)}</span>
+                <p class="text-gray-900">${escHtml(au.text)}</p>
               </div>
-              <span class="text-[10px] text-gray-600 shrink-0">${au.time}</span>
+              <span class="text-[10px] text-gray-600 shrink-0">${escHtml(au.time)}</span>
             </div>
           `).join('');
         }
       }
     }
 
-    function openArchivePhotoDirect(mKey, maintId) {
+    async function openArchivePhotoDirect(mKey, maintId) {
       const mo = appState.months[mKey];
       if (!mo) return;
       const item = (mo.maintenance || []).find(m => m.id === maintId);
-      if (!item || !item.photo) return;
+      if (!item || (!item.photo && !item.hasPhoto)) return;
       const fl = (mo.flats || []).find(f => f.id === item.flatId);
       document.getElementById('photo-viewer-title').textContent = `${formatMonthBn(mKey)} • ফ্ল্যাট ${fl ? fl.number : ''} (${item.desc})`;
-      document.getElementById('photo-viewer-img').src = item.photo;
+
+      let imgSrc = '';
+      if (item.photo && item.photo.startsWith('data:image')) {
+        imgSrc = item.photo;
+      } else {
+        imgSrc = await loadBillPhotoFromCloudDoc(maintId);
+      }
+
+      if (!imgSrc) {
+        showToast('ছবি লোড করা সম্ভব হয়নি');
+        return;
+      }
+
+      document.getElementById('photo-viewer-img').src = imgSrc;
       const modal = document.getElementById('photo-viewer-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -5431,7 +5635,7 @@
       } catch (err) {
         const main = document.querySelector('main');
         if (main) {
-          main.innerHTML = `<div class="card-soft p-4 text-xs text-rose-700">অ্যাপ চালু করতে সমস্যা হয়েছে: ${String(err && err.message ? err.message : err)}</div>`;
+          main.innerHTML = `<div class="card-soft p-4 text-xs text-rose-700">অ্যাপ চালু করতে সমস্যা হয়েছে: ${escHtml(err && err.message ? err.message : err)}</div>`;
         }
       }
     }
