@@ -219,6 +219,22 @@
         <div id="base-rent-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </section>
 
+      <!-- ADMIN ONLY: Past Room Tenant & Maintenance History Archive Card -->
+      <section id="admin-archive-history-card" onclick="openAdminArchiveModal()" class="hidden card-soft px-3.5 py-2.5 border-indigo-300 bg-indigo-50/50 cursor-pointer hover:border-indigo-400 transition">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 class="text-sm font-bold text-[#0f1714] truncate">অতীত হিস্ট্রি</h2>
+              <p class="text-[11px] text-gray-600 truncate">ভাড়াটিয়া, বুকিং ও খরচ</p>
+            </div>
+          </div>
+          <span class="shrink-0 px-3 py-1 rounded-xl bg-indigo-600 text-white text-xs font-bold">দেখুন ▸</span>
+        </div>
+      </section>
+
       <!-- Room Rent Collection Section -->
       <section class="space-y-2.5">
         <div class="flex items-center justify-between">
@@ -906,6 +922,34 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 13: ADMIN ROOM & FLAT PAST ARCHIVE HISTORY (LOSS MANAGEMENT) ==================== -->
+  <div id="admin-archive-modal" class="fixed inset-0 z-[70] hidden items-end sm:items-center justify-center modal-backdrop p-0 sm:p-4 no-print">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-2.5">
+        <h3 class="text-base font-bold text-[#0f1714]">অতীত হিস্ট্রি</h3>
+        <button type="button" onclick="closeAdminArchiveModal()" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-800">✕</button>
+      </div>
+
+      <!-- Flat & Room Filter Selectors -->
+      <div class="grid grid-cols-2 gap-2">
+        <select id="archive-flat-select" onchange="onArchiveFlatChange()" class="w-full px-3 py-2 text-xs font-bold bg-[#f1f5f3] border border-gray-300 rounded-xl focus:outline-none focus:border-indigo-600"></select>
+        <select id="archive-room-select" onchange="renderAdminArchiveModal()" class="w-full px-3 py-2 text-xs font-bold bg-[#f1f5f3] border border-gray-300 rounded-xl focus:outline-none focus:border-indigo-600"></select>
+      </div>
+
+      <!-- Loss Management KPI Strip -->
+      <div id="archive-kpis" class="grid grid-cols-2 gap-2"></div>
+
+      <!-- Sub-tabs: Tenant Timeline | Maintenance & Expenses | All Audit Logs -->
+      <div class="grid grid-cols-3 gap-1 bg-[#e7ece9] p-1 rounded-xl">
+        <button type="button" id="arc-tab-tenants" onclick="switchArchiveTab('tenants')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-[#0f1714] shadow-sm">ভাড়াটিয়া</button>
+        <button type="button" id="arc-tab-expenses" onclick="switchArchiveTab('expenses')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">খরচ</button>
+        <button type="button" id="arc-tab-audit" onclick="switchArchiveTab('audit')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">লগ</button>
+      </div>
+
+      <div id="archive-list-container" class="space-y-2 max-h-72 overflow-y-auto pr-0.5 text-xs"></div>
+    </div>
+  </div>
+
   <!-- Firebase Configuration Slot for Ledger Sync -->
   <script id="firebase-ledger-config">
     window.__app_id = "room-rent-and-expence";
@@ -948,11 +992,81 @@
       { id: 'f202', number: '২০২', roomCount: 11, defaultRent: 0, baseRent: 0 },
       { id: 'f204', number: '২০৪', roomCount: 13, defaultRent: 0, baseRent: 0 },
       { id: 'f205', number: '২০৫', roomCount: 13, defaultRent: 0, baseRent: 0 },
-      { id: 'f206', number: '২০৬', roomCount: 9, defaultRent: 0, baseRent: 0 },
-      { id: 'f207', number: '২০৭', roomCount: 11, defaultRent: 0, baseRent: 0 },
+      { id: 'f206', number: '২০৬', roomCount: 11, defaultRent: 0, baseRent: 0 },
+      { id: 'f207', number: '২০৭', roomCount: 9, defaultRent: 0, baseRent: 0 },
       { id: 'f208', number: '২০৮', roomCount: 13, defaultRent: 0, baseRent: 0 },
       { id: 'f601', number: '৬০১', roomCount: 13, defaultRent: 0, baseRent: 0 }
     ];
+
+    const JUNE_2026_IMPORT_DATA = {
+      f202: { dewa: 2310, rooms: [1800, 1400, 1150, 1320, 1400, 1300, 1530, 700, 1200, 1500, 1700] },
+      f204: { dewa: 2665, rooms: [1100, 1500, 1200, 1400, 1330, 1100, 1300, 1600, 1300, 2000, 1250, 1320, 1500] },
+      f205: { dewa: 2110, rooms: [1100, 1400, 1500, 1300, 1600, 1500, 1300, 0, 1300, 1400, 1700, 1500, 1700] },
+      f206: { dewa: 2091, rooms: [1250, 1300, 1300, 1300, 1150, 1500, 1400, 1500, 1420, 1500, 1700] },
+      f207: { dewa: 1877, rooms: [1700, 1400, 1430, 1410, 1400, 450, 1930, 1810, 2000] },
+      f208: { dewa: 2033, rooms: [1200, 1100, 0, 1400, 1400, 1200, 720, 1300, 1400, 600, 1500, 1500, 1700] },
+      f106: { dewa: 2375, rooms: [1900, 1400, 1600, 1600, 1700, 1500, 2000, 1700] },
+      f601: { dewa: 0, rooms: [2359, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }
+    };
+
+    function seedJune2026IfNeeded() {
+      const mKey = '2026-06';
+      const existing = appState.months[mKey];
+      const alreadyHasJuneData = existing && (existing.flats || []).some(f =>
+        (Number(f.dewaBill) || 0) > 0 || (f.rooms || []).some(r => (Number(r.paidRent) || 0) > 0)
+      );
+      if (alreadyHasJuneData) return false;
+
+      const mo = createMonthTemplate(mKey);
+      mo.flats.forEach(f => {
+        const src = JUNE_2026_IMPORT_DATA[f.id];
+        if (!src) return;
+        f.dewaBill = src.dewa;
+        if (src.dewa > 0) f.dewaPaidBy = 'Admin';
+        while (f.rooms.length < src.rooms.length) {
+          const nextIdx = f.rooms.length + 1;
+          f.rooms.push({
+            id: `${f.id}-r${nextIdx}`,
+            roomNo: String(nextIdx),
+            expectedRent: 0,
+            paidRent: 0,
+            depositHeld: 0,
+            tenantPhone: '',
+            vacatingNextMonth: false,
+            vacateDate: '',
+            depositRefund: 0,
+            vacatedConfirmedBy: '',
+            vacatedConfirmedDate: '',
+            bookedNextMonth: false,
+            bookingTenantName: '',
+            bookingTenantPhone: '',
+            bookingRent: 0,
+            bookingDeposit: 0,
+            bookedBy: '',
+            bookedDate: '',
+            payments: []
+          });
+        }
+        src.rooms.forEach((amt, idx) => {
+          const r = f.rooms[idx];
+          if (!r) return;
+          r.expectedRent = amt;
+          r.paidRent = amt;
+          if (amt > 0) {
+            r.payments = [{
+              id: 1780272000000 + idx,
+              type: 'current',
+              amount: amt,
+              method: 'নগদ',
+              collector: 'Admin',
+              date: '30/06/2026'
+            }];
+          }
+        });
+      });
+      appState.months[mKey] = mo;
+      return true;
+    }
 
     let appState = {
       adminPin: '1234',
@@ -977,6 +1091,7 @@
     let activeCameraStream = null;
     let selectedLedgerCollector = 'all';
     let activeLedgerSubtab = 'collections';
+    let activeArchiveTab = 'tenants';
 
     let db = null;
     let auth = null;
@@ -1248,6 +1363,7 @@
       } catch (e) {}
       cleanDemoArtifacts();
       appState.currentLiveMonthKey = '2026-12';
+      seedJune2026IfNeeded();
       getMonthObj(appState.selectedMonthKey);
     }
 
@@ -1325,8 +1441,12 @@
               }
 
               cleanDemoArtifacts();
+              const juneAdded = seedJune2026IfNeeded();
               getMonthObj(appState.selectedMonthKey);
               localStorage.setItem('dubai_room_rent_v6', JSON.stringify(appState));
+              if (juneAdded) {
+                syncToCloud();
+              }
 
               if (!isInputFocused()) {
                 renderAll();
@@ -1719,6 +1839,10 @@
       }
 
       const adminBaseSec = document.getElementById('admin-base-rent-section');
+      const adminArchiveCard = document.getElementById('admin-archive-history-card');
+      if (adminArchiveCard) {
+        adminArchiveCard.classList.toggle('hidden', appState.role !== 'admin');
+      }
       if (appState.role === 'admin') {
         adminBaseSec.classList.remove('hidden');
         document.getElementById('base-rent-list').innerHTML = flatsToShow.map(f => `
@@ -1768,20 +1892,13 @@
           }
 
           if (r.vacatingNextMonth) {
-            const vacConf = getRoomVacateConfirmer(r);
-            statusBadges.push(`<button type="button" onclick="openBadgeDetails('${f.id}', '${r.id}', 'vacancy')" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 transition flex items-center gap-1"><span>খালি হবে (${vacConf})</span><span class="text-[9px]">▾</span></button>`);
+            statusBadges.push(`<button type="button" onclick="openBadgeDetails('${f.id}', '${r.id}', 'vacancy')" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-950 hover:bg-amber-200 transition flex items-center gap-1"><span>খালি হবে</span><span class="text-[9px]">▾</span></button>`);
           }
           if (r.bookedNextMonth) {
-            const bkConf = getRoomBookerConfirmer(r);
-            statusBadges.push(`<button type="button" onclick="openBadgeDetails('${f.id}', '${r.id}', 'booking')" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-950 hover:bg-sky-200 transition flex items-center gap-1"><span>বুক হয়েছে (${bkConf})</span><span class="text-[9px]">▾</span></button>`);
+            statusBadges.push(`<button type="button" onclick="openBadgeDetails('${f.id}', '${r.id}', 'booking')" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-950 hover:bg-sky-200 transition flex items-center gap-1"><span>বুক হয়েছে</span><span class="text-[9px]">▾</span></button>`);
           }
 
           const hasEntry = (Number(r.paidRent) || 0) > 0 || (r.payments && r.payments.length > 0) || !!r.lastEntryAt;
-          const remMins = hasEntry ? getRemainingEditMinutes(r.lastEntryAt) : 0;
-
-          if (!isAdmin && hasEntry && remMins > 0) {
-            statusBadges.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-900" title="এডিট করার বাকি সময়">এডিট: ${toBn(remMins)} মি.</span>`);
-          }
 
           const btnLabel = hasEntry ? 'এডিট / জমা' : '+ জমা';
           const btnClass = 'bg-[#e3efe9] text-[#166543] hover:bg-[#d2e7dc]';
@@ -4022,6 +4139,285 @@
       showToast('জমার রেকর্ড মুছে ফেলা হয়েছে');
     }
 
+    // ==================== ADMIN PAST ARCHIVE HISTORY (ALL COLLECTORS & ADMIN) ====================
+    function openAdminArchiveModal() {
+      if (appState.role !== 'admin') return;
+      const flatSel = document.getElementById('archive-flat-select');
+      if (flatSel) {
+        flatSel.innerHTML = [
+          `<option value="all">সব ফ্ল্যাট</option>`,
+          ...appState.flatsConfig.map(fc => `<option value="${fc.id}">ফ্ল্যাট ${fc.number}</option>`)
+        ].join('');
+        flatSel.value = appState.selectedFlatId !== 'all' ? appState.selectedFlatId : 'all';
+      }
+      populateArchiveRoomOptions();
+      activeArchiveTab = 'tenants';
+      switchArchiveTab('tenants');
+      const m = document.getElementById('admin-archive-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAdminArchiveModal() {
+      const m = document.getElementById('admin-archive-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function populateArchiveRoomOptions() {
+      const flatId = document.getElementById('archive-flat-select')?.value || 'all';
+      const roomSel = document.getElementById('archive-room-select');
+      if (!roomSel) return;
+      if (flatId === 'all') {
+        roomSel.innerHTML = `<option value="all">সব রুম</option>`;
+        roomSel.value = 'all';
+        return;
+      }
+      const fc = appState.flatsConfig.find(f => f.id === flatId);
+      const count = fc ? fc.roomCount : 13;
+      const opts = [`<option value="all">সব রুম</option>`];
+      for (let i = 1; i <= count; i++) {
+        opts.push(`<option value="${i}">রুম ${toBn(i)}</option>`);
+      }
+      roomSel.innerHTML = opts.join('');
+      roomSel.value = 'all';
+    }
+
+    function onArchiveFlatChange() {
+      populateArchiveRoomOptions();
+      renderAdminArchiveModal();
+    }
+
+    function switchArchiveTab(tab) {
+      activeArchiveTab = tab;
+      ['tenants', 'expenses', 'audit'].forEach(t => {
+        const el = document.getElementById(`arc-tab-${t}`);
+        if (el) {
+          el.className = t === tab
+            ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-[#0f1714] shadow-sm'
+            : 'py-1.5 rounded-lg text-xs font-semibold text-gray-600';
+        }
+      });
+      renderAdminArchiveModal();
+    }
+
+    function renderAdminArchiveModal() {
+      if (appState.role !== 'admin') return;
+      const selectedFlat = document.getElementById('archive-flat-select')?.value || 'all';
+      const selectedRoom = document.getElementById('archive-room-select')?.value || 'all';
+
+      const sortedMonthKeys = Object.keys(appState.months || {}).sort();
+      let totalHistoricalIncome = 0;
+      let totalHistoricalMaint = 0;
+      let totalHistoricalDewa = 0;
+      let totalHistoricalBase = 0;
+      let vacancyTurnovers = 0;
+
+      const tenantTimelineRows = [];
+      const expenseArchiveRows = [];
+      const auditArchiveRows = [];
+
+      sortedMonthKeys.forEach(mKey => {
+        const mo = appState.months[mKey];
+        if (!mo) return;
+        const monthLabel = formatMonthBn(mKey);
+
+        (mo.flats || []).forEach(f => {
+          if (selectedFlat !== 'all' && f.id !== selectedFlat) return;
+
+          if (selectedRoom === 'all') {
+            const dewaAmt = Number(f.dewaBill) || 0;
+            if (dewaAmt > 0) {
+              totalHistoricalDewa += dewaAmt;
+              expenseArchiveRows.push({
+                monthKey: mKey,
+                monthLabel,
+                flatNumber: f.number,
+                category: 'DEWA',
+                desc: 'DEWA বিল',
+                amount: dewaAmt,
+                by: f.dewaPaidBy || 'Admin',
+                photo: ''
+              });
+            }
+            if (f.baseRentPaid && (Number(f.baseRent) || 0) > 0) {
+              totalHistoricalBase += Number(f.baseRent) || 0;
+            }
+          }
+
+          (f.rooms || []).forEach(r => {
+            if (selectedRoom !== 'all' && String(r.roomNo) !== String(selectedRoom)) return;
+
+            const expRent = Number(r.expectedRent) || 0;
+            const paidRent = Number(r.paidRent) || 0;
+            const prevColl = (r.payments || []).filter(p => p.type === 'prev_due').reduce((s, p) => s + (p.amount || 0), 0);
+            const roomCollected = paidRent + prevColl;
+            totalHistoricalIncome += roomCollected;
+
+            if (r.vacatingNextMonth) vacancyTurnovers++;
+
+            const collectorsList = Array.from(new Set((r.payments || []).map(p => p.collector).filter(Boolean)));
+            const hasActivity = roomCollected > 0 || expRent > 0 || r.vacatingNextMonth || r.bookedNextMonth || (r.tenantPhone || '').trim() !== '';
+
+            if (hasActivity) {
+              tenantTimelineRows.push({
+                monthKey: mKey,
+                monthLabel,
+                flatNumber: f.number,
+                roomNo: r.roomNo,
+                expectedRent: expRent,
+                collected: roomCollected,
+                due: Math.max(0, expRent - paidRent),
+                depositHeld: Number(r.depositHeld) || 0,
+                tenantPhone: r.tenantPhone || '',
+                vacating: !!r.vacatingNextMonth,
+                vacateDate: r.vacateDate || '',
+                depositRefund: Number(r.depositRefund) || 0,
+                vacatedBy: r.vacatedConfirmedBy || '',
+                booked: !!r.bookedNextMonth,
+                bookingName: r.bookingTenantName || '',
+                bookingPhone: r.bookingTenantPhone || '',
+                bookingRent: Number(r.bookingRent) || 0,
+                bookingDeposit: Number(r.bookingDeposit) || 0,
+                bookedBy: r.bookedBy || '',
+                collectors: collectorsList.length > 0 ? collectorsList.join(', ') : (r.bookedBy || r.vacatedConfirmedBy || 'Admin')
+              });
+            }
+
+            (r.editHistory || []).forEach(eh => {
+              auditArchiveRows.push({
+                monthKey: mKey,
+                monthLabel,
+                flatNumber: f.number,
+                roomNo: r.roomNo,
+                text: eh.text,
+                time: eh.time || ''
+              });
+            });
+          });
+        });
+
+        (mo.maintenance || []).forEach(item => {
+          if (selectedFlat !== 'all' && item.flatId !== selectedFlat) return;
+          const fl = (mo.flats || []).find(f => f.id === item.flatId);
+          totalHistoricalMaint += Number(item.amount) || 0;
+          expenseArchiveRows.push({
+            id: item.id,
+            monthKey: mKey,
+            monthLabel,
+            flatNumber: fl ? fl.number : '',
+            category: 'মেইনটে.',
+            desc: item.desc,
+            amount: Number(item.amount) || 0,
+            by: item.addedBy || 'Admin',
+            date: item.date || '',
+            photo: item.photo || ''
+          });
+        });
+      });
+
+      const totalCombinedExpense = totalHistoricalMaint + totalHistoricalDewa + totalHistoricalBase;
+      const netMargin = totalHistoricalIncome - totalCombinedExpense;
+
+      document.getElementById('archive-kpis').innerHTML = `
+        <div class="bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-emerald-900">মোট আয়</span>
+          <span class="text-xs sm:text-sm font-bold text-[#166543]">${fmtAED(totalHistoricalIncome)} AED</span>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-rose-900">মোট খরচ</span>
+          <span class="text-xs sm:text-sm font-bold text-rose-600">${fmtAED(totalCombinedExpense)} AED</span>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-amber-950">রুম খালি</span>
+          <span class="text-xs sm:text-sm font-bold text-amber-900">${toBn(vacancyTurnovers)} বার</span>
+        </div>
+        <div class="bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-xl flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-indigo-950">নিট ব্যালেন্স</span>
+          <span class="text-xs sm:text-sm font-bold ${netMargin >= 0 ? 'text-[#166543]' : 'text-rose-600'}">${fmtAED(netMargin)} AED</span>
+        </div>
+      `;
+
+      const listEl = document.getElementById('archive-list-container');
+      if (activeArchiveTab === 'tenants') {
+        const sortedRows = [...tenantTimelineRows].reverse();
+        if (sortedRows.length === 0) {
+          listEl.innerHTML = `<p class="text-gray-600 text-center py-4">কোনো রেকর্ড নেই</p>`;
+        } else {
+          listEl.innerHTML = sortedRows.map(row => `
+            <div class="bg-[#f4f7f5] border border-gray-200 rounded-xl p-2.5 space-y-1">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded bg-[#0f1714] text-white text-[10px] font-bold">${row.monthLabel}</span>
+                  <span class="font-bold text-[#0f1714]">ফ্ল্যাট ${row.flatNumber} • রুম ${toBn(row.roomNo)}</span>
+                  ${row.vacating ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-950">খালি</span>` : ''}
+                  ${row.booked ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-950">বুকিং: ${row.bookingName || 'হ্যাঁ'}</span>` : ''}
+                </div>
+                <span class="text-xs font-bold text-[#166543]">${fmtAED(row.collected)} / ${fmtAED(row.expectedRent)}</span>
+              </div>
+              <div class="text-[11px] text-gray-700 flex flex-wrap gap-x-2.5">
+                <span>ডিপোজিট: ${fmtAED(row.depositHeld)}</span>
+                ${row.tenantPhone ? `<span>• ${row.tenantPhone}</span>` : ''}
+                ${row.due > 0 ? `<span class="text-rose-600 font-bold">• বাকি ${fmtAED(row.due)}</span>` : ''}
+                <span>• ${row.collectors}</span>
+              </div>
+              ${row.vacating ? `<p class="text-[11px] text-amber-900">খালি: ${row.vacateDate || '-'} • ফেরত: ${fmtAED(row.depositRefund)} • ${row.vacatedBy || 'Admin'}</p>` : ''}
+              ${row.booked ? `<p class="text-[11px] text-sky-900">বুকিং: ${row.bookingName || '-'} (${row.bookingPhone || '-'}) • ভাড়া ${fmtAED(row.bookingRent)} • ${row.bookedBy || 'Admin'}</p>` : ''}
+            </div>
+          `).join('');
+        }
+      } else if (activeArchiveTab === 'expenses') {
+        const sortedExp = [...expenseArchiveRows].reverse();
+        if (sortedExp.length === 0) {
+          listEl.innerHTML = `<p class="text-gray-600 text-center py-4">কোনো খরচের রেকর্ড নেই</p>`;
+        } else {
+          listEl.innerHTML = sortedExp.map(ex => `
+            <div class="bg-[#f4f7f5] border border-gray-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-900 text-[10px] font-bold">${ex.monthLabel}</span>
+                  <span class="font-bold text-[#0f1714]">ফ্ল্যাট ${ex.flatNumber} • ${ex.desc}</span>
+                </div>
+                <p class="text-[11px] text-gray-700 mt-0.5">${ex.by}${ex.date ? ` • ${ex.date}` : ''}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${ex.photo ? `<button type="button" onclick="openArchivePhotoDirect('${ex.monthKey}', '${ex.id}')" class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-bold">ছবি</button>` : ''}
+                <span class="text-xs font-bold text-rose-600">${fmtAED(ex.amount)} AED</span>
+              </div>
+            </div>
+          `).join('');
+        }
+      } else if (activeArchiveTab === 'audit') {
+        const sortedAudit = [...auditArchiveRows].reverse();
+        if (sortedAudit.length === 0) {
+          listEl.innerHTML = `<p class="text-gray-600 text-center py-4">কোনো লগ নেই</p>`;
+        } else {
+          listEl.innerHTML = sortedAudit.map(au => `
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-2 flex items-start justify-between gap-2">
+              <div>
+                <span class="font-bold text-amber-950 text-[11px]">${au.monthLabel} • ফ্ল্যাট ${au.flatNumber} রুম ${toBn(au.roomNo)}</span>
+                <p class="text-gray-900">${au.text}</p>
+              </div>
+              <span class="text-[10px] text-gray-600 shrink-0">${au.time}</span>
+            </div>
+          `).join('');
+        }
+      }
+    }
+
+    function openArchivePhotoDirect(mKey, maintId) {
+      const mo = appState.months[mKey];
+      if (!mo) return;
+      const item = (mo.maintenance || []).find(m => m.id === maintId);
+      if (!item || !item.photo) return;
+      const fl = (mo.flats || []).find(f => f.id === item.flatId);
+      document.getElementById('photo-viewer-title').textContent = `${formatMonthBn(mKey)} • ফ্ল্যাট ${fl ? fl.number : ''} (${item.desc})`;
+      document.getElementById('photo-viewer-img').src = item.photo;
+      const modal = document.getElementById('photo-viewer-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
     function renderAll() {
       renderHeader();
       document.getElementById('view-daily').classList.toggle('hidden', appState.isReportView);
@@ -4103,12 +4499,19 @@
       selectLedgerCollector,
       switchCollectorLedgerSubtab,
       recordCollectorHandover,
-      deleteCollectorHandover
+      deleteCollectorHandover,
+      openAdminArchiveModal,
+      closeAdminArchiveModal,
+      onArchiveFlatChange,
+      switchArchiveTab,
+      renderAdminArchiveModal,
+      openArchivePhotoDirect
     });
 
     function bootApp() {
       try {
         loadLocalCache();
+        saveState();
         renderAll();
         initRealtimeCloud();
       } catch (err) {
