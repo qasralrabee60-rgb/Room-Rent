@@ -602,6 +602,13 @@
         <div id="modal-room-edit-history" class="space-y-1 max-h-24 overflow-y-auto text-[11px]"></div>
       </div>
 
+      <!-- Admin Only: Full Reset Room Button -->
+      <div id="admin-reset-room-wrap" class="hidden pt-1 border-t border-rose-200">
+        <button type="button" onclick="resetSingleRoomData()" class="w-full py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold hover:bg-rose-100 transition">
+          এই রুমের সব এন্ট্রি মুছে ০ করুন (Admin)
+        </button>
+      </div>
+
       <div class="flex items-center gap-2 pt-2">
         <button type="button" onclick="saveRoomRent()" class="flex-1 py-3 rounded-2xl bg-[#166543] text-white text-sm font-bold hover:bg-[#115236] transition">সংরক্ষণ করুন</button>
         <button type="button" onclick="closeRentModal()" class="px-4 py-3 rounded-2xl bg-gray-200 text-gray-800 text-sm font-semibold">বাতিল</button>
@@ -813,13 +820,23 @@
         <div id="settings-collectors-list" class="space-y-2"></div>
       </div>
 
-      <!-- Tab 3: Admin PIN -->
-      <div id="set-panel-pin" class="hidden space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-gray-800 mb-1">নতুন অ্যাডমিন পিন (৪-৬ সংখ্যা)</label>
-          <input id="new-admin-pin-input" type="password" maxlength="6" inputmode="numeric" placeholder="নতুন পিন লিখুন" class="w-full px-3 py-2 text-sm font-bold bg-[#f4f6f5] border border-gray-300 rounded-xl" />
+      <!-- Tab 3: Admin PIN & Reset -->
+      <div id="set-panel-pin" class="hidden space-y-4">
+        <div class="space-y-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-gray-800 mb-1">নতুন অ্যাডমিন পিন (৪-৬ সংখ্যা)</label>
+            <input id="new-admin-pin-input" type="password" maxlength="6" inputmode="numeric" placeholder="নতুন পিন লিখুন" class="w-full px-3 py-2 text-sm font-bold bg-[#f4f6f5] border border-gray-300 rounded-xl" />
+          </div>
+          <button type="button" onclick="updateAdminPin()" class="w-full py-2.5 rounded-xl bg-[#166543] text-white text-xs font-bold">পিন পরিবর্তন করুন</button>
         </div>
-        <button type="button" onclick="updateAdminPin()" class="w-full py-2.5 rounded-xl bg-[#166543] text-white text-xs font-bold">পিন পরিবর্তন করুন</button>
+
+        <div class="pt-3 border-t border-gray-200 space-y-2">
+          <p class="text-xs font-bold text-rose-800">টেস্ট ডেটা পরিষ্কার করুন</p>
+          <p class="text-[11px] text-gray-600">বর্তমান নির্বাচিত মাসের সব রুম ভাড়া, নাম্বার, বুকিং ও বিল শূন্য (০) করে একদম নতুনভাবে শুরু করুন।</p>
+          <button type="button" onclick="requestResetCurrentMonthData()" class="w-full py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition">
+            এই মাসের সব ডেটা মুছে পরিষ্কার করুন
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -2963,7 +2980,7 @@
           document.getElementById('rent-amount-input').value = curDue > 0 ? curDue : '';
           document.getElementById('rent-expected-input').value = room.expectedRent || '';
           document.getElementById('rent-deposit-input').value = room.depositHeld || '';
-          document.getElementById('rent-tenant-phone-input').value = room.tenantPhone || room.bookingTenantPhone || '';
+          document.getElementById('rent-tenant-phone-input').value = room.tenantPhone || '';
 
           document.getElementById('rent-vacating-check').checked = !!room.vacatingNextMonth;
           document.getElementById('rent-vacate-date').value = room.vacateDate || '';
@@ -2979,6 +2996,12 @@
           document.getElementById('booking-confirmed-by').value = room.bookedBy || getCurrentActorName() || '';
           toggleBookingFields();
 
+          const isAdmin = appState.role === 'admin';
+          const adminResetWrap = document.getElementById('admin-reset-room-wrap');
+          if (adminResetWrap) {
+            adminResetWrap.classList.toggle('hidden', !isAdmin);
+          }
+
           const histEl = document.getElementById('modal-payment-history');
           if (!room.payments || room.payments.length === 0) {
             histEl.innerHTML = `<p class="text-gray-600">কোনো জমার রেকর্ড নেই</p>`;
@@ -2986,7 +3009,10 @@
             histEl.innerHTML = room.payments.map(p => `
               <div class="flex items-center justify-between bg-gray-100 px-2.5 py-1.5 rounded-lg">
                 <span>${p.type === 'prev_due' ? 'বকেয়া আদায়' : 'নিয়মিত ভাড়া'} (${p.method}) • ${p.collector || ''}</span>
-                <span class="font-bold text-[#166543]">${fmtAED(p.amount)} AED</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-[#166543]">${fmtAED(p.amount)} AED</span>
+                  ${isAdmin ? `<button type="button" onclick="deleteSingleRoomPayment('${p.id}')" class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold hover:bg-rose-200" title="এই জমাটি মুছুন">✕</button>` : ''}
+                </div>
               </div>
             `).join('');
           }
@@ -3008,6 +3034,80 @@
           const m = document.getElementById('rent-modal');
           m.classList.remove('hidden');
           m.classList.add('flex');
+        }
+      );
+    }
+
+    function deleteSingleRoomPayment(paymentId) {
+      if (appState.role !== 'admin') return;
+      const mObj = getMonthObj();
+      const flat = mObj.flats.find(f => f.id === activeModalFlatId);
+      const room = flat ? flat.rooms.find(r => r.id === activeModalRoomId) : null;
+      if (!room || !Array.isArray(room.payments)) return;
+
+      const idx = room.payments.findIndex(p => String(p.id) === String(paymentId));
+      if (idx === -1) return;
+      const removed = room.payments[idx];
+      room.payments.splice(idx, 1);
+
+      if (removed.type === 'current') {
+        room.paidRent = Math.max(0, (Number(room.paidRent) || 0) - (Number(removed.amount) || 0));
+      }
+
+      recordEditAudit(`ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} এর ${fmtAED(removed.amount)} AED জমার রেকর্ড মুছে ফেলা হয়েছে`, room);
+      saveState();
+      renderAll();
+      openRentModal(activeModalFlatId, activeModalRoomId);
+      showToast('জমার রেকর্ড মুছে ফেলা হয়েছে');
+    }
+
+    function resetSingleRoomData() {
+      if (appState.role !== 'admin') return;
+      const mObj = getMonthObj();
+      const flat = mObj.flats.find(f => f.id === activeModalFlatId);
+      const room = flat ? flat.rooms.find(r => r.id === activeModalRoomId) : null;
+      if (!room) return;
+
+      room.expectedRent = 0;
+      room.paidRent = 0;
+      room.depositHeld = 0;
+      room.tenantPhone = '';
+      room.vacatingNextMonth = false;
+      room.vacateDate = '';
+      room.depositRefund = 0;
+      room.vacatedConfirmedBy = '';
+      room.vacatedConfirmedDate = '';
+      room.bookedNextMonth = false;
+      room.bookingTenantName = '';
+      room.bookingTenantPhone = '';
+      room.bookingRent = 0;
+      room.bookingDeposit = 0;
+      room.bookedBy = '';
+      room.bookedDate = '';
+      room.payments = [];
+      room.editHistory = [];
+      delete room.lastEntryAt;
+
+      pushNotif(`Admin: ফ্ল্যাট ${flat.number} রুম ${toBn(room.roomNo)} এর সব ডেটা রিসেট করা হয়েছে`);
+      saveState();
+      closeRentModal();
+      renderAll();
+      showToast(`রুম ${toBn(room.roomNo)} এর সব তথ্য মুছে ০ করা হয়েছে`);
+    }
+
+    function requestResetCurrentMonthData() {
+      if (appState.role !== 'admin') return;
+      const mKey = appState.selectedMonthKey;
+      openPinModal(
+        'সব টেস্ট ডেটা মুছুন',
+        `${formatMonthBn(mKey)} মাসের সব রুম, ভাড়া, নাম্বার ও বিল মুছে ০ করতে অ্যাডমিন পিন দিন`,
+        () => {
+          appState.months[mKey] = createMonthTemplate(mKey);
+          pushNotif(`Admin: ${formatMonthBn(mKey)} মাসের সব ডেটা মুছে পরিষ্কার করা হয়েছে`);
+          saveState();
+          closeSettingsModal();
+          renderAll();
+          showToast(`${formatMonthBn(mKey)} মাসের সব ডেটা পরিষ্কার হয়েছে`);
         }
       );
     }
@@ -3077,7 +3177,7 @@
 
         room.expectedRent = newExpected;
         room.depositHeld = newDeposit;
-        if (savedPhone) room.tenantPhone = savedPhone;
+        room.tenantPhone = savedPhone;
 
         const nowVacating = document.getElementById('rent-vacating-check').checked;
         room.vacatingNextMonth = nowVacating;
@@ -4475,6 +4575,9 @@
       toggleReportView,
       selectFlat,
       openRentModal,
+      deleteSingleRoomPayment,
+      resetSingleRoomData,
+      requestResetCurrentMonthData,
       closeRentModal,
       fillPrevDueAmount,
       onRentTypeChange,
