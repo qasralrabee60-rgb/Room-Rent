@@ -1110,6 +1110,10 @@
     const BN_MONTHS = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
     const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+    // ==================== FRESH START CUTOFF: DECEMBER 2026 ====================
+    // All entries before 2026-12 are permanently purged; everything from 2026-12 onward is safely preserved.
+    const START_EPOCH_MONTH_KEY = '2026-12';
+
     function toBn(val) {
       return String(val).replace(/\d/g, d => BN_DIGITS[Number(d)]);
     }
@@ -1145,10 +1149,14 @@
         }).formatToParts(new Date());
         const y = parts.find(p => p.type === 'year')?.value;
         const m = parts.find(p => p.type === 'month')?.value;
-        if (y && m) return `${y}-${m}`;
+        if (y && m) {
+          const detected = `${y}-${m}`;
+          return detected < START_EPOCH_MONTH_KEY ? START_EPOCH_MONTH_KEY : detected;
+        }
       } catch (e) {}
       const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const fallback = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      return fallback < START_EPOCH_MONTH_KEY ? START_EPOCH_MONTH_KEY : fallback;
     }
 
     const DEFAULT_ADMIN_PIN_HASH = simpleHash('1234');
@@ -1179,7 +1187,8 @@
       reportMonthCount: 1,
       flatsConfig: JSON.parse(JSON.stringify(INITIAL_FLATS_CONFIG)),
       months: {},
-      notifications: []
+      notifications: [],
+      dec2026PurgeDone: false
     };
 
     let activeModalFlatId = null;
@@ -1198,6 +1207,7 @@
     let sharedDocRef = null;
     let firestoreSetDocFn = null;
     let firestoreGetDocFn = null;
+    let firestoreDeleteDocFn = null;
     let firestoreDocFn = null;
     let firestoreCollectionFn = null;
     let appIdGlobal = 'room-rent-and-expence';
@@ -1367,8 +1377,10 @@
     }
 
     function findLatestPriorRoomData(flatId, roomId, targetMonthKey) {
+      if (String(targetMonthKey) <= START_EPOCH_MONTH_KEY) return null;
+
       const prevKeys = Object.keys(appState.months || {})
-        .filter(k => String(k) < String(targetMonthKey))
+        .filter(k => String(k) >= START_EPOCH_MONTH_KEY && String(k) < String(targetMonthKey))
         .sort()
         .reverse();
 
@@ -1394,17 +1406,22 @@
     }
 
     function createMonthTemplate(monthKey, skipCarryForward = false) {
+      const isAtOrBeforeStart = String(monthKey) <= START_EPOCH_MONTH_KEY;
+      const effectiveSkip = skipCarryForward || isAtOrBeforeStart;
       const prevKey = getPrevMonthKey(monthKey);
-      const immediatePrevMonth = !skipCarryForward ? appState.months[prevKey] : null;
+      const immediatePrevMonth = (!effectiveSkip && String(prevKey) >= START_EPOCH_MONTH_KEY) ? appState.months[prevKey] : null;
 
       const flats = appState.flatsConfig.map(fc => {
         const immPrevFlat = immediatePrevMonth ? (immediatePrevMonth.flats || []).find(f => f.id === fc.id) : null;
         let inheritedBaseRent = Number(fc.baseRent) || 0;
-        if (!skipCarryForward) {
+        if (!effectiveSkip) {
           if (immPrevFlat && (Number(immPrevFlat.baseRent) || 0) > 0) {
             inheritedBaseRent = Number(immPrevFlat.baseRent) || 0;
           } else {
-            const olderKeys = Object.keys(appState.months || {}).filter(k => String(k) < String(monthKey)).sort().reverse();
+            const olderKeys = Object.keys(appState.months || {})
+              .filter(k => String(k) >= START_EPOCH_MONTH_KEY && String(k) < String(monthKey))
+              .sort()
+              .reverse();
             for (const ok of olderKeys) {
               const ofl = (appState.months[ok]?.flats || []).find(f => f.id === fc.id);
               if (ofl && (Number(ofl.baseRent) || 0) > 0) {
@@ -1423,7 +1440,7 @@
           let depositHeld = 0;
           let tenantPhone = '';
 
-          if (!skipCarryForward) {
+          if (!effectiveSkip) {
             const immPrevRoom = immPrevFlat ? (immPrevFlat.rooms || []).find(r => r.id === rId) : null;
             if (immPrevRoom) {
               if (immPrevRoom.bookedNextMonth) {
@@ -1510,6 +1527,67 @@
       };
     }
 
+    function purgeEntriesBeforeDec2026(monthsObj) {
+      const cleaned = {};
+      Object.keys(monthsObj || {}).forEach(k => {
+        if (String(k) >= START_EPOCH_MONTH_KEY) {
+          cleaned[k] = monthsObj[k];
+        }
+      });
+      return cleaned;
+    }
+
+    function hasAnyDec2026UserEntries(mo) {
+      if (!mo) return false;
+      if ((Number(mo.internetBill) || 0) > 0 || !!mo.internetUpdatedAt) return true;
+      if (Array.isArray(mo.maintenance) && mo.maintenance.length > 0) return true;
+      if (Array.isArray(mo.collectorHandovers) && mo.collectorHandovers.length > 0) return true;
+      return (mo.flats || []).some(f => {
+        if ((Number(f.dewaBill) || 0) > 0 || !!f.dewaUpdatedAt || !!f.baseRentPaid) return true;
+        return (f.rooms || []).some(r =>
+          (Number(r.paidRent) || 0) > 0 ||
+          (Array.isArray(r.payments) && r.payments.length > 0) ||
+          !!r.lastEntryAt ||
+          !!r.bookedNextMonth ||
+          !!r.vacatingNextMonth
+        );
+      });
+    }
+
+    function ensureCleanDecemberStart() {
+      const oldKeys = Object.keys(appState.months || {}).filter(k => String(k) < START_EPOCH_MONTH_KEY);
+      const hadOldMonths = oldKeys.length > 0;
+      appState.months = purgeEntriesBeforeDec2026(appState.months);
+
+      if (!appState.dec2026PurgeDone) {
+        (appState.flatsConfig || []).forEach(fc => {
+          fc.defaultRent = 0;
+        });
+
+        const decMo = appState.months[START_EPOCH_MONTH_KEY];
+        if (!decMo || !hasAnyDec2026UserEntries(decMo)) {
+          appState.months[START_EPOCH_MONTH_KEY] = createMonthTemplate(START_EPOCH_MONTH_KEY, true);
+        }
+
+        Object.keys(appState.months).forEach(k => {
+          if (k > START_EPOCH_MONTH_KEY && !hasAnyDec2026UserEntries(appState.months[k])) {
+            appState.months[k] = createMonthTemplate(k, false);
+          }
+        });
+
+        appState.notifications = [];
+        appState.dec2026PurgeDone = true;
+      }
+
+      if (String(appState.selectedMonthKey) < START_EPOCH_MONTH_KEY) {
+        appState.selectedMonthKey = START_EPOCH_MONTH_KEY;
+      }
+      if (!appState.months[START_EPOCH_MONTH_KEY]) {
+        appState.months[START_EPOCH_MONTH_KEY] = createMonthTemplate(START_EPOCH_MONTH_KEY, true);
+      }
+      return hadOldMonths;
+    }
+
     function propagateRoomDefaultsToFutureMonths(fromMonthKey, flatId, roomId) {
       const futureKeys = Object.keys(appState.months || {})
         .filter(k => String(k) > String(fromMonthKey))
@@ -1558,8 +1636,12 @@
     }
 
     function getMonthObj(mKey = appState.selectedMonthKey) {
+      if (String(mKey) < START_EPOCH_MONTH_KEY) {
+        mKey = START_EPOCH_MONTH_KEY;
+        appState.selectedMonthKey = START_EPOCH_MONTH_KEY;
+      }
       if (!appState.months[mKey]) {
-        appState.months[mKey] = createMonthTemplate(mKey, false);
+        appState.months[mKey] = createMonthTemplate(mKey, mKey === START_EPOCH_MONTH_KEY);
       }
       return appState.months[mKey];
     }
@@ -1574,6 +1656,7 @@
     function buildCompactMonthsForCloud() {
       const compactMonths = {};
       Object.keys(appState.months || {}).forEach(mKey => {
+        if (String(mKey) < START_EPOCH_MONTH_KEY) return;
         const mo = appState.months[mKey];
         if (!mo) return;
         const copyMo = {
@@ -1592,8 +1675,9 @@
     }
 
     function mergeMonthsSmart(localMonths, remoteMonths) {
-      const merged = { ...(localMonths || {}) };
+      const merged = purgeEntriesBeforeDec2026(localMonths);
       Object.keys(remoteMonths || {}).forEach(mKey => {
+        if (String(mKey) < START_EPOCH_MONTH_KEY) return;
         const rMo = remoteMonths[mKey];
         const lMo = merged[mKey];
         if (!lMo) {
@@ -1655,6 +1739,7 @@
         flatsConfig: appState.flatsConfig,
         monthsJson: JSON.stringify(compactMonths),
         notifications: appState.notifications,
+        dec2026PurgeDone: true,
         updatedAt: getAccurateNow(),
         updatedBy: getCurrentActorName() || 'System'
       };
@@ -1676,6 +1761,7 @@
     }
 
     function saveState() {
+      appState.months = purgeEntriesBeforeDec2026(appState.months);
       try {
         localStorage.setItem('dubai_room_rent_v6', JSON.stringify(appState));
       } catch (e) {
@@ -1719,10 +1805,13 @@
         }
       } catch (e) {}
       normalizeStateIntegrity();
+      ensureCleanDecemberStart();
       appState.isAuthenticated = false;
       const liveKey = getDubaiCurrentMonthKey();
       appState.currentLiveMonthKey = liveKey;
-      if (!appState.selectedMonthKey) appState.selectedMonthKey = liveKey;
+      if (!appState.selectedMonthKey || String(appState.selectedMonthKey) < START_EPOCH_MONTH_KEY) {
+        appState.selectedMonthKey = liveKey;
+      }
       getMonthObj(appState.selectedMonthKey);
     }
 
@@ -1856,7 +1945,7 @@
           updateLiveBadge('offline');
           return;
         }
-        const [{ initializeApp }, { getAuth, signInAnonymously, signInWithCustomToken }, { getFirestore, doc, setDoc, getDoc, collection, onSnapshot }] = await Promise.all([
+        const [{ initializeApp }, { getAuth, signInAnonymously, signInWithCustomToken }, { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, onSnapshot }] = await Promise.all([
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
           import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
@@ -1869,6 +1958,7 @@
         db = getFirestore(fbApp);
         firestoreSetDocFn = setDoc;
         firestoreGetDocFn = getDoc;
+        firestoreDeleteDocFn = deleteDoc;
         firestoreDocFn = doc;
         firestoreCollectionFn = collection;
 
@@ -1920,9 +2010,15 @@
               if (Array.isArray(data.flatsConfig) && data.flatsConfig.length > 0) {
                 appState.flatsConfig = data.flatsConfig;
               }
+
+              let hadPreDec2026InCloud = false;
               if (typeof data.monthsJson === 'string') {
                 const parsedMonths = JSON.parse(data.monthsJson);
                 if (parsedMonths && typeof parsedMonths === 'object') {
+                  hadPreDec2026InCloud = Object.keys(parsedMonths).some(k => String(k) < START_EPOCH_MONTH_KEY);
+                  if (!data.dec2026PurgeDone) {
+                    appState.dec2026PurgeDone = false;
+                  }
                   appState.months = mergeMonthsSmart(appState.months, parsedMonths);
                 }
               }
@@ -1931,10 +2027,16 @@
               }
 
               normalizeStateIntegrity();
+              ensureCleanDecemberStart();
               getMonthObj(appState.selectedMonthKey);
               try {
                 localStorage.setItem('dubai_room_rent_v6', JSON.stringify(appState));
               } catch (e) {}
+
+              if (hadPreDec2026InCloud || !data.dec2026PurgeDone) {
+                isRemoteApplying = false;
+                syncToCloud();
+              }
 
               if (!isInputFocused()) {
                 renderAll();
@@ -1968,6 +2070,13 @@
             let changed = false;
             qSnap.forEach(docSnap => {
               const d = docSnap.data();
+              const docKey = (d && d.monthKey) || docSnap.id;
+              if (String(docKey) < START_EPOCH_MONTH_KEY) {
+                if (firestoreDeleteDocFn && firestoreDocFn) {
+                  firestoreDeleteDocFn(firestoreDocFn(db, 'artifacts', appIdGlobal, 'public', 'data', 'rent_ledger_months', docSnap.id)).catch(() => {});
+                }
+                return;
+              }
               if (d && d.monthKey && typeof d.monthJson === 'string') {
                 try {
                   const mData = JSON.parse(d.monthJson);
@@ -2044,15 +2153,22 @@
       m += delta;
       if (m < 1) { m = 12; y -= 1; }
       if (m > 12) { m = 1; y += 1; }
-      appState.selectedMonthKey = `${y}-${String(m).padStart(2, '0')}`;
+      const targetKey = `${y}-${String(m).padStart(2, '0')}`;
+      if (targetKey < START_EPOCH_MONTH_KEY) {
+        showToast('হিসাব ডিসেম্বর ২০২৬ থেকে শুরু হয়েছে');
+        return;
+      }
+      appState.selectedMonthKey = targetKey;
       getMonthObj(appState.selectedMonthKey);
       saveState();
       renderAll();
     }
 
     function getRoomPrevDue(flatId, roomId, mKey = appState.selectedMonthKey) {
+      if (String(mKey) <= START_EPOCH_MONTH_KEY) return 0;
+
       const priorKeys = Object.keys(appState.months || {})
-        .filter(k => String(k) < String(mKey))
+        .filter(k => String(k) >= START_EPOCH_MONTH_KEY && String(k) < String(mKey))
         .sort();
 
       let totalUnpaidPrior = 0;
@@ -2314,7 +2430,7 @@
 
       const copyPrevBtn = document.getElementById('btn-copy-prev-month');
       if (copyPrevBtn) {
-        copyPrevBtn.classList.toggle('hidden', !isAdmin);
+        copyPrevBtn.classList.toggle('hidden', !isAdmin || appState.selectedMonthKey <= START_EPOCH_MONTH_KEY);
       }
 
       let expectedTotal = 0;
@@ -2711,6 +2827,10 @@
         return;
       }
       const prevKey = getPrevMonthKey(appState.selectedMonthKey);
+      if (String(prevKey) < START_EPOCH_MONTH_KEY) {
+        showToast('ডিসেম্বর ২০২৬ থেকেই হিসাব শুরু হয়েছে');
+        return;
+      }
       const prevMonth = appState.months[prevKey];
       if (!prevMonth) {
         showToast('আগের মাসের কোনো তথ্য পাওয়া যায়নি');
@@ -2960,14 +3080,16 @@
         <div class="space-y-1.5">${maintRowsHtml}</div>
       `;
 
-      const count = appState.reportMonthCount || 1;
-      document.getElementById('multi-month-title').textContent = `৩. মাসিক তুলনামূলক সারসংক্ষেপ (${toBn(count)} মাসের রিপোর্ট)`;
+      const requestedCount = appState.reportMonthCount || 1;
       const keys = [];
       let curK = appState.selectedMonthKey;
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < requestedCount; i++) {
+        if (String(curK) < START_EPOCH_MONTH_KEY) break;
         keys.unshift(curK);
         curK = getPrevMonthKey(curK);
       }
+      if (keys.length === 0) keys.push(appState.selectedMonthKey);
+      document.getElementById('multi-month-title').textContent = `৩. মাসিক তুলনামূলক সারসংক্ষেপ (${toBn(keys.length)} মাসের রিপোর্ট)`;
 
       let sumExp = 0;
       let sumInc = 0;
@@ -5282,7 +5404,9 @@
       const selectedFlat = document.getElementById('archive-flat-select')?.value || 'all';
       const selectedRoom = document.getElementById('archive-room-select')?.value || 'all';
 
-      const sortedMonthKeys = Object.keys(appState.months || {}).sort();
+      const sortedMonthKeys = Object.keys(appState.months || {})
+        .filter(k => String(k) >= START_EPOCH_MONTH_KEY)
+        .sort();
       let totalHistoricalIncome = 0;
       let totalHistoricalMaint = 0;
       let totalHistoricalDewa = 0;
