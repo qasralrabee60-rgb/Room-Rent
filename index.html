@@ -4943,6 +4943,11 @@
     }
 
     function triggerBillCameraPicker() {
+      const isInAppWebView = /FBAN|FBAV|Instagram|WhatsApp|wv\)/i.test(navigator.userAgent || '');
+      if (isInAppWebView && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        openLiveCameraBox();
+        return;
+      }
       const camInp = document.getElementById('maint-camera-input');
       if (camInp) {
         camInp.click();
