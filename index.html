@@ -65,7 +65,6 @@
       font-family: 'Inter', 'Noto Sans Bengali', sans-serif !important;
     }
 
-    /* মোবাইলে সহজে পড়া ও লেখার জন্য ফন্ট ও ইনপুট সাইজ সমন্বয় */
     .text-\[10px\] { font-size: 0.72rem !important; line-height: 1.35 !important; }
     .text-\[11px\] { font-size: 0.78rem !important; line-height: 1.38 !important; }
     .text-xs { font-size: 0.86rem !important; line-height: 1.42 !important; }
@@ -130,7 +129,6 @@
   <!-- ==================== FIRST SCREEN: MANDATORY LOGIN GATE ==================== -->
   <div id="auth-gate-screen" class="fixed inset-0 z-[120] bg-[#eef1ef] flex items-center justify-center p-4 overflow-y-auto no-print">
     <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-xl border border-emerald-950/10 space-y-5">
-      <!-- Clean Language Switcher on Login Screen -->
       <div class="flex justify-end -mt-1 -mb-2">
         <div class="inline-flex items-center bg-[#e7ece9] p-0.5 rounded-full">
           <button type="button" id="gate-lang-bn" onclick="setAppLanguage('bn')" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#0f1714] shadow-sm transition">বাংলা</button>
@@ -171,13 +169,11 @@
         <p id="gate-app-subtitle" class="text-xs text-gray-600">হিসাব দেখতে অনুগ্রহ করে লগইন করুন</p>
       </div>
 
-      <!-- Primary Role Mode Switch -->
       <div class="grid grid-cols-2 gap-1.5 bg-[#e7ece9] p-1 rounded-2xl">
         <button type="button" id="gate-mode-collector" onclick="switchGateMode('collector')" class="py-2 rounded-xl text-xs font-bold bg-white text-[#0f1714] shadow-sm transition">কালেক্টর</button>
         <button type="button" id="gate-mode-admin" onclick="switchGateMode('admin')" class="py-2 rounded-xl text-xs font-semibold text-gray-700 transition">অ্যাডমিন</button>
       </div>
 
-      <!-- Collector Login & Registration Panel -->
       <div id="gate-collector-panel" class="space-y-3">
         <div class="grid grid-cols-2 gap-1.5 bg-[#f4f6f5] p-1 rounded-xl border border-gray-200">
           <button type="button" id="gate-sub-login" onclick="switchGateCollectorTab('login')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-[#0f1714] shadow-sm">লগইন</button>
@@ -215,7 +211,6 @@
         </div>
       </div>
 
-      <!-- Admin PIN Login Panel -->
       <div id="gate-admin-panel" class="hidden space-y-3">
         <div>
           <label id="lbl-gate-admin-pin" class="block text-xs font-semibold text-gray-800 mb-1">অ্যাডমিন পিন</label>
@@ -230,7 +225,6 @@
   <!-- Top Header -->
   <header class="bg-white border-b border-emerald-950/10 sticky top-0 z-30 no-print">
     <div class="max-w-4xl mx-auto px-3.5 pt-2.5 pb-2.5">
-      <!-- Top Row: Brand & Month Switcher -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <div class="w-9 h-9 rounded-xl overflow-hidden shadow-sm shrink-0">
@@ -273,7 +267,6 @@
           </div>
         </div>
 
-        <!-- Month Selector in Top Right -->
         <div class="flex items-center bg-[#e7ece9] rounded-full p-0.5 shrink-0">
           <button type="button" onclick="changeMonth(-1)" class="w-6 h-6 rounded-full flex items-center justify-center text-gray-700 hover:bg-white transition" title="Previous Month">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -285,7 +278,6 @@
         </div>
       </div>
 
-      <!-- Second Row: Role Switcher, Language Switcher, Bell, Collector Ledger & Report Button -->
       <div class="flex items-center justify-between gap-1.5 mt-2 flex-wrap">
         <div class="flex items-center gap-1.5">
           <div class="bg-[#e7ece9] p-0.5 rounded-full flex items-center">
@@ -316,7 +308,6 @@
         </div>
       </div>
 
-      <!-- Flat Filter Pills -->
       <div id="flat-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2"></div>
     </div>
   </header>
@@ -324,7 +315,6 @@
   <!-- Main Container -->
   <main class="max-w-4xl mx-auto px-3.5 pt-2.5 space-y-3">
 
-    <!-- Past Month Lock Banner for Collector -->
     <div id="past-month-lock-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs no-print">
       <span id="lbl-past-month-lock" class="font-semibold text-amber-950">আগের মাসের হিসাব লক করা আছে—পরিবর্তন করতে অ্যাডমিন পিন দিন।</span>
       <button type="button" id="btn-past-month-pin" onclick="requestAdminMode()" class="shrink-0 px-2.5 py-1 rounded-full bg-amber-700 text-white font-bold hover:bg-amber-800 transition">অ্যাডমিন পিন</button>
@@ -333,7 +323,6 @@
     <!-- ==================== VIEW 1: DAILY ENTRY & DASHBOARD ==================== -->
     <div id="view-daily" class="space-y-3">
 
-      <!-- Compact Summary Strip -->
       <section class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 sm:gap-3">
         <div onclick="openIncomeBreakdownModal()" class="card-soft px-3 py-2 sm:p-3.5 cursor-pointer hover:border-emerald-300 transition flex sm:block items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 sm:justify-between">
@@ -357,7 +346,7 @@
           </div>
         </div>
 
-        <!-- Dynamic 3rd Card: Net Profit (Admin) OR Vacancy & Booking (Collector) -->
+        <!-- Dynamic 3rd Card: Net Profit (Admin - clickable for Partner Share Breakdown) OR Vacancy & Booking (Collector) -->
         <div id="card-third" class="card-soft px-3 py-2 sm:p-3.5"></div>
       </section>
 
@@ -421,7 +410,6 @@
     <!-- ==================== VIEW 2: FORMAL MULTI-MONTH FINANCIAL REPORT ==================== -->
     <div id="view-report" class="hidden space-y-4">
 
-      <!-- Official Statement Header Banner -->
       <div class="card-soft p-4 sm:p-6 border-t-4 border-t-[#166543]">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-200">
           <div>
@@ -445,7 +433,6 @@
           </div>
         </div>
 
-        <!-- Executive KPI Strip for Current Selected Month -->
         <div id="report-executive-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4"></div>
       </div>
 
@@ -551,7 +538,29 @@
         </div>
       </div>
 
-      <!-- Formal Signature & Verification Footer -->
+      <!-- ADMIN ONLY: Partner Profit Share Distribution Table (Placed AFTER Final Profit/Loss Calculation) -->
+      <div id="report-partner-share-card" class="hidden card-soft p-4 sm:p-5 border-l-4 border-l-[#166543]">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 id="lbl-rep-partner-title" class="text-sm sm:text-base font-bold text-[#0f1714]">৪. চূড়ান্ত নিট লাভ-ক্ষতি অনুযায়ী পার্টনার বণ্টন</h3>
+          </div>
+          <span id="report-partner-total-pct-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-[#166543]">মোট শেয়ার: ১০০%</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr id="report-partner-thead-row" class="border-y border-gray-300 bg-[#f1f5f3] text-gray-800 text-[11px]">
+                <th class="py-2 px-2.5 font-bold">পার্টনারের নাম</th>
+                <th class="py-2 px-2.5 font-bold text-center">শেয়ার (%)</th>
+                <th class="py-2 px-2.5 font-bold text-right">প্রাপ্য নিট লাভ / ক্ষতি (AED)</th>
+              </tr>
+            </thead>
+            <tbody id="report-partner-table" class="divide-y divide-gray-200"></tbody>
+            <tfoot id="report-partner-tfoot" class="border-t-2 border-gray-400 bg-[#e9efec] font-bold text-[#0f1714]"></tfoot>
+          </table>
+        </div>
+      </div>
+
       <div class="card-soft p-5 sm:p-6">
         <div class="grid grid-cols-2 gap-8 pt-6">
           <div class="border-t border-gray-400 pt-2 text-center">
@@ -564,6 +573,126 @@
           </div>
         </div>
         <p id="report-generated-timestamp" class="text-[10px] text-gray-500 text-center mt-4"></p>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 3: COLLECTOR ONE-CLICK MONTHLY REPORT ==================== -->
+    <div id="view-collector-report" class="hidden space-y-4">
+      <div class="card-soft p-4 sm:p-6 border-t-4 border-t-sky-600">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-200">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-950 text-[10px] font-bold tracking-wide uppercase">Collector Monthly Statement</span>
+              <span id="col-rep-badge" class="px-2.5 py-0.5 rounded-md bg-[#0f1714] text-white text-[11px] font-bold">কালেক্টর</span>
+            </div>
+            <h2 id="lbl-col-rep-title" class="text-base sm:text-xl font-bold text-[#0f1714] mt-1.5">কালেক্টরের মাসিক কালেকশন, খরচ ও জমার রিপোর্ট</h2>
+            <p id="col-rep-meta" class="text-xs text-gray-600 mt-0.5">রিপোর্টিং মাস: ডিসেম্বর ২০২৬</p>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap no-print">
+            <button type="button" onclick="closeCollectorMonthlyReport()" class="px-3 py-2 rounded-xl bg-gray-200 text-gray-900 text-xs font-bold hover:bg-gray-300 transition">
+              <span id="lbl-col-rep-back">← ফিরে যান</span>
+            </button>
+            <button type="button" onclick="downloadCollectorReportPDF()" class="px-3.5 py-2 rounded-xl bg-[#0f1714] text-white text-xs font-bold hover:bg-black transition flex items-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span id="lbl-col-rep-pdf">PDF রিপোর্ট</span>
+            </button>
+            <button type="button" onclick="exportCollectorReportCSV()" class="px-3.5 py-2 rounded-xl bg-[#166543] text-white text-xs font-bold hover:bg-[#115236] transition flex items-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span id="lbl-col-rep-excel">Excel ডাউনলোড</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Collector & Month Switcher inside Collector Report -->
+        <div class="pt-3 flex flex-wrap items-center justify-between gap-2 no-print">
+          <div id="col-rep-collector-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+          <div class="flex items-center gap-1.5 bg-[#f1f5f3] px-2.5 py-1 rounded-xl border border-gray-300">
+            <button type="button" onclick="changeMonth(-1)" class="px-1.5 py-0.5 rounded bg-white text-xs font-bold shadow-sm">◀</button>
+            <span id="col-rep-month-pill" class="text-xs font-bold text-[#0f1714] px-1">ডিসেম্বর ২০২৬</span>
+            <button type="button" onclick="changeMonth(1)" class="px-1.5 py-0.5 rounded bg-white text-xs font-bold shadow-sm">▶</button>
+          </div>
+        </div>
+
+        <div id="col-rep-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4"></div>
+      </div>
+
+      <!-- 1. Rent Collections Table -->
+      <div class="card-soft p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="lbl-col-rep-sec1" class="text-sm sm:text-base font-bold text-[#0f1714]">১. ভাড়া আদায়ের বিস্তারিত তালিকা</h3>
+          <span id="col-rep-coll-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-[#166543]">মোট আদায়: ০ AED</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr id="col-rep-coll-thead" class="border-y border-gray-300 bg-[#f1f5f3] text-gray-800 text-[11px]">
+                <th class="py-2 px-2 font-bold">তারিখ</th>
+                <th class="py-2 px-2 font-bold">ফ্ল্যাট ও রুম</th>
+                <th class="py-2 px-2 font-bold">ধরন</th>
+                <th class="py-2 px-2 font-bold">মাধ্যম</th>
+                <th class="py-2 px-2 font-bold text-right">পরিমাণ (AED)</th>
+              </tr>
+            </thead>
+            <tbody id="col-rep-coll-tbody" class="divide-y divide-gray-200"></tbody>
+            <tfoot id="col-rep-coll-tfoot" class="border-t-2 border-gray-400 bg-[#e9efec] font-bold text-[#0f1714]"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. Bookings & Vacating Rooms Table -->
+      <div class="card-soft p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="lbl-col-rep-sec2" class="text-sm sm:text-base font-bold text-[#0f1714]">২. রুম বুকিং ও খালি কনফার্মেশন বিবরণ</h3>
+          <span id="col-rep-bk-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-950">বুকিং: ০ • খালি: ০</span>
+        </div>
+        <div id="col-rep-bk-body" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- 3. Expenses Paid by Collector Table -->
+      <div class="card-soft p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="lbl-col-rep-sec3" class="text-sm sm:text-base font-bold text-[#0f1714]">৩. কালেক্টরের মাধ্যমে পরিশোধিত খরচ</h3>
+          <span id="col-rep-exp-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800">মোট খরচ: ০ AED</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr id="col-rep-exp-thead" class="border-y border-gray-300 bg-[#f1f5f3] text-gray-800 text-[11px]">
+                <th class="py-2 px-2 font-bold">তারিখ</th>
+                <th class="py-2 px-2 font-bold">খাত</th>
+                <th class="py-2 px-2 font-bold">ফ্ল্যাট ও বিবরণ</th>
+                <th class="py-2 px-2 font-bold text-right">পরিমাণ (AED)</th>
+              </tr>
+            </thead>
+            <tbody id="col-rep-exp-tbody" class="divide-y divide-gray-200"></tbody>
+            <tfoot id="col-rep-exp-tfoot" class="border-t-2 border-gray-400 bg-[#e9efec] font-bold text-[#0f1714]"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. Handover / Cash & Bank Deposits Table -->
+      <div class="card-soft p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="lbl-col-rep-sec4" class="text-sm sm:text-base font-bold text-[#0f1714]">৪. অ্যাডমিনকে টাকা জমার (Handover) হিসাব</h3>
+          <span id="col-rep-ho-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-950">কনফার্মড জমা: ০ AED</span>
+        </div>
+        <div id="col-rep-ho-body" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Signature Footer -->
+      <div class="card-soft p-5 sm:p-6">
+        <div class="grid grid-cols-2 gap-8 pt-6">
+          <div class="border-t border-gray-400 pt-2 text-center">
+            <p id="col-rep-sig-collector" class="text-xs font-bold text-[#0f1714]">কালেক্টর স্বাক্ষর</p>
+            <p class="text-[10px] text-gray-600">Collector Signature</p>
+          </div>
+          <div class="border-t border-gray-400 pt-2 text-center">
+            <p id="col-rep-sig-admin" class="text-xs font-bold text-[#0f1714]">অ্যাডমিন অনুমোদন (Admin / Owner)</p>
+            <p class="text-[10px] text-gray-600">Verified & Approved By Admin</p>
+          </div>
+        </div>
+        <p id="col-rep-timestamp" class="text-[10px] text-gray-500 text-center mt-4"></p>
       </div>
     </div>
   </main>
@@ -649,7 +778,6 @@
           </div>
         </div>
 
-        <!-- Vacancy / Checkout Box -->
         <div class="bg-amber-50/80 border border-amber-300 rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <span id="lbl-vacancy-title" class="text-xs font-bold text-amber-950">রুম খালি হওয়ার নোটিশ (পরের মাস)</span>
@@ -676,7 +804,6 @@
           </div>
         </div>
 
-        <!-- Advance Booking Box -->
         <div class="bg-sky-50/80 border border-sky-300 rounded-2xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <span id="lbl-booking-title" class="text-xs font-bold text-sky-950">পরের মাসের অগ্রিম বুকিং</span>
@@ -717,19 +844,16 @@
         </div>
       </div>
 
-      <!-- Payment History -->
       <div>
         <p id="lbl-modal-pay-history" class="text-xs font-bold text-gray-800 mb-1.5">এই মাসের লেনদেনের ইতিহাস</p>
         <div id="modal-payment-history" class="space-y-1.5 max-h-28 overflow-y-auto text-xs"></div>
       </div>
 
-      <!-- Room Edit Audit History -->
       <div id="modal-room-edit-history-wrap" class="hidden">
         <p id="lbl-modal-edit-history" class="text-xs font-bold text-amber-900 mb-1.5">এডিট হিস্ট্রি</p>
         <div id="modal-room-edit-history" class="space-y-1 max-h-24 overflow-y-auto text-[11px]"></div>
       </div>
 
-      <!-- Admin Only: Full Reset Room Button -->
       <div id="admin-reset-room-wrap" class="hidden pt-1 border-t border-rose-200">
         <button type="button" id="btn-reset-single-room" onclick="resetSingleRoomData()" class="w-full py-2 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 text-xs font-bold hover:bg-rose-100 transition">
           এই রুমের সব এন্ট্রি মুছে ০ করুন
@@ -884,7 +1008,6 @@
         <button type="button" id="col-tab-register" onclick="switchCollectorAuthTab('register')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">নতুন রেজিস্ট্রেশন</button>
       </div>
 
-      <!-- Login Form -->
       <div id="col-form-login" class="space-y-3">
         <div>
           <label id="lbl-col-login-user" class="block text-xs font-semibold text-gray-800 mb-1">ইউজার আইডি</label>
@@ -898,7 +1021,6 @@
         <button type="button" id="btn-col-login-submit" onclick="submitCollectorLogin()" class="w-full py-2.5 rounded-xl bg-[#166543] text-white text-sm font-bold hover:bg-[#115236] transition">লগইন করুন</button>
       </div>
 
-      <!-- Self-Registration Form -->
       <div id="col-form-register" class="hidden space-y-2.5">
         <div>
           <label id="lbl-col-reg-name" class="block text-xs font-semibold text-gray-800 mb-0.5">আপনার পুরো নাম</label>
@@ -918,7 +1040,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 7: ADMIN SETTINGS ==================== -->
+  <!-- ==================== MODAL 7: ADMIN SETTINGS (FLATS, PARTNERS, COLLECTORS, PIN) ==================== -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center modal-backdrop p-0 sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-gray-200 pb-3">
@@ -926,10 +1048,11 @@
         <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-800">✕</button>
       </div>
 
-      <div class="grid grid-cols-3 gap-1.5 bg-[#e7ece9] p-1 rounded-xl">
+      <div class="grid grid-cols-4 gap-1 bg-[#e7ece9] p-1 rounded-xl">
         <button type="button" id="set-tab-flats" onclick="switchSettingsTab('flats')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-[#0f1714] shadow-sm">ফ্ল্যাট ও রুম</button>
-        <button type="button" id="set-tab-collectors" onclick="switchSettingsTab('collectors')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">কালেক্টর ও পারমিশন</button>
-        <button type="button" id="set-tab-pin" onclick="switchSettingsTab('pin')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">অ্যাডমিন পিন</button>
+        <button type="button" id="set-tab-partners" onclick="switchSettingsTab('partners')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">পার্টনার শেয়ার</button>
+        <button type="button" id="set-tab-collectors" onclick="switchSettingsTab('collectors')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">কালেক্টর</button>
+        <button type="button" id="set-tab-pin" onclick="switchSettingsTab('pin')" class="py-1.5 rounded-lg text-xs font-semibold text-gray-600">পিন</button>
       </div>
 
       <!-- Tab 1: Flats & Rooms -->
@@ -946,12 +1069,28 @@
         <div id="settings-flats-list" class="space-y-2"></div>
       </div>
 
-      <!-- Tab 2: Collectors Approval & Flat Visibility -->
+      <!-- Tab 2: Partners & Profit Share (%) - Admin Only Entry -->
+      <div id="set-panel-partners" class="hidden space-y-3">
+        <div class="bg-[#f1f5f3] p-3 rounded-2xl space-y-2">
+          <div class="flex items-center justify-between">
+            <p id="lbl-set-add-partner" class="text-xs font-bold text-[#0f1714]">নতুন পার্টনার ও শেয়ার (%) যোগ করুন</p>
+            <span id="settings-partner-total-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#166543]">মোট: ০%</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="new-partner-name" type="text" placeholder="পার্টনারের নাম" class="col-span-2 px-2.5 py-2 text-xs bg-white border border-gray-300 rounded-xl focus:outline-none focus:border-[#166543]" />
+            <input id="new-partner-pct" type="number" min="0.01" max="100" step="0.01" placeholder="শেয়ার %" class="px-2.5 py-2 text-xs font-bold bg-white border border-gray-300 rounded-xl focus:outline-none focus:border-[#166543]" />
+          </div>
+          <button type="button" id="btn-set-add-partner" onclick="addPartnerShare()" class="w-full py-2 rounded-xl bg-[#166543] text-white text-xs font-bold hover:bg-[#115236] transition">+ পার্টনার যোগ করুন</button>
+        </div>
+        <div id="settings-partners-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Tab 3: Collectors Approval & Flat Visibility -->
       <div id="set-panel-collectors" class="hidden space-y-3">
         <div id="settings-collectors-list" class="space-y-2.5"></div>
       </div>
 
-      <!-- Tab 3: Admin PIN & Reset -->
+      <!-- Tab 4: Admin PIN & Reset -->
       <div id="set-panel-pin" class="hidden space-y-4">
         <div class="space-y-2.5">
           <div>
@@ -1024,7 +1163,6 @@
         <button type="button" onclick="closeExpenseManagerModal()" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-800">✕</button>
       </div>
 
-      <!-- Per-Flat DEWA Bill Card -->
       <div class="bg-[#f4f7f5] border border-gray-200 rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
           <span id="dewa-card-title" class="text-xs sm:text-sm font-bold text-[#0f1714]">ফ্ল্যাট অনুযায়ী DEWA বিল (AED)</span>
@@ -1033,7 +1171,6 @@
         <div id="dewa-flats-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-0.5"></div>
       </div>
 
-      <!-- Shared Internet Bill Card -->
       <div id="shared-internet-card" class="bg-[#f4f7f5] border border-gray-200 rounded-2xl p-3.5">
         <div class="flex items-center justify-between gap-3">
           <div>
@@ -1047,7 +1184,6 @@
         </div>
       </div>
 
-      <!-- Maintenance Expenses Card -->
       <div class="bg-[#f4f7f5] border border-gray-200 rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between">
           <span id="lbl-maint-bills-title" class="text-xs sm:text-sm font-bold text-[#0f1714]">মেইনটেন্যান্স বিলসমূহ</span>
@@ -1058,7 +1194,6 @@
         <div id="maintenance-list" class="space-y-2 max-h-48 overflow-y-auto"></div>
       </div>
 
-      <!-- Bill Edit Audit History -->
       <div id="expense-edit-history-wrap" class="hidden bg-amber-50/70 border border-amber-300 rounded-2xl p-3 space-y-1.5">
         <p id="lbl-exp-edit-hist-title" class="text-xs font-bold text-amber-950">বিল সংশোধন হিস্ট্রি</p>
         <div id="expense-edit-history-list" class="space-y-1 max-h-28 overflow-y-auto text-[11px]"></div>
@@ -1082,12 +1217,17 @@
   <!-- ==================== MODAL 12: COLLECTOR COLLECTION, EXPENSE, BOOKING & ADMIN HANDOVER LEDGER ==================== -->
   <div id="collector-ledger-modal" class="fixed inset-0 z-[65] hidden items-end sm:items-center justify-center modal-backdrop p-0 sm:p-4 no-print">
     <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-gray-200 pb-3">
-        <div>
-          <h3 id="lbl-cl-modal-title" class="text-base sm:text-lg font-bold text-[#0f1714]">কালেক্টর অনুযায়ী কালেকশন, খরচ ও বুকিং হিসাব</h3>
+      <div class="flex items-center justify-between border-b border-gray-200 pb-3 gap-2">
+        <div class="min-w-0">
+          <h3 id="lbl-cl-modal-title" class="text-base sm:text-lg font-bold text-[#0f1714] truncate">কালেক্টর অনুযায়ী কালেকশন, খরচ ও বুকিং হিসাব</h3>
           <p id="collector-ledger-subtitle" class="text-xs text-gray-600">ডিসেম্বর ২০২৬</p>
         </div>
-        <button type="button" onclick="closeCollectorLedgerModal()" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-800">✕</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btn-open-col-monthly-rep" onclick="openCollectorMonthlyReport()" class="px-3 py-1.5 rounded-xl bg-[#166543] text-white text-xs font-bold hover:bg-[#115236] transition shadow-sm">
+            📄 মাসিক রিপোর্ট
+          </button>
+          <button type="button" onclick="closeCollectorLedgerModal()" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-800">✕</button>
+        </div>
       </div>
 
       <div id="collector-ledger-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
@@ -1154,7 +1294,6 @@
         <button type="button" onclick="closeBaseRentModal()" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-800">✕</button>
       </div>
 
-      <!-- Select Flat & Pay Form -->
       <div class="bg-[#f4f7f5] border border-emerald-200 rounded-2xl p-3 space-y-2.5">
         <div>
           <label id="lbl-br-select-flat" class="block text-xs font-semibold text-gray-800 mb-1">ফ্ল্যাট নির্বাচন করুন</label>
@@ -1170,13 +1309,36 @@
         </div>
       </div>
 
-      <!-- Compact Status Summary of All Flats -->
       <div class="space-y-1.5">
         <div class="flex items-center justify-between">
           <span id="lbl-br-status-list" class="text-xs font-bold text-gray-800">ফ্ল্যাট অনুযায়ী অবস্থা</span>
           <span id="br-total-paid-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#166543]">মোট: ০ AED</span>
         </div>
         <div id="base-rent-status-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 15: ADMIN PARTNER PROFIT SHARE BREAKDOWN POPUP ==================== -->
+  <div id="partner-profit-modal" class="fixed inset-0 z-[72] hidden items-end sm:items-center justify-center modal-backdrop p-0 sm:p-4 no-print">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3.5 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-2.5">
+        <div>
+          <h3 id="lbl-partner-profit-modal-title" class="text-base font-bold text-[#0f1714]">পার্টনার অনুযায়ী নিট লাভ বণ্টন</h3>
+          <p id="partner-profit-modal-subtitle" class="text-[11px] text-gray-600">ডিসেম্বর ২০২৬ • সব ফ্ল্যাট</p>
+        </div>
+        <button type="button" onclick="closePartnerProfitModal()" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-800">✕</button>
+      </div>
+
+      <div id="partner-profit-modal-body" class="space-y-2.5 text-xs"></div>
+
+      <div class="pt-1 border-t border-gray-200 flex items-center justify-between gap-2">
+        <button type="button" id="btn-partner-manage-shortcut" onclick="closePartnerProfitModal(); openSettingsModal('partners');" class="flex-1 py-2.5 rounded-xl bg-[#e3efe9] text-[#166543] text-xs font-bold hover:bg-[#d2e7dc] transition">
+          পার্টনার ও শেয়ার (%) সেটিংস ▸
+        </button>
+        <button type="button" id="btn-partner-modal-close" onclick="closePartnerProfitModal()" class="px-4 py-2.5 rounded-xl bg-gray-200 text-gray-800 text-xs font-semibold">
+          বন্ধ
+        </button>
       </div>
     </div>
   </div>
@@ -1241,6 +1403,7 @@
       if (!document.getElementById('handover-breakdown-modal').classList.contains('hidden')) renderHandoverBreakdownModal();
       if (!document.getElementById('admin-archive-modal').classList.contains('hidden')) renderAdminArchiveModal();
       if (!document.getElementById('base-rent-modal').classList.contains('hidden')) renderBaseRentModal();
+      if (!document.getElementById('partner-profit-modal').classList.contains('hidden')) renderPartnerProfitModal();
     }
 
     function toggleAppLanguage() {
@@ -1252,7 +1415,6 @@
       document.documentElement.lang = en ? 'en' : 'bn';
       document.title = t('রুম ভাড়া ও খরচ ব্যবস্থাপনা', 'Room Rent & Expense Manager');
 
-      // Gate Language Pills
       const gBn = document.getElementById('gate-lang-bn');
       const gEn = document.getElementById('gate-lang-en');
       if (gBn && gEn) {
@@ -1273,7 +1435,6 @@
         if (el) el.placeholder = en ? enStr : bn;
       };
 
-      // Login Gate
       setTxt('gate-app-title', 'রুম ভাড়া হিসাব', 'Room Rent Ledger');
       setTxt('gate-app-subtitle', 'হিসাব দেখতে অনুগ্রহ করে লগইন করুন', 'Please sign in to access the ledger');
       setTxt('gate-mode-collector', 'কালেক্টর', 'Collector');
@@ -1295,7 +1456,6 @@
       setTxt('gate-admin-err', 'ভুল পিন দিয়েছেন, আবার চেষ্টা করুন', 'Incorrect PIN, please try again');
       setTxt('btn-gate-admin-submit', 'অ্যাডমিন প্যানেলে যান', 'Enter Admin Panel');
 
-      // Header & Main Dashboard
       setTxt('hdr-app-title', 'রুম ভাড়া হিসাব', 'Room Rent Ledger');
       setTxt('btn-collector', 'কালেক্টর', 'Collector');
       setTxt('btn-admin', 'অ্যাডমিন', 'Admin');
@@ -1323,11 +1483,11 @@
       setTxt('btn-copy-prev-month', 'আগের মাস সিঙ্ক', 'Sync Prev Month');
       setTxt('lbl-expense-sec-title', 'খরচের হিসাব', 'Expense Summary');
 
-      // Report View
       setTxt('lbl-report-main-title', 'মাসিক আয়-ব্যয় ও রুম ভাড়া হিসাব বিবরণী', 'Monthly Income, Expense & Room Rent Statement');
       setTxt('lbl-btn-pdf', 'PDF ডাউনলোড', 'Download PDF');
       setTxt('lbl-btn-excel', 'Excel ডাউনলোড', 'Download Excel');
       setTxt('lbl-rep-sec1', '১. ফ্ল্যাট অনুযায়ী আয় ও ব্যয়ের পূর্ণাঙ্গ হিসাব', '1. Flat-Wise Income & Expense Ledger');
+      setTxt('lbl-rep-partner-title', '৪. চূড়ান্ত নিট লাভ-ক্ষতি অনুযায়ী পার্টনার বণ্টন', '4. Partner Distribution Based on Final Net Profit/Loss');
       setTxt('btn-room-rep-all', 'সব ফ্ল্যাট', 'All Flats');
       setTxt('lbl-rep-sec2', '২. ব্যয়ের খাতওয়ারি ও মেইনটেন্যান্স বিবরণ', '2. Expense & Maintenance Schedule');
       setTxt('lbl-rep-month-count', 'কয় মাস:', 'Months:');
@@ -1336,6 +1496,36 @@
       setTxt('btn-mc-3', '৩', '3');
       setTxt('btn-mc-6', '৬', '6');
       setTxt('sig-approved-by', 'অনুমোদনকারী (Admin / Owner)', 'Approved By (Admin / Owner)');
+
+      // Collector Monthly Report translations
+      setTxt('lbl-col-rep-title', 'কালেক্টরের মাসিক কালেকশন, খরচ ও জমার রিপোর্ট', 'Collector Monthly Collection, Expense & Handover Report');
+      setTxt('lbl-col-rep-back', '← ফিরে যান', '← Back');
+      setTxt('lbl-col-rep-pdf', 'PDF রিপোর্ট', 'PDF Report');
+      setTxt('lbl-col-rep-excel', 'Excel ডাউনলোড', 'Download Excel');
+      setTxt('lbl-col-rep-sec1', '১. ভাড়া আদায়ের বিস্তারিত তালিকা', '1. Rent Collections Detail');
+      setTxt('lbl-col-rep-sec2', '২. রুম বুকিং ও খালি কনফার্মেশন বিবরণ', '2. Room Bookings & Vacating Confirmations');
+      setTxt('lbl-col-rep-sec3', '৩. কালেক্টরের মাধ্যমে পরিশোধিত খরচ', '3. Expenses Paid by Collector');
+      setTxt('lbl-col-rep-sec4', '৪. অ্যাডমিনকে টাকা জমার (Handover) হিসাব', '4. Handover / Deposits to Admin');
+      setTxt('col-rep-sig-admin', 'অ্যাডমিন অনুমোদন (Admin / Owner)', 'Verified & Approved By Admin');
+
+      const colCollHead = document.getElementById('col-rep-coll-thead');
+      if (colCollHead) {
+        const ths = colCollHead.querySelectorAll('th');
+        if (ths[0]) ths[0].textContent = t('তারিখ', 'Date');
+        if (ths[1]) ths[1].textContent = t('ফ্ল্যাট ও রুম', 'Flat & Room');
+        if (ths[2]) ths[2].textContent = t('ধরন', 'Type');
+        if (ths[3]) ths[3].textContent = t('মাধ্যম', 'Method');
+        if (ths[4]) ths[4].textContent = t('পরিমাণ (AED)', 'Amount (AED)');
+      }
+
+      const colExpHead = document.getElementById('col-rep-exp-thead');
+      if (colExpHead) {
+        const ths = colExpHead.querySelectorAll('th');
+        if (ths[0]) ths[0].textContent = t('তারিখ', 'Date');
+        if (ths[1]) ths[1].textContent = t('খাত', 'Category');
+        if (ths[2]) ths[2].textContent = t('ফ্ল্যাট ও বিবরণ', 'Flat & Description');
+        if (ths[3]) ths[3].textContent = t('পরিমাণ (AED)', 'Amount (AED)');
+      }
 
       const repFlatHead = document.getElementById('report-flat-thead-row');
       if (repFlatHead) {
@@ -1349,6 +1539,14 @@
         if (ths[6]) ths[6].textContent = t('মেইনটে.', 'Maint.');
         if (ths[7]) ths[7].textContent = t('মূল ভাড়া', 'Base Rent');
         if (ths[8]) ths[8].textContent = t('নিট লাভ', 'Net Profit');
+      }
+
+      const repPartnerHead = document.getElementById('report-partner-thead-row');
+      if (repPartnerHead) {
+        const ths = repPartnerHead.querySelectorAll('th');
+        if (ths[0]) ths[0].textContent = t('পার্টনারের নাম', 'Partner Name');
+        if (ths[1]) ths[1].textContent = t('শেয়ার (%)', 'Share (%)');
+        if (ths[2]) ths[2].textContent = t('প্রাপ্য নিট লাভ / ক্ষতি (AED)', 'Net Profit / Loss Share (AED)');
       }
 
       const repRoomHead = document.getElementById('report-room-thead-row');
@@ -1373,7 +1571,6 @@
         if (ths[4]) ths[4].textContent = t('নিট লাভ', 'Net Profit');
       }
 
-      // Rent Modal
       setTxt('lbl-modal-expected', 'নির্ধারিত ভাড়া', 'Expected Rent');
       setTxt('lbl-modal-paid', 'ইতিমধ্যে আদায়', 'Already Paid');
       setTxt('lbl-modal-due', 'চলতি বাকি', 'Current Due');
@@ -1426,7 +1623,6 @@
       setTxt('btn-save-room-rent', 'সংরক্ষণ করুন', 'Save Changes');
       setTxt('btn-cancel-room-rent', 'বাতিল', 'Cancel');
 
-      // Badge, Receipt, Maint, Camera, PIN Modals
       setTxt('badge-edit-btn', 'তথ্য পরিবর্তন করুন', 'Edit Details');
       setTxt('badge-close-btn', 'বন্ধ', 'Close');
       setTxt('lbl-receipt-title', 'ভাড়া জমার রসিদ', 'Rent Payment Receipt');
@@ -1457,7 +1653,6 @@
       setTxt('btn-pin-confirm', 'নিশ্চিত করুন', 'Confirm');
       setTxt('btn-pin-cancel', 'বাতিল', 'Cancel');
 
-      // Collector Auth & Settings Modals
       setTxt('lbl-col-auth-title', 'কালেক্টর অ্যাকাউন্ট', 'Collector Account');
       setTxt('btn-col-logout', 'লগআউট', 'Logout');
       setTxt('col-tab-login', 'লগইন করুন', 'Sign In');
@@ -1476,20 +1671,30 @@
 
       setTxt('lbl-settings-title', 'অ্যাডমিন সেটিংস', 'Admin Settings');
       setTxt('set-tab-flats', 'ফ্ল্যাট ও রুম', 'Flats & Rooms');
-      setTxt('set-tab-collectors', 'কালেক্টর ও পারমিশন', 'Collectors & Access');
-      setTxt('set-tab-pin', 'অ্যাডমিন পিন', 'Admin PIN');
+      setTxt('set-tab-partners', 'পার্টনার শেয়ার', 'Partners');
+      setTxt('set-tab-collectors', 'কালেক্টর', 'Collectors');
+      setTxt('set-tab-pin', 'পিন', 'PIN');
       setTxt('lbl-set-add-flat', 'নতুন ফ্ল্যাট যোগ করুন', 'Add New Flat');
       setPh('new-flat-num', 'ফ্ল্যাট নং', 'Flat No.');
       setPh('new-flat-rooms', 'রুম সংখ্যা', 'Rooms');
       setPh('new-flat-rent', 'রুম ভাড়া (AED)', 'Rent (AED)');
       setTxt('btn-set-add-flat', '+ নতুন ফ্ল্যাট যোগ করুন', '+ Add New Flat');
+
+      setTxt('lbl-set-add-partner', 'নতুন পার্টনার ও শেয়ার (%) যোগ করুন', 'Add Partner & Profit Share (%)');
+      setPh('new-partner-name', 'পার্টনারের নাম', 'Partner Name');
+      setPh('new-partner-pct', 'শেয়ার %', 'Share %');
+      setTxt('btn-set-add-partner', '+ পার্টনার যোগ করুন', '+ Add Partner');
+
       setTxt('lbl-set-new-pin', 'নতুন অ্যাডমিন পিন (৪-৬ সংখ্যা)', 'New Admin PIN (4-6 digits)');
       setPh('new-admin-pin-input', 'নতুন পিন লিখুন', 'Enter new PIN');
       setTxt('btn-set-update-pin', 'পিন পরিবর্তন করুন', 'Update PIN');
       setTxt('lbl-set-reset-month', 'চলতি মাসের ডেটা রিসেট', 'Reset Current Month Data');
       setTxt('btn-set-reset-month', 'এই মাসের সব ডেটা মুছে পরিষ্কার করুন', 'Clear All Data for This Month');
 
-      // Expense Manager, Collector Ledger & Archive Modals
+      setTxt('lbl-partner-profit-modal-title', 'পার্টনার অনুযায়ী নিট লাভ বণ্টন', 'Partner Net Profit Distribution');
+      setTxt('btn-partner-manage-shortcut', 'পার্টনার ও শেয়ার (%) সেটিংস ▸', 'Manage Partners & Share (%) ▸');
+      setTxt('btn-partner-modal-close', 'বন্ধ', 'Close');
+
       setTxt('expense-mgr-title', 'খরচ ব্যবস্থাপনা', 'Expense Manager');
       setTxt('dewa-card-title', 'ফ্ল্যাট অনুযায়ী DEWA বিল (AED)', 'Flat-Wise DEWA Bill (AED)');
       setTxt('lbl-shared-inet-title', 'যৌথ ইন্টারনেট বিল (AED)', 'Shared Internet Bill (AED)');
@@ -1499,6 +1704,7 @@
       setTxt('lbl-exp-edit-hist-title', 'বিল সংশোধন হিস্ট্রি', 'Bill Edit History');
 
       setTxt('lbl-cl-modal-title', 'কালেক্টর অনুযায়ী কালেকশন, খরচ ও বুকিং হিসাব', 'Collector Collection, Expense & Booking Ledger');
+      setTxt('btn-open-col-monthly-rep', '📄 মাসিক রিপোর্ট', '📄 Monthly Report');
       setTxt('cl-subtab-collections', 'ভাড়া আদায় তালিকা', 'Rent Collections');
       setTxt('cl-subtab-expenses', 'খরচ পরিশোধ', 'Expenses Paid');
       setTxt('cl-subtab-bookings', 'বুকিং ও খালি রুম', 'Bookings & Vacating');
@@ -1579,10 +1785,13 @@
       isAuthenticated: false,
       activeCollector: null,
       collectors: [],
+      partners: [],
       selectedMonthKey: initialLiveKey,
       currentLiveMonthKey: initialLiveKey,
       selectedFlatId: 'all',
       isReportView: false,
+      isCollectorReportView: false,
+      reportCollectorName: '',
       reportMonthCount: 1,
       flatsConfig: JSON.parse(JSON.stringify(INITIAL_FLATS_CONFIG)),
       months: {},
@@ -2180,6 +2389,7 @@
       const sharedPayload = {
         adminPinHash: appState.adminPinHash || DEFAULT_ADMIN_PIN_HASH,
         collectors: appState.collectors,
+        partners: Array.isArray(appState.partners) ? appState.partners : [],
         flatsConfig: appState.flatsConfig,
         monthsJson: JSON.stringify(compactMonths),
         notifications: appState.notifications,
@@ -2243,6 +2453,7 @@
 
     function saveState() {
       appState.months = purgeEntriesBeforeDec2026(appState.months);
+      if (!Array.isArray(appState.partners)) appState.partners = [];
       saveAuthSession();
       try {
         localStorage.setItem('dubai_room_rent_v6', JSON.stringify(appState));
@@ -2262,6 +2473,9 @@
       }
       if (!appState.adminPinHash) {
         appState.adminPinHash = DEFAULT_ADMIN_PIN_HASH;
+      }
+      if (!Array.isArray(appState.partners)) {
+        appState.partners = [];
       }
       Object.keys(appState.months || {}).forEach(mKey => {
         const mo = appState.months[mKey];
@@ -2416,6 +2630,8 @@
       appState.activeCollector = null;
       appState.role = 'collector';
       appState.isAuthenticated = false;
+      appState.isReportView = false;
+      appState.isCollectorReportView = false;
       appState.selectedFlatId = 'all';
       try { localStorage.removeItem('dubai_room_rent_session_v1'); } catch (e) {}
       saveState();
@@ -2494,6 +2710,9 @@
                   }
                 }
               }
+              if (Array.isArray(data.partners)) {
+                appState.partners = data.partners;
+              }
               if (Array.isArray(data.flatsConfig) && data.flatsConfig.length > 0) {
                 appState.flatsConfig = data.flatsConfig;
               }
@@ -2541,6 +2760,9 @@
                 }
                 if (!document.getElementById('handover-breakdown-modal').classList.contains('hidden')) {
                   renderHandoverBreakdownModal();
+                }
+                if (!document.getElementById('partner-profit-modal').classList.contains('hidden')) {
+                  renderPartnerProfitModal();
                 }
               } else {
                 renderHeader();
@@ -2897,6 +3119,12 @@
     }
 
     function toggleReportView() {
+      if (appState.isCollectorReportView) {
+        appState.isCollectorReportView = false;
+        appState.isReportView = false;
+        renderAll();
+        return;
+      }
       appState.isReportView = !appState.isReportView;
       if (appState.isReportView) {
         pushAppModalHistory('report');
@@ -2931,7 +3159,7 @@
         : 'px-2.5 py-0.5 rounded-full text-xs font-semibold transition text-gray-600 hover:text-gray-900';
 
       document.getElementById('btn-admin-settings').classList.toggle('hidden', appState.role !== 'admin');
-      document.getElementById('btn-toggle-report').textContent = appState.isReportView
+      document.getElementById('btn-toggle-report').textContent = (appState.isReportView || appState.isCollectorReportView)
         ? t('← হিসাব পাতায় ফিরুন', '← Back to Ledger')
         : t('মাসিক রিপোর্ট', 'Monthly Report');
 
@@ -2964,6 +3192,7 @@
       }
 
       const filterBar = document.getElementById('flat-filter-bar');
+      filterBar.classList.toggle('hidden', !!appState.isCollectorReportView);
       const pills = [
         { id: 'all', label: t('সব ফ্ল্যাট', 'All Flats') },
         ...visibleFlats.map(f => ({ id: f.id, label: `${t('ফ্ল্যাট', 'Flat')} ${escHtml(fmtFlatNo(f.number))}` }))
@@ -2972,6 +3201,40 @@
         const active = appState.selectedFlatId === p.id;
         return `<button type="button" onclick="selectFlat('${escHtml(p.id)}')" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-[#0f1714] text-white' : 'bg-[#e7ece9] text-gray-800 hover:bg-gray-300/70'}">${p.label}</button>`;
       }).join('');
+    }
+
+    function getCurrentScopedNetProfit(mObj = getMonthObj()) {
+      const visibleFlats = getVisibleFlats(mObj);
+      const visibleIdsSet = getVisibleFlatIdsSet(mObj);
+      const flatsToShow = appState.selectedFlatId === 'all'
+        ? visibleFlats
+        : visibleFlats.filter(f => f.id === appState.selectedFlatId);
+      const showSharedInternet = appState.selectedFlatId === 'all' && !hasAnyHiddenFlatsForCurrentUser(mObj);
+
+      let collectedTotal = 0;
+      let dewaTotal = 0;
+      let baseRentTotal = 0;
+
+      flatsToShow.forEach(f => {
+        dewaTotal += Number(f.dewaBill) || 0;
+        if (f.baseRentPaid) baseRentTotal += Number(f.baseRent) || 0;
+        f.rooms.forEach(r => {
+          const prevDueCollected = (r.payments || []).filter(p => p.type === 'prev_due').reduce((s, p) => s + (p.amount || 0), 0);
+          collectedTotal += (Number(r.paidRent) || 0) + prevDueCollected;
+        });
+      });
+
+      const maintTotal = (mObj.maintenance || [])
+        .filter(m => visibleIdsSet.has(m.flatId) && (appState.selectedFlatId === 'all' || m.flatId === appState.selectedFlatId))
+        .reduce((s, m) => s + (Number(m.amount) || 0), 0);
+
+      const internetCost = showSharedInternet ? (Number(mObj.internetBill) || 0) : 0;
+      const finalAdminExpense = dewaTotal + internetCost + maintTotal + baseRentTotal;
+      return {
+        collectedTotal,
+        finalAdminExpense,
+        netProfit: collectedTotal - finalAdminExpense
+      };
     }
 
     function renderDailyView() {
@@ -3043,10 +3306,14 @@
 
       const thirdCard = document.getElementById('card-third');
       if (isAdmin) {
+        const partnersList = Array.isArray(appState.partners) ? appState.partners : [];
+        thirdCard.onclick = () => openPartnerProfitModal();
+        thirdCard.className = 'card-soft px-3 py-2 sm:p-3.5 cursor-pointer hover:border-emerald-400 transition';
         thirdCard.innerHTML = `
           <div class="flex sm:block items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 sm:justify-between">
               <span class="text-xs font-bold text-gray-700">${t('নিট লাভ', 'Net Profit')}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-[#166543]">${partnersList.length > 0 ? `${t('শেয়ার', 'Share')} (${fmtNum(partnersList.length)}) ▾` : `${t('শেয়ার সেট', 'Set Share')} ▸`}</span>
             </div>
             <div class="flex items-baseline gap-1.5 sm:block sm:mt-1 text-right sm:text-left">
               <p class="text-sm sm:text-lg font-bold ${netProfit >= 0 ? 'text-[#166543]' : 'text-rose-600'} leading-tight">${fmtAED(netProfit)} AED</p>
@@ -3055,6 +3322,8 @@
           </div>
         `;
       } else {
+        thirdCard.onclick = null;
+        thirdCard.className = 'card-soft px-3 py-2 sm:p-3.5';
         thirdCard.innerHTML = `
           <div class="flex sm:block items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 sm:justify-between">
@@ -3159,6 +3428,170 @@
           </div>
         `;
       }).join('');
+    }
+
+    // ==================== PARTNER PROFIT SHARE MANAGEMENT & BREAKDOWN ====================
+    function getPartnersTotalPct() {
+      return (appState.partners || []).reduce((sum, p) => sum + (Number(p.percentage) || 0), 0);
+    }
+
+    function addPartnerShare() {
+      if (appState.role !== 'admin') return;
+      const name = (document.getElementById('new-partner-name')?.value || '').trim();
+      const pct = Number(document.getElementById('new-partner-pct')?.value) || 0;
+
+      if (!name || pct <= 0 || pct > 100) {
+        showToast(t('পার্টনারের নাম ও সঠিক শেয়ার (%) দিন (১ - ১০০)', 'Enter partner name and valid share % (1 - 100)'));
+        return;
+      }
+
+      const currentTotal = getPartnersTotalPct();
+      if (Number((currentTotal + pct).toFixed(2)) > 100) {
+        const rem = Math.max(0, Number((100 - currentTotal).toFixed(2)));
+        showToast(t(`মোট শেয়ার ১০০% এর বেশি হতে পারবে না (অবশিষ্ট: ${fmtNum(rem)}%)`, `Total share cannot exceed 100% (Remaining: ${rem}%)`));
+        return;
+      }
+
+      if (!Array.isArray(appState.partners)) appState.partners = [];
+      appState.partners.push({
+        id: 'p-' + getAccurateNow() + Math.random().toString(36).slice(2, 5),
+        name,
+        percentage: Number(pct.toFixed(2))
+      });
+
+      document.getElementById('new-partner-name').value = '';
+      document.getElementById('new-partner-pct').value = '';
+      pushNotif(`Admin: পার্টনার "${name}" (${fmtNum(pct)}%) যোগ করা হয়েছে`);
+      saveState();
+      renderSettingsContent();
+      renderAll();
+      showToast(t(`${name} (${fmtNum(pct)}%) যোগ হয়েছে`, `${name} (${pct}%) added`));
+    }
+
+    function updatePartnerPercentage(partnerId, newVal) {
+      if (appState.role !== 'admin') return;
+      const p = (appState.partners || []).find(x => x.id === partnerId);
+      if (!p) return;
+      const val = Number(newVal) || 0;
+      if (val <= 0 || val > 100) {
+        showToast(t('সঠিক শেয়ার (%) লিখুন', 'Enter valid share %'));
+        renderSettingsContent();
+        return;
+      }
+      const othersTotal = (appState.partners || [])
+        .filter(x => x.id !== partnerId)
+        .reduce((s, x) => s + (Number(x.percentage) || 0), 0);
+
+      if (Number((othersTotal + val).toFixed(2)) > 100) {
+        const maxAllowed = Math.max(0, Number((100 - othersTotal).toFixed(2)));
+        showToast(t(`সর্বোচ্চ ${fmtNum(maxAllowed)}% দেওয়া যাবে`, `Maximum allowed is ${maxAllowed}%`));
+        renderSettingsContent();
+        return;
+      }
+
+      p.percentage = Number(val.toFixed(2));
+      saveState();
+      renderSettingsContent();
+      renderAll();
+      showToast(t(`${p.name} এর শেয়ার আপডেট হয়েছে`, `${p.name}'s share updated`));
+    }
+
+    function removePartnerShare(partnerId) {
+      if (appState.role !== 'admin') return;
+      const p = (appState.partners || []).find(x => x.id === partnerId);
+      if (!p) return;
+      appState.partners = (appState.partners || []).filter(x => x.id !== partnerId);
+      pushNotif(`Admin: পার্টনার "${p.name}" মুছে ফেলা হয়েছে`);
+      saveState();
+      renderSettingsContent();
+      renderAll();
+      showToast(t(`${p.name} মুছে ফেলা হয়েছে`, `${p.name} removed`));
+    }
+
+    function openPartnerProfitModal() {
+      if (appState.role !== 'admin') return;
+      renderPartnerProfitModal();
+      const m = document.getElementById('partner-profit-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      pushAppModalHistory('partner-profit');
+    }
+
+    function closePartnerProfitModal() {
+      const m = document.getElementById('partner-profit-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function renderPartnerProfitModal() {
+      if (appState.role !== 'admin') return;
+      const mObj = getMonthObj();
+      const visibleFlats = getVisibleFlats(mObj);
+      const scopeLabel = appState.selectedFlatId === 'all'
+        ? t('সব ফ্ল্যাট', 'All Flats')
+        : `${t('ফ্ল্যাট', 'Flat')} ${fmtFlatNo(visibleFlats.find(f => f.id === appState.selectedFlatId)?.number || '')}`;
+
+      document.getElementById('partner-profit-modal-subtitle').textContent = `${formatMonthLabel(appState.selectedMonthKey)} • ${scopeLabel}`;
+
+      const { collectedTotal, finalAdminExpense, netProfit } = getCurrentScopedNetProfit(mObj);
+      const partners = Array.isArray(appState.partners) ? appState.partners : [];
+      const totalPct = getPartnersTotalPct();
+      const bodyEl = document.getElementById('partner-profit-modal-body');
+
+      if (partners.length === 0) {
+        bodyEl.innerHTML = `
+          <div class="bg-[#f4f7f5] border border-gray-200 rounded-2xl p-3 flex items-center justify-between">
+            <span class="font-bold text-gray-800">${t('মোট নিট লাভ', 'Total Net Profit')}</span>
+            <span class="text-base font-bold ${netProfit >= 0 ? 'text-[#166543]' : 'text-rose-600'}">${fmtAED(netProfit)} AED</span>
+          </div>
+          <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-center space-y-1.5">
+            <p class="font-bold text-amber-950">${t('এখনো কোনো পার্টনার যোগ করা হয়নি', 'No partners configured yet')}</p>
+            <p class="text-[11px] text-amber-900">${t('নিচের বাটনে ক্লিক করে অ্যাডমিন সেটিংস থেকে পার্টনারের নাম ও শেয়ার (%) যোগ করুন।', 'Click the button below to add partner names and share (%) in Admin Settings.')}</p>
+          </div>
+        `;
+        return;
+      }
+
+      let allocatedSum = 0;
+      const rowsHtml = partners.map(p => {
+        const pct = Number(p.percentage) || 0;
+        const shareAmt = Math.round((netProfit * pct) / 100);
+        allocatedSum += shareAmt;
+        return `
+          <div class="bg-[#f4f7f5] border border-gray-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-sm text-[#0f1714]">${escHtml(p.name)}</p>
+              <span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-[#166543]">${t('শেয়ার', 'Share')}: ${fmtNum(pct)}%</span>
+            </div>
+            <div class="text-right">
+              <p class="text-sm sm:text-base font-bold ${shareAmt >= 0 ? 'text-[#166543]' : 'text-rose-600'}">${fmtAED(shareAmt)} AED</p>
+              <p class="text-[10px] text-gray-600">${netProfit >= 0 ? t('প্রাপ্য লাভ', 'Profit Share') : t('ক্ষতির অংশ', 'Loss Share')}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const unallocatedPct = Math.max(0, Number((100 - totalPct).toFixed(2)));
+      const unallocatedAmt = netProfit - allocatedSum;
+
+      bodyEl.innerHTML = `
+        <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-emerald-950">${t('মোট নিট লাভ', 'Total Net Profit')}</p>
+            <p class="text-[10px] text-emerald-800">${t('আয়', 'Inc')} ${fmtAED(collectedTotal)} − ${t('ব্যয়', 'Exp')} ${fmtAED(finalAdminExpense)} AED</p>
+          </div>
+          <span class="text-base font-bold ${netProfit >= 0 ? 'text-[#166543]' : 'text-rose-600'}">${fmtAED(netProfit)} AED</span>
+        </div>
+
+        <div class="space-y-2 max-h-60 overflow-y-auto pr-0.5">${rowsHtml}</div>
+
+        ${unallocatedPct > 0 ? `
+          <div class="bg-amber-50 border border-amber-300 rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
+            <span class="font-semibold text-amber-950">${t('অবশিষ্ট অবণ্টিত শেয়ার', 'Unallocated Share')} (${fmtNum(unallocatedPct)}%)</span>
+            <span class="font-bold text-amber-950">${fmtAED(unallocatedAmt)} AED</span>
+          </div>
+        ` : ''}
+      `;
     }
 
     function renderExpenseManagerModal() {
@@ -3750,6 +4183,335 @@
           ${isAdmin ? `<td class="py-2 px-2 text-right font-bold ${r.profit >= 0 ? 'text-[#166543]' : 'text-rose-600'}">${fmtAED(r.profit)}</td>` : ''}
         </tr>
       `).join('');
+
+      // 4. Partner Share Distribution Card (Placed at the VERY BOTTOM after final profit/loss)
+      const partnerCard = document.getElementById('report-partner-share-card');
+      const partnersList = Array.isArray(appState.partners) ? appState.partners : [];
+      if (isAdmin && partnersList.length > 0 && partnerCard) {
+        partnerCard.classList.remove('hidden');
+        const scopedProfitObj = getCurrentScopedNetProfit(mObj);
+        const scopedNet = scopedProfitObj.netProfit;
+        const totPct = getPartnersTotalPct();
+        document.getElementById('report-partner-total-pct-badge').textContent = `${t('মোট শেয়ার', 'Total Share')}: ${fmtNum(totPct)}%`;
+
+        let allocSum = 0;
+        document.getElementById('report-partner-table').innerHTML = partnersList.map(p => {
+          const pct = Number(p.percentage) || 0;
+          const shareVal = Math.round((scopedNet * pct) / 100);
+          allocSum += shareVal;
+          return `
+            <tr>
+              <td class="py-2 px-2.5 font-bold text-[#0f1714]">${escHtml(p.name)}</td>
+              <td class="py-2 px-2.5 text-center font-semibold text-gray-800">${fmtNum(pct)}%</td>
+              <td class="py-2 px-2.5 text-right font-bold ${shareVal >= 0 ? 'text-[#166543]' : 'text-rose-600'}">${fmtAED(shareVal)} AED</td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('report-partner-tfoot').innerHTML = `
+          <tr>
+            <td class="py-2 px-2.5">${t('বন্টিত মোট', 'Total Distributed')}</td>
+            <td class="py-2 px-2.5 text-center">${fmtNum(totPct)}%</td>
+            <td class="py-2 px-2.5 text-right ${allocSum >= 0 ? 'text-[#166543]' : 'text-rose-600'}">${fmtAED(allocSum)} AED</td>
+          </tr>
+        `;
+      } else if (partnerCard) {
+        partnerCard.classList.add('hidden');
+      }
+    }
+
+    // ==================== ONE-CLICK COLLECTOR MONTHLY REPORT ====================
+    function openCollectorMonthlyReport(collectorNameOverride = null) {
+      const mObj = getMonthObj();
+      const { collectorNames } = getCollectorMonthActivity(mObj);
+      const validCollectors = collectorNames.filter(n => n !== 'Admin');
+
+      let chosen = collectorNameOverride || (selectedLedgerCollector !== 'all' && selectedLedgerCollector !== 'Admin' ? selectedLedgerCollector : '');
+      if (!chosen && appState.role === 'collector' && appState.activeCollector && appState.activeCollector.name) {
+        chosen = appState.activeCollector.name;
+      }
+      if (!chosen) {
+        chosen = validCollectors[0] || 'all';
+      }
+
+      appState.reportCollectorName = chosen;
+      appState.isCollectorReportView = true;
+      appState.isReportView = false;
+      closeCollectorLedgerModal();
+      pushAppModalHistory('collector-report');
+      renderAll();
+    }
+
+    function selectCollectorForMonthlyReport(name) {
+      appState.reportCollectorName = name;
+      renderCollectorMonthlyReport();
+    }
+
+    function closeCollectorMonthlyReport() {
+      appState.isCollectorReportView = false;
+      renderAll();
+    }
+
+    function downloadCollectorReportPDF() {
+      const who = appState.reportCollectorName || 'Collector';
+      const prevTitle = document.title;
+      document.title = `Collector_Report_${who.replace(/\s+/g, '_')}_${appState.selectedMonthKey}`;
+      showToast(t('কালেক্টর PDF রিপোর্ট খোলা হচ্ছে...', 'Opening Collector PDF Report...'));
+      setTimeout(() => {
+        window.print();
+        document.title = prevTitle;
+      }, 200);
+    }
+
+    function exportCollectorReportCSV() {
+      const mObj = getMonthObj();
+      const { allPayments, allExpenses, allBookings, allVacancies, handovers } = getCollectorMonthActivity(mObj);
+      const targetWho = appState.reportCollectorName || 'all';
+
+      const matchWho = (item) => targetWho === 'all' ? item.by !== 'Admin' : item.by === targetWho;
+      const payments = allPayments.filter(matchWho);
+      const expenses = allExpenses.filter(matchWho);
+      const bookings = allBookings.filter(matchWho);
+      const vacancies = allVacancies.filter(matchWho);
+      const myHandovers = handovers.filter(h => targetWho === 'all' ? h.collector !== 'Admin' : h.collector === targetWho);
+
+      const totalRent = payments.reduce((s, p) => s + p.amount, 0);
+      const cashRent = payments.filter(p => !isBankChannel(p.method)).reduce((s, p) => s + p.amount, 0);
+      const bankRent = payments.filter(p => isBankChannel(p.method)).reduce((s, p) => s + p.amount, 0);
+      const totalBookingDep = bookings.reduce((s, b) => s + b.bookingDeposit, 0);
+      const totalExp = expenses.reduce((s, e) => s + e.amount, 0);
+      const confirmedHo = myHandovers.filter(h => h.status === 'confirmed').reduce((s, h) => s + h.amount, 0);
+      const pendingHo = myHandovers.filter(h => h.status === 'pending').reduce((s, h) => s + h.amount, 0);
+      const cashDue = (cashRent + totalBookingDep) - totalExp - confirmedHo;
+
+      const rows = [
+        [`COLLECTOR MONTHLY STATEMENT: ${targetWho === 'all' ? 'ALL COLLECTORS' : targetWho.toUpperCase()}`],
+        [`Month: ${formatMonthEn(appState.selectedMonthKey)}`],
+        [],
+        ['SUMMARY'],
+        ['Total Rent Collected (AED)', totalRent],
+        ['Cash Rent Collected (AED)', cashRent],
+        ['Bank/Account Rent Collected (AED)', bankRent],
+        ['Booking Deposits Collected (AED)', totalBookingDep],
+        ['Expenses Paid by Collector (AED)', totalExp],
+        ['Confirmed Handover to Admin (AED)', confirmedHo],
+        ['Pending Handover Approval (AED)', pendingHo],
+        ['Net Cash in Hand Due (AED)', cashDue],
+        [],
+        ['1. RENT COLLECTIONS'],
+        ['Date', 'Collector', 'Flat', 'Room', 'Type', 'Method', 'Amount (AED)'],
+        ...payments.map(p => [
+          p.date || '',
+          p.by,
+          `Flat ${toEnDigits(p.flatNumber)}`,
+          `Room ${toEnDigits(p.roomNo)}`,
+          p.type === 'prev_due' ? 'Previous Arrears' : 'Current Rent',
+          isBankChannel(p.method) ? 'Bank' : 'Cash',
+          p.amount
+        ]),
+        [],
+        ['2. BOOKINGS & VACATING CONFIRMATIONS'],
+        ['Status', 'Collector', 'Flat', 'Room', 'Tenant / Date', 'Rent (AED)', 'Deposit / Refund (AED)'],
+        ...bookings.map(b => ['Booked', b.by, `Flat ${toEnDigits(b.flatNumber)}`, `Room ${toEnDigits(b.roomNo)}`, b.tenantName, b.bookingRent, b.bookingDeposit]),
+        ...vacancies.map(v => ['Vacating', v.by, `Flat ${toEnDigits(v.flatNumber)}`, `Room ${toEnDigits(v.roomNo)}`, v.vacateDate, '', v.depositRefund]),
+        [],
+        ['3. EXPENSES PAID'],
+        ['Date', 'Collector', 'Category', 'Flat', 'Description', 'Amount (AED)'],
+        ...expenses.map(e => [e.date || '', e.by, e.category, `Flat ${toEnDigits(e.flatNumber)}`, e.desc, e.amount]),
+        [],
+        ['4. HANDOVER / DEPOSITS TO ADMIN'],
+        ['Requested At', 'Collector', 'Channel', 'Note', 'Status', 'Amount (AED)'],
+        ...myHandovers.map(h => [h.requestedAt, h.collector, isBankChannel(h.channel) ? 'Bank' : 'Cash', h.note, h.status, h.amount])
+      ];
+
+      const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Collector_Statement_${targetWho.replace(/\s+/g, '_')}_${appState.selectedMonthKey}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(t('কালেক্টর Excel (.csv) ডাউনলোড হয়েছে', 'Collector Excel (.csv) downloaded'));
+    }
+
+    function renderCollectorMonthlyReport() {
+      const mObj = getMonthObj();
+      const { collectorNames, allPayments, allExpenses, allBookings, allVacancies, handovers } = getCollectorMonthActivity(mObj);
+      const validCollectors = collectorNames.filter(n => n !== 'Admin');
+      let targetWho = appState.reportCollectorName || (validCollectors[0] || 'all');
+      if (targetWho !== 'all' && !validCollectors.includes(targetWho)) {
+        targetWho = validCollectors[0] || 'all';
+        appState.reportCollectorName = targetWho;
+      }
+
+      const displayName = targetWho === 'all' ? t('সকল কালেক্টর', 'All Collectors') : targetWho;
+      const nowD = new Date(getAccurateNow());
+
+      document.getElementById('col-rep-badge').textContent = displayName;
+      document.getElementById('col-rep-meta').textContent = `${t('রিপোর্টিং মাস', 'Reporting Month')}: ${formatMonthLabel(appState.selectedMonthKey)} • ${t('কালেক্টর', 'Collector')}: ${displayName}`;
+      document.getElementById('col-rep-month-pill').textContent = formatMonthLabel(appState.selectedMonthKey);
+      document.getElementById('col-rep-sig-collector').textContent = `${t('কালেক্টর স্বাক্ষর', 'Collector Signature')}: ${displayName}`;
+      document.getElementById('col-rep-timestamp').textContent = `${t('রিপোর্ট তৈরির সময়', 'Generated at')}: ${nowD.toLocaleDateString('en-GB')} ${nowD.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
+
+      // Collector switcher pills
+      const pillNames = [...validCollectors, ...(validCollectors.length > 1 ? ['all'] : [])];
+      document.getElementById('col-rep-collector-pills').innerHTML = pillNames.map(name => {
+        const active = targetWho === name;
+        const label = name === 'all' ? t('সব কালেক্টর', 'All Collectors') : escHtml(name);
+        return `<button type="button" onclick="selectCollectorForMonthlyReport('${escHtml(name)}')" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-[#0f1714] text-white' : 'bg-[#e7ece9] text-gray-800 hover:bg-gray-300'}">${label}</button>`;
+      }).join('');
+
+      const matchWho = (item) => targetWho === 'all' ? item.by !== 'Admin' : item.by === targetWho;
+      const payments = allPayments.filter(matchWho);
+      const expenses = allExpenses.filter(matchWho);
+      const bookings = allBookings.filter(matchWho);
+      const vacancies = allVacancies.filter(matchWho);
+      const myHandovers = handovers.filter(h => targetWho === 'all' ? h.collector !== 'Admin' : h.collector === targetWho);
+
+      const totalRent = payments.reduce((s, p) => s + p.amount, 0);
+      const cashRent = payments.filter(p => !isBankChannel(p.method)).reduce((s, p) => s + p.amount, 0);
+      const bankRent = payments.filter(p => isBankChannel(p.method)).reduce((s, p) => s + p.amount, 0);
+      const totalBookingDep = bookings.reduce((s, b) => s + b.bookingDeposit, 0);
+      const totalExp = expenses.reduce((s, e) => s + e.amount, 0);
+      const confirmedHo = myHandovers.filter(h => h.status === 'confirmed').reduce((s, h) => s + h.amount, 0);
+      const pendingHo = myHandovers.filter(h => h.status === 'pending').reduce((s, h) => s + h.amount, 0);
+      const netCashDue = (cashRent + totalBookingDep) - totalExp - confirmedHo;
+
+      document.getElementById('col-rep-kpis').innerHTML = `
+        <div class="bg-emerald-50 border border-emerald-300 p-3 rounded-2xl">
+          <p class="text-[11px] text-emerald-900">${t('মোট ভাড়া আদায়', 'Total Rent Collected')}</p>
+          <p class="text-sm sm:text-base font-bold text-[#166543] mt-0.5">${fmtAED(totalRent)} AED</p>
+          <p class="text-[10px] text-gray-700 mt-0.5">${t('নগদ', 'Cash')} ${fmtAED(cashRent)} • ${t('ব্যাংক', 'Bank')} ${fmtAED(bankRent)}</p>
+        </div>
+        <div class="bg-sky-50 border border-sky-300 p-3 rounded-2xl">
+          <p class="text-[11px] text-sky-900">${t('বুকিং ডিপোজিট আদায়', 'Booking Deposits')}</p>
+          <p class="text-sm sm:text-base font-bold text-sky-950 mt-0.5">${fmtAED(totalBookingDep)} AED</p>
+          <p class="text-[10px] text-gray-700 mt-0.5">${t('বুক', 'Bkd')}: ${fmtNum(bookings.length)} • ${t('খালি', 'Vac')}: ${fmtNum(vacancies.length)}</p>
+        </div>
+        <div class="bg-rose-50 border border-rose-300 p-3 rounded-2xl">
+          <p class="text-[11px] text-rose-900">${t('কালেক্টরের মাধ্যমে খরচ', 'Expenses Paid')}</p>
+          <p class="text-sm sm:text-base font-bold text-rose-600 mt-0.5">${fmtAED(totalExp)} AED</p>
+          <p class="text-[10px] text-gray-700 mt-0.5">${fmtNum(expenses.length)}${t('টি বিল / খরচ', ' Bills / Items')}</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-300 p-3 rounded-2xl">
+          <p class="text-[11px] text-amber-950 font-semibold">${t('অবশিষ্ট নগদ পাওনা', 'Net Cash in Hand Due')}</p>
+          <p class="text-sm sm:text-base font-bold ${netCashDue >= 0 ? 'text-amber-950' : 'text-rose-600'} mt-0.5">${fmtAED(netCashDue)} AED</p>
+          <p class="text-[10px] text-gray-700 mt-0.5">${t('জমা কনফার্মড', 'Confirmed')}: ${fmtAED(confirmedHo)}${pendingHo > 0 ? ` • ${t('পেন্ডিং', 'Pending')}: ${fmtAED(pendingHo)}` : ''}</p>
+        </div>
+      `;
+
+      // Section 1: Collections Table
+      document.getElementById('col-rep-coll-badge').textContent = `${t('মোট আদায়', 'Total')}: ${fmtAED(totalRent)} AED`;
+      const collBody = document.getElementById('col-rep-coll-tbody');
+      if (payments.length === 0) {
+        collBody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-600">${t('এই মাসে কোনো ভাড়া আদায়ের রেকর্ড নেই', 'No rent collections recorded this month')}</td></tr>`;
+      } else {
+        collBody.innerHTML = payments.map(p => {
+          const methDisp = isBankChannel(p.method) ? t('ব্যাংক / অ্যাকাউন্ট', 'Bank / Account') : t('নগদ (Cash)', 'Cash');
+          return `
+            <tr>
+              <td class="py-2 px-2 text-gray-700">${escHtml(p.date || '-')}</td>
+              <td class="py-2 px-2 font-bold text-[#0f1714]">${t('ফ্ল্যাট', 'Flat')} ${escHtml(fmtFlatNo(p.flatNumber))} • ${t('রুম', 'Room')} ${fmtNum(p.roomNo)}${targetWho === 'all' ? ` <span class="text-[10px] font-semibold text-gray-600">(${escHtml(p.by)})</span>` : ''}</td>
+              <td class="py-2 px-2 text-gray-800">${p.type === 'prev_due' ? t('বকেয়া আদায়', 'Previous Arrears') : t('নিয়মিত ভাড়া', 'Regular Rent')}</td>
+              <td class="py-2 px-2 text-gray-800">${escHtml(methDisp)}</td>
+              <td class="py-2 px-2 text-right font-bold text-[#166543]">${fmtAED(p.amount)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+      document.getElementById('col-rep-coll-tfoot').innerHTML = `
+        <tr>
+          <td colspan="4" class="py-2 px-2">${t('সর্বমোট ভাড়া আদায়', 'Total Rent Collected')} (${fmtNum(payments.length)} ${t('এন্ট্রি', 'Entries')})</td>
+          <td class="py-2 px-2 text-right text-[#166543]">${fmtAED(totalRent)} AED</td>
+        </tr>
+      `;
+
+      // Section 2: Bookings & Vacancies
+      document.getElementById('col-rep-bk-badge').textContent = `${t('বুকিং', 'Booked')}: ${fmtNum(bookings.length)} • ${t('খালি', 'Vacating')}: ${fmtNum(vacancies.length)}`;
+      const bkBody = document.getElementById('col-rep-bk-body');
+      if (bookings.length === 0 && vacancies.length === 0) {
+        bkBody.innerHTML = `<p class="text-gray-600 text-center py-3">${t('এই মাসে কোনো বুকিং বা খালি রুম কনফার্মেশন নেই', 'No booking or vacating records this month')}</p>`;
+      } else {
+        const bkHtml = bookings.map(b => `
+          <div class="bg-sky-50 border border-sky-300 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-[#0f1714]">${t('ফ্ল্যাট', 'Flat')} ${escHtml(fmtFlatNo(b.flatNumber))} • ${t('রুম', 'Room')} ${fmtNum(b.roomNo)} <span class="px-2 py-0.5 rounded-full text-[10px] bg-sky-200 text-sky-950 ml-1">${t('বুকিং কনফার্ম', 'Booked')}</span></p>
+              <p class="text-[11px] text-gray-800 mt-0.5">${t('ভাড়াটিয়া', 'Tenant')}: <strong>${escHtml(b.tenantName)}</strong>${b.tenantPhone ? ` (${escHtml(b.tenantPhone)})` : ''} • ${t('ভাড়া', 'Rent')}: ${fmtAED(b.bookingRent)} AED${b.date ? ` • ${escHtml(b.date)}` : ''}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-[10px] text-gray-600">${t('ডিপোজিট জমা', 'Deposit Paid')}</p>
+              <p class="font-bold text-sky-950">${fmtAED(b.bookingDeposit)} AED</p>
+            </div>
+          </div>
+        `).join('');
+
+        const vacHtml = vacancies.map(v => `
+          <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-[#0f1714]">${t('ফ্ল্যাট', 'Flat')} ${escHtml(fmtFlatNo(v.flatNumber))} • ${t('রুম', 'Room')} ${fmtNum(v.roomNo)} <span class="px-2 py-0.5 rounded-full text-[10px] bg-amber-200 text-amber-950 ml-1">${t('খালি হবে', 'Vacating')}</span></p>
+              <p class="text-[11px] text-gray-800 mt-0.5">${t('খালি হওয়ার তারিখ', 'Checkout')}: <strong>${escHtml(v.vacateDate)}</strong>${v.date ? ` • ${escHtml(v.date)}` : ''}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-[10px] text-gray-600">${t('ফেরতযোগ্য ডিপোজিট', 'Refundable Deposit')}</p>
+              <p class="font-bold text-amber-950">${fmtAED(v.depositRefund)} AED</p>
+            </div>
+          </div>
+        `).join('');
+
+        bkBody.innerHTML = bkHtml + vacHtml;
+      }
+
+      // Section 3: Expenses Paid Table
+      document.getElementById('col-rep-exp-badge').textContent = `${t('মোট খরচ', 'Total Expense')}: ${fmtAED(totalExp)} AED`;
+      const expBody = document.getElementById('col-rep-exp-tbody');
+      if (expenses.length === 0) {
+        expBody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-gray-600">${t('কালেক্টরের মাধ্যমে কোনো খরচ পরিশোধ হয়নি', 'No expenses paid by collector this month')}</td></tr>`;
+      } else {
+        expBody.innerHTML = expenses.map(e => `
+          <tr>
+            <td class="py-2 px-2 text-gray-700">${escHtml(e.date || '-')}</td>
+            <td class="py-2 px-2 font-semibold text-gray-800">${escHtml(e.category)}</td>
+            <td class="py-2 px-2 text-[#0f1714]">${escHtml(e.desc)}</td>
+            <td class="py-2 px-2 text-right font-bold text-rose-600">${fmtAED(e.amount)}</td>
+          </tr>
+        `).join('');
+      }
+      document.getElementById('col-rep-exp-tfoot').innerHTML = `
+        <tr>
+          <td colspan="3" class="py-2 px-2">${t('সর্বমোট পরিশোধিত খরচ', 'Total Expenses Paid')}</td>
+          <td class="py-2 px-2 text-right text-rose-600">${fmtAED(totalExp)} AED</td>
+        </tr>
+      `;
+
+      // Section 4: Handover / Deposits to Admin
+      document.getElementById('col-rep-ho-badge').textContent = `${t('কনফার্মড জমা', 'Confirmed')}: ${fmtAED(confirmedHo)} AED`;
+      const hoBody = document.getElementById('col-rep-ho-body');
+      if (myHandovers.length === 0) {
+        hoBody.innerHTML = `<p class="text-gray-600 text-center py-3">${t('এই মাসে অ্যাডমিনকে কোনো টাকা জমার রেকর্ড নেই', 'No handover deposits recorded this month')}</p>`;
+      } else {
+        hoBody.innerHTML = myHandovers.map(h => {
+          const isPending = h.status === 'pending';
+          const isRejected = h.status === 'rejected';
+          const chanDisp = isBankChannel(h.channel) ? t('ব্যাংক / অ্যাকাউন্ট', 'Bank / Account') : t('নগদ (Cash)', 'Cash');
+          return `
+            <div class="bg-[#f4f7f5] border ${isPending ? 'border-amber-300' : 'border-gray-200'} rounded-xl p-2.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-[#0f1714]">${escHtml(chanDisp)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPending ? 'bg-amber-100 text-amber-900' : (isRejected ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-[#166543]')}">
+                    ${isPending ? t('অ্যাডমিন কনফার্ম বাকি', 'Pending Approval') : (isRejected ? t('বাতিলকৃত', 'Rejected') : `${t('কনফার্মড ✓', 'Confirmed ✓')} (${escHtml(h.confirmedBy || 'Admin')})`)}
+                  </span>
+                </div>
+                <p class="text-[11px] text-gray-700 mt-0.5">${escHtml(h.note)} • ${t('তারিখ', 'Date')}: ${escHtml(h.requestedAt)}</p>
+              </div>
+              <span class="text-sm font-bold text-[#166543] shrink-0">${fmtAED(h.amount)} AED</span>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function exportReportCSV() {
@@ -3855,11 +4617,25 @@
         flatRows[0][flatRows[0].length - 1] = finalNetTotal;
       }
 
+      const partnerCsvRows = [];
+      const partnersList = Array.isArray(appState.partners) ? appState.partners : [];
+      if (isAdmin && partnersList.length > 0) {
+        partnerCsvRows.push([]);
+        partnerCsvRows.push(['Partner Net Profit Share Distribution']);
+        partnerCsvRows.push(['Partner Name', 'Share (%)', 'Net Profit Share (AED)']);
+        partnersList.forEach(p => {
+          const pct = Number(p.percentage) || 0;
+          const shareVal = Math.round((finalNetTotal * pct) / 100);
+          partnerCsvRows.push([p.name, `${pct}%`, shareVal]);
+        });
+      }
+
       const rows = [
         topBannerRow,
         headerRow,
         ...flatRows,
-        totalSummaryRow
+        totalSummaryRow,
+        ...partnerCsvRows
       ];
 
       const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
@@ -3875,10 +4651,9 @@
       showToast(t('Excel (.csv) ডাউনলোড হয়েছে', 'Excel (.csv) downloaded'));
     }
 
-    function openSettingsModal() {
+    function openSettingsModal(initialTab = 'flats') {
       if (appState.role !== 'admin') return;
-      switchSettingsTab('flats');
-      renderSettingsContent();
+      switchSettingsTab(initialTab);
       const m = document.getElementById('settings-modal');
       m.classList.remove('hidden');
       m.classList.add('flex');
@@ -3892,11 +4667,15 @@
     }
 
     function switchSettingsTab(tab) {
-      ['flats', 'collectors', 'pin'].forEach(tKey => {
-        document.getElementById(`set-panel-${tKey}`).classList.toggle('hidden', tKey !== tab);
-        document.getElementById(`set-tab-${tKey}`).className = tKey === tab
-          ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-[#0f1714] shadow-sm'
-          : 'py-1.5 rounded-lg text-xs font-semibold text-gray-600';
+      ['flats', 'partners', 'collectors', 'pin'].forEach(tKey => {
+        const panel = document.getElementById(`set-panel-${tKey}`);
+        const btn = document.getElementById(`set-tab-${tKey}`);
+        if (panel) panel.classList.toggle('hidden', tKey !== tab);
+        if (btn) {
+          btn.className = tKey === tab
+            ? 'py-1.5 rounded-lg text-xs font-bold bg-white text-[#0f1714] shadow-sm'
+            : 'py-1.5 rounded-lg text-xs font-semibold text-gray-600';
+        }
       });
       renderSettingsContent();
     }
@@ -3918,6 +4697,36 @@
             </div>
           </div>
         `).join('');
+      }
+
+      const partnersListEl = document.getElementById('settings-partners-list');
+      const partnerBadgeEl = document.getElementById('settings-partner-total-badge');
+      if (partnersListEl) {
+        const partners = Array.isArray(appState.partners) ? appState.partners : [];
+        const totalPct = Number(getPartnersTotalPct().toFixed(2));
+        if (partnerBadgeEl) {
+          partnerBadgeEl.textContent = `${t('মোট', 'Total')}: ${fmtNum(totalPct)}%`;
+          partnerBadgeEl.className = totalPct === 100
+            ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white'
+            : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-950';
+        }
+
+        if (partners.length === 0) {
+          partnersListEl.innerHTML = `<p class="text-xs text-gray-600 text-center py-4">${t('এখনো কোনো পার্টনার যোগ করা হয়নি। উপরে নাম ও শেয়ার (%) লিখে যোগ করুন।', 'No partners added yet. Enter name and share (%) above.')}</p>`;
+        } else {
+          partnersListEl.innerHTML = partners.map(p => `
+            <div class="flex items-center justify-between gap-2 bg-[#f4f7f5] p-2.5 rounded-xl border border-gray-200 text-xs">
+              <div class="min-w-0 flex-1">
+                <p class="font-bold text-[#0f1714] truncate">${escHtml(p.name)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <input type="number" min="0.01" max="100" step="0.01" value="${p.percentage}" onchange="updatePartnerPercentage('${escHtml(p.id)}', this.value)" class="w-20 px-2 py-1 text-xs font-bold text-right bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-[#166543]" />
+                <span class="font-bold text-gray-700">%</span>
+                <button type="button" onclick="removePartnerShare('${escHtml(p.id)}')" class="ml-1 px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-bold hover:bg-rose-200 transition">${t('মুছুন', 'Remove')}</button>
+              </div>
+            </div>
+          `).join('');
+        }
       }
 
       const colListEl = document.getElementById('settings-collectors-list');
@@ -3961,6 +4770,7 @@
                     </p>
                   </div>
                   <div class="flex items-center gap-1.5 shrink-0">
+                    ${c.status === 'approved' ? `<button type="button" onclick="closeSettingsModal(); openCollectorMonthlyReport('${escHtml(c.name)}')" class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-950 font-bold hover:bg-sky-200 transition">${t('রিপোর্ট', 'Report')}</button>` : ''}
                     ${c.status !== 'approved' ? `<button type="button" onclick="approveCollector('${escHtml(c.id)}')" class="px-2.5 py-1 rounded-lg bg-[#166543] text-white font-bold">${t('অনুমোদন', 'Approve')}</button>` : ''}
                     <button type="button" onclick="requestRemoveCollectorWithPin('${escHtml(c.id)}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 font-semibold hover:bg-rose-200 transition">${t('মুছুন', 'Delete')}</button>
                   </div>
@@ -5803,6 +6613,16 @@
 
       document.getElementById('collector-ledger-subtitle').textContent = `${formatMonthLabel(appState.selectedMonthKey)}`;
 
+      const repBtn = document.getElementById('btn-open-col-monthly-rep');
+      if (repBtn) {
+        const targetLabel = (selectedLedgerCollector !== 'all' && selectedLedgerCollector !== 'Admin')
+          ? selectedLedgerCollector
+          : (appState.role === 'collector' && appState.activeCollector?.name ? appState.activeCollector.name : '');
+        repBtn.textContent = targetLabel
+          ? `📄 ${targetLabel} ${t('রিপোর্ট', 'Report')}`
+          : t('📄 মাসিক রিপোর্ট', '📄 Monthly Report');
+      }
+
       const tabs = ['all', ...collectorNames];
       document.getElementById('collector-ledger-tabs').innerHTML = tabs.map(name => {
         const active = selectedLedgerCollector === name;
@@ -5943,7 +6763,10 @@
       handoverBox.innerHTML = `
         ${orderFormHtml}
         ${rowsHtml}
-        <div class="flex justify-end">
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="openCollectorMonthlyReport('${escHtml(targetCollectorForOrder || 'all')}')" class="text-[11px] font-bold text-sky-900 hover:underline">
+            ${targetCollectorForOrder ? `${escHtml(targetCollectorForOrder)} — ${t('পূর্ণাঙ্গ মাসিক রিপোর্ট ও PDF/Excel ▸', 'Full Monthly Report & PDF/Excel ▸')}` : t('কালেক্টরের পূর্ণাঙ্গ মাসিক রিপোর্ট ও PDF/Excel ▸', 'Collector Full Monthly Report & PDF/Excel ▸')}
+          </button>
           <button type="button" onclick="openHandoverBreakdownModal()" class="text-[11px] font-bold text-[#166543] hover:underline">
             ${t('ক্যাশ ও অ্যাকাউন্ট জমা ▸', 'Cash & Bank Deposits ▸')}
           </button>
@@ -6527,6 +7350,7 @@
         { id: 'receipt-modal', close: closeReceiptModal },
         { id: 'admin-archive-modal', close: closeAdminArchiveModal },
         { id: 'base-rent-modal', close: closeBaseRentModal },
+        { id: 'partner-profit-modal', close: closePartnerProfitModal },
         { id: 'collector-ledger-modal', close: closeCollectorLedgerModal },
         { id: 'category-detail-modal', close: closeCategoryDetailModal },
         { id: 'expense-manager-modal', close: closeExpenseManagerModal },
@@ -6543,6 +7367,12 @@
           item.close();
           return;
         }
+      }
+
+      if (appState.isCollectorReportView) {
+        appState.isCollectorReportView = false;
+        renderAll();
+        return;
       }
 
       if (appState.isReportView) {
@@ -6578,9 +7408,17 @@
       if (gateEl) gateEl.classList.add('hidden');
 
       renderHeader();
-      document.getElementById('view-daily').classList.toggle('hidden', appState.isReportView);
-      document.getElementById('view-report').classList.toggle('hidden', !appState.isReportView);
-      if (appState.isReportView) {
+      const showCollectorRep = !!appState.isCollectorReportView;
+      const showMainRep = !showCollectorRep && !!appState.isReportView;
+      const showDaily = !showCollectorRep && !showMainRep;
+
+      document.getElementById('view-daily').classList.toggle('hidden', !showDaily);
+      document.getElementById('view-report').classList.toggle('hidden', !showMainRep);
+      document.getElementById('view-collector-report').classList.toggle('hidden', !showCollectorRep);
+
+      if (showCollectorRep) {
+        renderCollectorMonthlyReport();
+      } else if (showMainRep) {
         renderReport();
       } else {
         renderDailyView();
@@ -6633,6 +7471,11 @@
       onBaseRentFlatSelect,
       selectFlatInBaseRentModal,
       submitBaseRentPayment,
+      addPartnerShare,
+      updatePartnerPercentage,
+      removePartnerShare,
+      openPartnerProfitModal,
+      closePartnerProfitModal,
       handleMaintPhotoSelect,
       clearMaintPhoto,
       triggerBillCameraPicker,
@@ -6650,6 +7493,11 @@
       setReportMonthCount,
       downloadReportPDF,
       exportReportCSV,
+      openCollectorMonthlyReport,
+      selectCollectorForMonthlyReport,
+      closeCollectorMonthlyReport,
+      downloadCollectorReportPDF,
+      exportCollectorReportCSV,
       openSettingsModal,
       closeSettingsModal,
       switchSettingsTab,
