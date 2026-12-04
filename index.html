@@ -37,7 +37,7 @@
     }
 
     html {
-      font-size: 16.5px;
+      font-size: 18px;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -56,13 +56,22 @@
       background-color: #eef1ef;
       color: #0f1714;
       font-weight: 500;
-      line-height: 1.45;
+      line-height: 1.5;
       margin: 0;
       -webkit-tap-highlight-color: transparent;
     }
 
     html[lang="en"] body {
       font-family: 'Inter', 'Noto Sans Bengali', sans-serif !important;
+    }
+
+    /* মোবাইলে সহজে পড়া ও লেখার জন্য ফন্ট ও ইনপুট সাইজ সমন্বয় */
+    .text-\[10px\] { font-size: 0.72rem !important; line-height: 1.35 !important; }
+    .text-\[11px\] { font-size: 0.78rem !important; line-height: 1.38 !important; }
+    .text-xs { font-size: 0.86rem !important; line-height: 1.42 !important; }
+    .text-sm { font-size: 0.96rem !important; line-height: 1.45 !important; }
+    input, select, textarea {
+      font-size: 16px !important;
     }
 
     .text-gray-400 { color: #4b5563 !important; }
@@ -353,14 +362,19 @@
       </section>
 
       <!-- ADMIN ONLY: Dedicated Master Base Rent Payment Entry Card -->
-      <section id="admin-base-rent-section" class="hidden card-soft p-3.5 border-emerald-300 bg-gradient-to-br from-emerald-50/70 to-white">
-        <div class="flex items-center justify-between mb-2.5">
-          <div>
-            <h2 id="lbl-base-rent-title" class="text-sm font-bold text-[#0f1714]">মূল ফ্ল্যাট ভাড়া পরিশোধ</h2>
-            <p id="lbl-base-rent-sub" class="text-[11px] text-gray-600">বাড়িওয়ালাকে প্রদেয় মাসিক ফ্ল্যাট ভাড়া</p>
+      <section id="admin-base-rent-section" onclick="openBaseRentModal()" class="hidden card-soft px-3.5 py-2.5 border-emerald-300 bg-emerald-50/50 cursor-pointer hover:border-emerald-400 transition">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-[#166543] text-white flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 id="lbl-base-rent-title" class="text-sm font-bold text-[#0f1714] truncate">মূল ফ্ল্যাট ভাড়া পরিশোধ</h2>
+              <p id="base-rent-compact-sub" class="text-[11px] text-gray-600 truncate">০ / ০ ফ্ল্যাট পরিশোধিত</p>
+            </div>
           </div>
+          <span id="lbl-base-rent-btn" class="shrink-0 px-3 py-1 rounded-xl bg-[#166543] text-white text-xs font-bold">পরিশোধ ▸</span>
         </div>
-        <div id="base-rent-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
       </section>
 
       <!-- ADMIN ONLY: Past Room Tenant & Maintenance History Archive Card -->
@@ -891,7 +905,7 @@
           <input id="col-reg-name" type="text" placeholder="পুরো নাম লিখুন" class="w-full px-3 py-2 text-sm bg-[#f4f6f5] border border-gray-300 rounded-xl focus:outline-none" />
         </div>
         <div>
-          <label id="lbl-col-reg-user" class="block text-xs font-semibold text-gray-800 mb-0.5">ইউজার আইডি</label>
+          <label id="lbl-col-reg-user" class="block text-xs font-semibold text-gray-800 mb-0.5">ইউজার আইডি (ইংরেজিতে)</label>
           <input id="col-reg-user" type="text" placeholder="ইউজার আইডি লিখুন" class="w-full px-3 py-2 text-sm bg-[#f4f6f5] border border-gray-300 rounded-xl focus:outline-none" />
         </div>
         <div>
@@ -1129,6 +1143,44 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 14: ADMIN MASTER FLAT BASE RENT PAYMENT POPUP ==================== -->
+  <div id="base-rent-modal" class="fixed inset-0 z-[72] hidden items-end sm:items-center justify-center modal-backdrop p-0 sm:p-4 no-print">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3.5 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-2.5">
+        <div>
+          <h3 id="lbl-base-rent-modal-title" class="text-base font-bold text-[#0f1714]">মূল ফ্ল্যাট ভাড়া পরিশোধ</h3>
+          <p id="base-rent-modal-subtitle" class="text-[11px] text-gray-600">ডিসেম্বর ২০২৬</p>
+        </div>
+        <button type="button" onclick="closeBaseRentModal()" class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-800">✕</button>
+      </div>
+
+      <!-- Select Flat & Pay Form -->
+      <div class="bg-[#f4f7f5] border border-emerald-200 rounded-2xl p-3 space-y-2.5">
+        <div>
+          <label id="lbl-br-select-flat" class="block text-xs font-semibold text-gray-800 mb-1">ফ্ল্যাট নির্বাচন করুন</label>
+          <select id="base-rent-flat-select" onchange="onBaseRentFlatSelect()" class="w-full px-3 py-2 text-xs font-bold bg-white border border-gray-300 rounded-xl focus:outline-none focus:border-[#166543]"></select>
+        </div>
+        <div>
+          <label id="lbl-br-amount" class="block text-xs font-semibold text-gray-800 mb-1">মূল ভাড়ার পরিমাণ (AED)</label>
+          <input id="base-rent-modal-amount" type="number" min="0" placeholder="০" class="w-full px-3 py-2 text-sm font-bold bg-white border border-gray-300 rounded-xl focus:outline-none focus:border-[#166543]" />
+        </div>
+        <div class="flex items-center gap-2 pt-0.5">
+          <button type="button" id="btn-br-pay" onclick="submitBaseRentPayment(true)" class="flex-1 py-2.5 rounded-xl bg-[#166543] text-white text-xs font-bold hover:bg-[#115236] transition">পরিশোধ করুন ✓</button>
+          <button type="button" id="btn-br-unpay" onclick="submitBaseRentPayment(false)" class="hidden px-3 py-2.5 rounded-xl bg-amber-100 text-amber-950 border border-amber-300 text-xs font-bold hover:bg-amber-200 transition">অপরিশোধিত</button>
+        </div>
+      </div>
+
+      <!-- Compact Status Summary of All Flats -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span id="lbl-br-status-list" class="text-xs font-bold text-gray-800">ফ্ল্যাট অনুযায়ী অবস্থা</span>
+          <span id="br-total-paid-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#166543]">মোট: ০ AED</span>
+        </div>
+        <div id="base-rent-status-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Firebase Configuration Slot for Ledger Sync -->
   <script id="firebase-ledger-config">
     window.__app_id = "room-rent-and-expence";
@@ -1188,6 +1240,7 @@
       if (!document.getElementById('collector-ledger-modal').classList.contains('hidden')) renderCollectorLedgerModal();
       if (!document.getElementById('handover-breakdown-modal').classList.contains('hidden')) renderHandoverBreakdownModal();
       if (!document.getElementById('admin-archive-modal').classList.contains('hidden')) renderAdminArchiveModal();
+      if (!document.getElementById('base-rent-modal').classList.contains('hidden')) renderBaseRentModal();
     }
 
     function toggleAppLanguage() {
@@ -1255,7 +1308,14 @@
       setTxt('lbl-card-expense', 'মোট ব্যয়', 'Total Expense');
       setTxt('lbl-card-expense-badge', 'বিস্তারিত ▾', 'Details ▾');
       setTxt('lbl-base-rent-title', 'মূল ফ্ল্যাট ভাড়া পরিশোধ', 'Master Flat Rent Payment');
-      setTxt('lbl-base-rent-sub', 'বাড়িওয়ালাকে প্রদেয় মাসিক ফ্ল্যাট ভাড়া', 'Monthly base rent payable to landlord');
+      setTxt('lbl-base-rent-btn', 'পরিশোধ ▸', 'Pay ▸');
+      setTxt('lbl-base-rent-modal-title', 'মূল ফ্ল্যাট ভাড়া পরিশোধ', 'Master Flat Rent Payment');
+      setTxt('lbl-br-select-flat', 'ফ্ল্যাট নির্বাচন করুন', 'Select Flat');
+      setTxt('lbl-br-amount', 'মূল ভাড়ার পরিমাণ (AED)', 'Base Rent Amount (AED)');
+      setPh('base-rent-modal-amount', '০', '0');
+      setTxt('btn-br-pay', 'পরিশোধ করুন ✓', 'Mark Paid ✓');
+      setTxt('btn-br-unpay', 'অপরিশোধিত', 'Mark Unpaid');
+      setTxt('lbl-br-status-list', 'ফ্ল্যাট অনুযায়ী অবস্থা', 'Flat Status');
       setTxt('lbl-archive-card-title', 'অতীত হিস্ট্রি', 'Past History Archive');
       setTxt('lbl-archive-card-sub', 'ভাড়াটিয়া, বুকিং ও খরচ', 'Tenants, Bookings & Expenses');
       setTxt('lbl-archive-card-btn', 'দেখুন ▸', 'View ▸');
@@ -2887,7 +2947,7 @@
       }
 
       const mObj = getMonthObj();
-      const pendingOrders = (mObj.collectorHandovers || []).filter(h => (h.status || 'confirmed') === 'pending');
+      const pendingOrders = (mObj.collectorHandovers || []).filter(h => (h.status || 'confirmed') === 'pending' && h.collector !== 'Admin');
       const hoBadge = document.getElementById('pending-handover-dot');
       if (hoBadge) {
         if (pendingOrders.length > 0) {
@@ -3016,20 +3076,11 @@
       }
       if (appState.role === 'admin') {
         adminBaseSec.classList.remove('hidden');
-        document.getElementById('base-rent-list').innerHTML = flatsToShow.map(f => `
-          <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-emerald-200">
-            <div>
-              <p class="text-xs font-bold text-[#0f1714]">${t('ফ্ল্যাট', 'Flat')} ${escHtml(fmtFlatNo(f.number))}</p>
-              <p class="text-[10px] text-gray-600">${t('মূল ভাড়া (AED)', 'Base Rent (AED)')}</p>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <input id="base-rent-inp-${escHtml(f.id)}" type="number" min="0" value="${f.baseRent || ''}" placeholder="${t('০', '0')}" onchange="updateBaseRentAmount('${escHtml(f.id)}', this.value)" class="w-20 px-2 py-1 text-xs font-bold text-right bg-[#f4f6f5] border border-gray-300 rounded-xl" />
-              <button type="button" onclick="toggleBaseRentPaid('${escHtml(f.id)}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition ${f.baseRentPaid ? 'bg-[#166543] text-white' : 'bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200'}">
-                ${f.baseRentPaid ? t('পরিশোধিত ✓', 'Paid ✓') : t('পরিশোধ করুন', 'Mark Paid')}
-              </button>
-            </div>
-          </div>
-        `).join('');
+        const paidCount = flatsToShow.filter(f => f.baseRentPaid).length;
+        const compactSub = document.getElementById('base-rent-compact-sub');
+        if (compactSub) {
+          compactSub.textContent = `${fmtNum(paidCount)} / ${fmtNum(flatsToShow.length)} ${t('ফ্ল্যাট পরিশোধিত', 'Flats Paid')} • ${fmtAED(baseRentTotal)} AED`;
+        }
       } else {
         adminBaseSec.classList.add('hidden');
       }
@@ -4939,8 +4990,112 @@
         : t('অপরিশোধিত করা হয়েছে', 'Marked unpaid'));
     }
 
+    function openBaseRentModal(preselectFlatId = null) {
+      if (appState.role !== 'admin') return;
+      const mObj = getMonthObj();
+      const visibleFlats = getVisibleFlats(mObj);
+      const sel = document.getElementById('base-rent-flat-select');
+      if (sel) {
+        sel.innerHTML = visibleFlats.map(f => `<option value="${escHtml(f.id)}">${t('ফ্ল্যাট', 'Flat')} ${escHtml(fmtFlatNo(f.number))}</option>`).join('');
+        if (preselectFlatId && visibleFlats.some(f => f.id === preselectFlatId)) {
+          sel.value = preselectFlatId;
+        } else if (appState.selectedFlatId !== 'all' && visibleFlats.some(f => f.id === appState.selectedFlatId)) {
+          sel.value = appState.selectedFlatId;
+        }
+      }
+      renderBaseRentModal();
+      const m = document.getElementById('base-rent-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      pushAppModalHistory('base-rent');
+    }
+
+    function closeBaseRentModal() {
+      const m = document.getElementById('base-rent-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function onBaseRentFlatSelect() {
+      renderBaseRentModal();
+    }
+
+    function renderBaseRentModal() {
+      if (appState.role !== 'admin') return;
+      const mObj = getMonthObj();
+      const visibleFlats = getVisibleFlats(mObj);
+      document.getElementById('base-rent-modal-subtitle').textContent = formatMonthLabel(appState.selectedMonthKey);
+
+      const sel = document.getElementById('base-rent-flat-select');
+      const selectedId = sel ? sel.value : (visibleFlats[0]?.id || '');
+      const selectedFlat = visibleFlats.find(f => f.id === selectedId);
+
+      const amtInp = document.getElementById('base-rent-modal-amount');
+      const unpayBtn = document.getElementById('btn-br-unpay');
+      if (selectedFlat && amtInp) {
+        amtInp.value = selectedFlat.baseRent || '';
+        if (unpayBtn) unpayBtn.classList.toggle('hidden', !selectedFlat.baseRentPaid);
+      }
+
+      let totalPaid = 0;
+      const listEl = document.getElementById('base-rent-status-list');
+      if (listEl) {
+        listEl.innerHTML = visibleFlats.map(f => {
+          const amt = Number(f.baseRent) || 0;
+          if (f.baseRentPaid) totalPaid += amt;
+          const isCurrent = f.id === selectedId;
+          return `
+            <div onclick="selectFlatInBaseRentModal('${escHtml(f.id)}')" class="cursor-pointer flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition ${isCurrent ? 'bg-emerald-50 border-emerald-400' : 'bg-[#f4f7f5] border-gray-200 hover:bg-gray-100'}">
+              <span class="font-bold text-[#0f1714]">${t('ফ্ল্যাট', 'Flat')} ${escHtml(fmtFlatNo(f.number))}</span>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-gray-800">${fmtAED(amt)} AED</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${f.baseRentPaid ? 'bg-[#166543] text-white' : 'bg-amber-100 text-amber-900'}">
+                  ${f.baseRentPaid ? t('পরিশোধিত ✓', 'Paid ✓') : t('বাকি', 'Unpaid')}
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      const badge = document.getElementById('br-total-paid-badge');
+      if (badge) badge.textContent = `${t('মোট পরিশোধিত', 'Total Paid')}: ${fmtAED(totalPaid)} AED`;
+    }
+
+    function selectFlatInBaseRentModal(flatId) {
+      const sel = document.getElementById('base-rent-flat-select');
+      if (sel) sel.value = flatId;
+      renderBaseRentModal();
+    }
+
+    function submitBaseRentPayment(markPaid) {
+      if (appState.role !== 'admin') return;
+      const flatId = document.getElementById('base-rent-flat-select')?.value;
+      const amt = Math.max(0, Number(document.getElementById('base-rent-modal-amount')?.value) || 0);
+      const mObj = getMonthObj();
+      const flat = mObj.flats.find(f => f.id === flatId);
+      if (!flat) return;
+
+      if (markPaid && amt <= 0) {
+        showToast(t('সঠিক মূল ভাড়ার পরিমাণ দিন', 'Enter a valid base rent amount'));
+        return;
+      }
+
+      flat.baseRent = amt;
+      flat.baseRentPaid = !!markPaid;
+      const fc = appState.flatsConfig.find(f => f.id === flatId);
+      if (fc) fc.baseRent = amt;
+
+      pushNotif(`ফ্ল্যাট ${flat.number} মূল ভাড়া (${fmtAED(amt)} AED) ${flat.baseRentPaid ? 'পরিশোধিত' : 'অপরিশোধিত'}`);
+      saveState();
+      renderAll();
+      renderBaseRentModal();
+      showToast(flat.baseRentPaid
+        ? t(`ফ্ল্যাট ${flat.number} মূল ভাড়া পরিশোধিত`, `Flat ${fmtFlatNo(flat.number)} base rent marked paid`)
+        : t('অপরিশোধিত করা হয়েছে', 'Marked unpaid'));
+    }
+
     function handleMaintPhotoSelect(input) {
-      const file = input.files && input.files[0];
+      const file = input && input.files && input.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
@@ -5080,6 +5235,9 @@
           appState.collectors = appState.collectors.filter(x => x.id !== id);
           if (appState.activeCollector && appState.activeCollector.id === id) {
             appState.activeCollector = null;
+          }
+          if (selectedLedgerCollector === col.name) {
+            selectedLedgerCollector = 'all';
           }
           pushNotif(`Admin: কালেক্টর আইডি "${col.name}" (@${col.username}) মুছে ফেলা হয়েছে`);
           saveState();
@@ -5481,6 +5639,13 @@
       });
       collectorNamesSet.add('Admin');
 
+      const resolveActorTabName = (rawName) => {
+        const clean = String(rawName || '').trim();
+        if (!clean || clean === 'Admin' || clean.startsWith('Admin (')) return 'Admin';
+        if (collectorNamesSet.has(clean)) return clean;
+        return 'Admin';
+      };
+
       const allPayments = [];
       const allBookings = [];
       const allVacancies = [];
@@ -5488,8 +5653,7 @@
 
       visibleFlats.forEach(f => {
         if ((Number(f.dewaBill) || 0) > 0) {
-          const who = f.dewaPaidBy ? f.dewaPaidBy : 'Admin';
-          collectorNamesSet.add(who);
+          const who = resolveActorTabName(f.dewaPaidBy);
           allExpenses.push({
             id: `dewa-${f.id}`,
             category: t('DEWA বিল', 'DEWA Bill'),
@@ -5503,8 +5667,7 @@
 
         (f.rooms || []).forEach(r => {
           (r.payments || []).forEach(p => {
-            const who = p.collector ? p.collector : 'Admin';
-            collectorNamesSet.add(who);
+            const who = resolveActorTabName(p.collector);
             allPayments.push({
               id: p.id,
               flatId: f.id,
@@ -5519,8 +5682,7 @@
           });
 
           if (r.bookedNextMonth) {
-            const who = getRoomBookerConfirmer(r);
-            collectorNamesSet.add(who);
+            const who = resolveActorTabName(getRoomBookerConfirmer(r));
             allBookings.push({
               flatId: f.id,
               roomId: r.id,
@@ -5536,8 +5698,7 @@
           }
 
           if (r.vacatingNextMonth) {
-            const who = getRoomVacateConfirmer(r);
-            collectorNamesSet.add(who);
+            const who = resolveActorTabName(getRoomVacateConfirmer(r));
             allVacancies.push({
               flatId: f.id,
               roomId: r.id,
@@ -5553,8 +5714,7 @@
       });
 
       if (showSharedInternet && (Number(mObj.internetBill) || 0) > 0) {
-        const who = mObj.internetPaidBy ? mObj.internetPaidBy : 'Admin';
-        collectorNamesSet.add(who);
+        const who = resolveActorTabName(mObj.internetPaidBy);
         allExpenses.push({
           id: 'internet-shared',
           category: t('ইন্টারনেট বিল', 'Internet Bill'),
@@ -5569,8 +5729,7 @@
       (mObj.maintenance || []).forEach(item => {
         if (!visibleIdsSet.has(item.flatId)) return;
         const fl = (mObj.flats || []).find(f => f.id === item.flatId);
-        const who = item.addedBy ? item.addedBy : 'Admin';
-        collectorNamesSet.add(who);
+        const who = resolveActorTabName(item.addedBy);
         allExpenses.push({
           id: item.id,
           category: t('মেইনটেন্যান্স', 'Maintenance'),
@@ -5583,12 +5742,9 @@
       });
 
       if (!Array.isArray(mObj.collectorHandovers)) mObj.collectorHandovers = [];
-      const normalizedHandovers = mObj.collectorHandovers.map(normalizeHandoverItem);
-      normalizedHandovers.forEach(h => {
-        if (h.collector) {
-          collectorNamesSet.add(h.collector);
-        }
-      });
+      const normalizedHandovers = mObj.collectorHandovers
+        .map(normalizeHandoverItem)
+        .filter(h => collectorNamesSet.has(h.collector) && h.collector !== 'Admin');
 
       return {
         collectorNames: Array.from(collectorNamesSet),
@@ -5641,6 +5797,10 @@
       const { collectorNames, allPayments, allExpenses, allBookings, allVacancies, handovers } = getCollectorMonthActivity(mObj);
       const isAdmin = appState.role === 'admin';
 
+      if (selectedLedgerCollector !== 'all' && !collectorNames.includes(selectedLedgerCollector)) {
+        selectedLedgerCollector = 'all';
+      }
+
       document.getElementById('collector-ledger-subtitle').textContent = `${formatMonthLabel(appState.selectedMonthKey)}`;
 
       const tabs = ['all', ...collectorNames];
@@ -5669,6 +5829,14 @@
       const totalPendingOrder = pendingHandovers.reduce((s, h) => s + (Number(h.amount) || 0), 0);
       const netCashInHand = (cashRentCollected + totalBookingDeposit) - totalExpensePaid - totalHandedOver;
 
+      const isAdminTabSelected = selectedLedgerCollector === 'Admin';
+      const fourthKpiTitle = isAdminTabSelected
+        ? t('অ্যাডমিনের সরাসরি ব্যালেন্স', 'Admin Direct Balance')
+        : t('হাতে নগদ পাওনা', 'Cash in Hand Due');
+      const fourthKpiSub = isAdminTabSelected
+        ? `${t('ব্যাংক', 'Bank')}: ${fmtAED(bankRentCollected)} AED`
+        : `${t('কনফার্মড', 'Confirmed')}: ${fmtAED(totalHandedOver)}${totalPendingOrder > 0 ? ` • ${t('পেন্ডিং', 'Pending')}: ${fmtAED(totalPendingOrder)}` : ''}`;
+
       document.getElementById('collector-ledger-kpis').innerHTML = `
         <div class="bg-emerald-50 border border-emerald-300 p-3 rounded-2xl">
           <p class="text-[11px] text-emerald-900">${t('মোট ভাড়া আদায়', 'Rent Collected')} (${fmtNum(payments.length)} ${t('রুম', 'Rooms')})</p>
@@ -5681,30 +5849,31 @@
           <p class="text-[10px] text-gray-700 mt-0.5">${t('বুকিং ডিপোজিট', 'Booking Deposit')}: ${fmtAED(totalBookingDeposit)} AED</p>
         </div>
         <div class="bg-rose-50 border border-rose-300 p-3 rounded-2xl">
-          <p class="text-[11px] text-rose-900">${t('কালেক্টরের খরচ', 'Collector Expenses')} (${fmtNum(expenses.length)}${t('টি', '')})</p>
+          <p class="text-[11px] text-rose-900">${t('খরচ পরিশোধ', 'Expenses Paid')} (${fmtNum(expenses.length)}${t('টি', '')})</p>
           <p class="text-sm sm:text-base font-bold text-rose-600 mt-0.5">${fmtAED(totalExpensePaid)} AED</p>
           <p class="text-[10px] text-gray-700 mt-0.5">DEWA / ${t('মেইনটে. / বিল', 'Maint. / Bills')}</p>
         </div>
         <div onclick="openHandoverBreakdownModal()" class="cursor-pointer bg-amber-50 hover:bg-amber-100 border border-amber-300 p-3 rounded-2xl transition">
           <div class="flex items-center justify-between gap-1">
-            <p class="text-[11px] text-amber-950 font-semibold">${t('হাতে নগদ পাওনা', 'Cash in Hand Due')}</p>
+            <p class="text-[11px] text-amber-950 font-semibold">${fourthKpiTitle}</p>
             <span class="text-[10px] font-bold text-[#166543]">${t('বিস্তারিত ▸', 'Details ▸')}</span>
           </div>
           <p class="text-sm sm:text-base font-bold ${netCashInHand >= 0 ? 'text-amber-950' : 'text-rose-600'} mt-0.5">${fmtAED(netCashInHand)} AED</p>
-          <p class="text-[10px] text-gray-700 mt-0.5">${t('কনফার্মড', 'Confirmed')}: ${fmtAED(totalHandedOver)}${totalPendingOrder > 0 ? ` • ${t('পেন্ডিং', 'Pending')}: ${fmtAED(totalPendingOrder)}` : ''}</p>
+          <p class="text-[10px] text-gray-700 mt-0.5">${fourthKpiSub}</p>
         </div>
       `;
 
       const handoverBox = document.getElementById('collector-handover-box');
-      const targetCollectorForOrder = selectedLedgerCollector !== 'all'
+      const rawTargetCollector = selectedLedgerCollector !== 'all'
         ? selectedLedgerCollector
         : (!isAdmin && appState.activeCollector && appState.activeCollector.name ? appState.activeCollector.name : '');
+      const targetCollectorForOrder = (rawTargetCollector && rawTargetCollector !== 'Admin') ? rawTargetCollector : '';
 
-      const orderFormHtml = targetCollectorForOrder ? `
+      const orderFormHtml = isAdminTabSelected ? '' : (targetCollectorForOrder ? `
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p class="text-xs font-bold text-[#0f1714]">${escHtml(targetCollectorForOrder)} — ${t('জমা দেওয়ার অর্ডার / রিকোয়েস্ট', 'Handover Deposit Request')}</p>
-            <p class="text-[11px] text-gray-700">${t('হাতে নগদ পাওনা', 'Cash in Hand')}: <strong class="text-amber-950">${fmtAED(netCashInHand)} AED</strong> • ${t('অ্যাডমিন কনফার্ম করলে চূড়ান্ত হবে', 'Finalized upon Admin confirmation')}</p>
+            <p class="text-xs font-bold text-[#0f1714]">${escHtml(targetCollectorForOrder)} — ${t('জমা অর্ডার', 'Handover Request')}</p>
+            <p class="text-[11px] text-gray-700">${t('হাতে নগদ পাওনা', 'Cash in Hand')}: <strong class="text-amber-950">${fmtAED(netCashInHand)} AED</strong></p>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <select id="handover-channel-sel" class="px-2.5 py-1.5 text-xs font-bold bg-white border border-emerald-300 rounded-xl focus:outline-none">
@@ -5723,9 +5892,9 @@
           <span class="font-bold text-[#0f1714]">${t('অ্যাডমিনকে টাকা জমা (Handover)', 'Cash Handover to Admin')}</span>
           <span class="text-[11px] text-emerald-900 font-semibold">${t('কালেক্টর ট্যাব সিলেক্ট করুন', 'Select a collector tab')}</span>
         </div>
-      `;
+      `);
 
-      const rowsHtml = myHandovers.length > 0 ? `
+      const rowsHtml = (!isAdminTabSelected && myHandovers.length > 0) ? `
         <div class="space-y-1.5 pt-2 border-t border-emerald-300 text-[11px]">
           ${myHandovers.map(h => {
             const isPending = h.status === 'pending';
@@ -5774,9 +5943,9 @@
       handoverBox.innerHTML = `
         ${orderFormHtml}
         ${rowsHtml}
-        <div class="pt-1 flex justify-end">
+        <div class="flex justify-end">
           <button type="button" onclick="openHandoverBreakdownModal()" class="text-[11px] font-bold text-[#166543] hover:underline">
-            ${t('ক্যাশ ও অ্যাকাউন্ট জমার বিস্তারিত পপআপ দেখুন ▸', 'View Cash & Bank Deposit Breakdown ▸')}
+            ${t('ক্যাশ ও অ্যাকাউন্ট জমা ▸', 'Cash & Bank Deposits ▸')}
           </button>
         </div>
       `;
@@ -5849,7 +6018,7 @@
     }
 
     function createCollectorHandoverOrder(collectorName) {
-      if (!collectorName) return;
+      if (!collectorName || collectorName === 'Admin') return;
       const amt = Math.max(0, Number(document.getElementById('handover-amount-inp')?.value) || 0);
       const channel = document.getElementById('handover-channel-sel')?.value || 'নগদ (Cash)';
       const note = (document.getElementById('handover-note-inp')?.value || '').trim();
@@ -6357,6 +6526,7 @@
         { id: 'collector-auth-modal', close: closeCollectorAuthModal },
         { id: 'receipt-modal', close: closeReceiptModal },
         { id: 'admin-archive-modal', close: closeAdminArchiveModal },
+        { id: 'base-rent-modal', close: closeBaseRentModal },
         { id: 'collector-ledger-modal', close: closeCollectorLedgerModal },
         { id: 'category-detail-modal', close: closeCategoryDetailModal },
         { id: 'expense-manager-modal', close: closeExpenseManagerModal },
@@ -6458,6 +6628,11 @@
       saveInternetBill,
       updateBaseRentAmount,
       toggleBaseRentPaid,
+      openBaseRentModal,
+      closeBaseRentModal,
+      onBaseRentFlatSelect,
+      selectFlatInBaseRentModal,
+      submitBaseRentPayment,
       handleMaintPhotoSelect,
       clearMaintPhoto,
       triggerBillCameraPicker,
