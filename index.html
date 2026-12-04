@@ -98,9 +98,6 @@
       header, #past-month-lock-banner, #view-daily, .no-print {
         display: none !important;
       }
-      #view-report {
-        display: block !important;
-      }
       main {
         max-width: 100% !important;
         padding: 0 !important;
@@ -407,7 +404,7 @@
       </section>
     </div>
 
-    <!-- ==================== VIEW 2: FORMAL MULTI-MONTH FINANCIAL REPORT ==================== -->
+    <!-- ==================== VIEW 2: FORMAL MULTI-MONTH FINANCIAL REPORT (ADMIN) ==================== -->
     <div id="view-report" class="hidden space-y-4">
 
       <div class="card-soft p-4 sm:p-6 border-t-4 border-t-[#166543]">
@@ -538,7 +535,7 @@
         </div>
       </div>
 
-      <!-- ADMIN ONLY: Partner Profit Share Distribution Table (Placed AFTER Final Profit/Loss Calculation) -->
+      <!-- ADMIN ONLY: Partner Profit Share Distribution Table -->
       <div id="report-partner-share-card" class="hidden card-soft p-4 sm:p-5 border-l-4 border-l-[#166543]">
         <div class="flex items-center justify-between mb-3">
           <div>
@@ -576,7 +573,7 @@
       </div>
     </div>
 
-    <!-- ==================== VIEW 3: COLLECTOR ONE-CLICK MONTHLY REPORT ==================== -->
+    <!-- ==================== VIEW 3: COLLECTOR INDIVIDUAL MONTHLY REPORT (ISOLATED BY COLLECTOR + FLAT FILTER) ==================== -->
     <div id="view-collector-report" class="hidden space-y-4">
       <div class="card-soft p-4 sm:p-6 border-t-4 border-t-sky-600">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-200">
@@ -584,8 +581,9 @@
             <div class="flex items-center gap-2 flex-wrap">
               <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-950 text-[10px] font-bold tracking-wide uppercase">Collector Monthly Statement</span>
               <span id="col-rep-badge" class="px-2.5 py-0.5 rounded-md bg-[#0f1714] text-white text-[11px] font-bold">কালেক্টর</span>
+              <span id="col-rep-flat-badge" class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-[#166543] text-[11px] font-bold">সব ফ্ল্যাট</span>
             </div>
-            <h2 id="lbl-col-rep-title" class="text-base sm:text-xl font-bold text-[#0f1714] mt-1.5">কালেক্টরের মাসিক কালেকশন, খরচ ও জমার রিপোর্ট</h2>
+            <h2 id="lbl-col-rep-title" class="text-base sm:text-xl font-bold text-[#0f1714] mt-1.5">কালেক্টরের ব্যক্তিগত মাসিক কালেকশন, খরচ ও জমার রিপোর্ট</h2>
             <p id="col-rep-meta" class="text-xs text-gray-600 mt-0.5">রিপোর্টিং মাস: ডিসেম্বর ২০২৬</p>
           </div>
 
@@ -604,7 +602,7 @@
           </div>
         </div>
 
-        <!-- Quick Collector & Month Switcher inside Collector Report -->
+        <!-- Collector Switcher (Admin only) & Month Switcher -->
         <div class="pt-3 flex flex-wrap items-center justify-between gap-2 no-print">
           <div id="col-rep-collector-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
           <div class="flex items-center gap-1.5 bg-[#f1f5f3] px-2.5 py-1 rounded-xl border border-gray-300">
@@ -614,13 +612,40 @@
           </div>
         </div>
 
+        <!-- Flat Filter Pills inside Collector Report (All Flats or Single Flat) -->
+        <div id="col-rep-flat-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5 no-print"></div>
+
         <div id="col-rep-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4"></div>
       </div>
 
-      <!-- 1. Rent Collections Table -->
+      <!-- 1. Flat-Wise Summary of THIS Collector's Entries -->
       <div class="card-soft p-4 sm:p-5">
         <div class="flex items-center justify-between mb-3">
-          <h3 id="lbl-col-rep-sec1" class="text-sm sm:text-base font-bold text-[#0f1714]">১. ভাড়া আদায়ের বিস্তারিত তালিকা</h3>
+          <h3 id="lbl-col-rep-sec0" class="text-sm sm:text-base font-bold text-[#0f1714]">১. ফ্ল্যাট অনুযায়ী কালেক্টরের আদায় ও খরচের সারসংক্ষেপ</h3>
+          <span id="col-rep-flat-sum-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-[#e3efe9] text-[#166543]">সব ফ্ল্যাট</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr id="col-rep-flat-thead" class="border-y border-gray-300 bg-[#f1f5f3] text-gray-800 text-[11px]">
+                <th class="py-2 px-2 font-bold">ফ্ল্যাট</th>
+                <th class="py-2 px-2 font-bold text-center">আদায়কৃত রুম</th>
+                <th class="py-2 px-2 font-bold text-right">নগদ আদায়</th>
+                <th class="py-2 px-2 font-bold text-right">ব্যাংক আদায়</th>
+                <th class="py-2 px-2 font-bold text-right">মোট ভাড়া আদায়</th>
+                <th class="py-2 px-2 font-bold text-right">খরচ পরিশোধ</th>
+              </tr>
+            </thead>
+            <tbody id="col-rep-flat-tbody" class="divide-y divide-gray-200"></tbody>
+            <tfoot id="col-rep-flat-tfoot" class="border-t-2 border-gray-400 bg-[#e9efec] font-bold text-[#0f1714]"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. Rent Collections Table (Strictly THIS Collector) -->
+      <div class="card-soft p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="lbl-col-rep-sec1" class="text-sm sm:text-base font-bold text-[#0f1714]">২. ভাড়া আদায়ের বিস্তারিত তালিকা</h3>
           <span id="col-rep-coll-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-[#166543]">মোট আদায়: ০ AED</span>
         </div>
         <div class="overflow-x-auto">
@@ -640,19 +665,19 @@
         </div>
       </div>
 
-      <!-- 2. Bookings & Vacating Rooms Table -->
+      <!-- 3. Bookings & Vacating Rooms Table (Strictly THIS Collector) -->
       <div class="card-soft p-4 sm:p-5">
         <div class="flex items-center justify-between mb-3">
-          <h3 id="lbl-col-rep-sec2" class="text-sm sm:text-base font-bold text-[#0f1714]">২. রুম বুকিং ও খালি কনফার্মেশন বিবরণ</h3>
+          <h3 id="lbl-col-rep-sec2" class="text-sm sm:text-base font-bold text-[#0f1714]">৩. রুম বুকিং ও খালি কনফার্মেশন বিবরণ</h3>
           <span id="col-rep-bk-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-950">বুকিং: ০ • খালি: ০</span>
         </div>
         <div id="col-rep-bk-body" class="space-y-2 text-xs"></div>
       </div>
 
-      <!-- 3. Expenses Paid by Collector Table -->
+      <!-- 4. Expenses Paid by THIS Collector -->
       <div class="card-soft p-4 sm:p-5">
         <div class="flex items-center justify-between mb-3">
-          <h3 id="lbl-col-rep-sec3" class="text-sm sm:text-base font-bold text-[#0f1714]">৩. কালেক্টরের মাধ্যমে পরিশোধিত খরচ</h3>
+          <h3 id="lbl-col-rep-sec3" class="text-sm sm:text-base font-bold text-[#0f1714]">৪. কালেক্টরের মাধ্যমে পরিশোধিত খরচ</h3>
           <span id="col-rep-exp-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800">মোট খরচ: ০ AED</span>
         </div>
         <div class="overflow-x-auto">
@@ -671,10 +696,10 @@
         </div>
       </div>
 
-      <!-- 4. Handover / Cash & Bank Deposits Table -->
+      <!-- 5. Handover / Cash & Bank Deposits to Admin (Strictly THIS Collector) -->
       <div class="card-soft p-4 sm:p-5">
         <div class="flex items-center justify-between mb-3">
-          <h3 id="lbl-col-rep-sec4" class="text-sm sm:text-base font-bold text-[#0f1714]">৪. অ্যাডমিনকে টাকা জমার (Handover) হিসাব</h3>
+          <h3 id="lbl-col-rep-sec4" class="text-sm sm:text-base font-bold text-[#0f1714]">৫. অ্যাডমিনকে টাকা জমার (Handover) হিসাব</h3>
           <span id="col-rep-ho-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-950">কনফার্মড জমা: ০ AED</span>
         </div>
         <div id="col-rep-ho-body" class="space-y-2 text-xs"></div>
@@ -1498,15 +1523,27 @@
       setTxt('sig-approved-by', 'অনুমোদনকারী (Admin / Owner)', 'Approved By (Admin / Owner)');
 
       // Collector Monthly Report translations
-      setTxt('lbl-col-rep-title', 'কালেক্টরের মাসিক কালেকশন, খরচ ও জমার রিপোর্ট', 'Collector Monthly Collection, Expense & Handover Report');
+      setTxt('lbl-col-rep-title', 'কালেক্টরের ব্যক্তিগত মাসিক কালেকশন, খরচ ও জমার রিপোর্ট', 'Collector Individual Monthly Collection, Expense & Handover Report');
       setTxt('lbl-col-rep-back', '← ফিরে যান', '← Back');
       setTxt('lbl-col-rep-pdf', 'PDF রিপোর্ট', 'PDF Report');
       setTxt('lbl-col-rep-excel', 'Excel ডাউনলোড', 'Download Excel');
-      setTxt('lbl-col-rep-sec1', '১. ভাড়া আদায়ের বিস্তারিত তালিকা', '1. Rent Collections Detail');
-      setTxt('lbl-col-rep-sec2', '২. রুম বুকিং ও খালি কনফার্মেশন বিবরণ', '2. Room Bookings & Vacating Confirmations');
-      setTxt('lbl-col-rep-sec3', '৩. কালেক্টরের মাধ্যমে পরিশোধিত খরচ', '3. Expenses Paid by Collector');
-      setTxt('lbl-col-rep-sec4', '৪. অ্যাডমিনকে টাকা জমার (Handover) হিসাব', '4. Handover / Deposits to Admin');
+      setTxt('lbl-col-rep-sec0', '১. ফ্ল্যাট অনুযায়ী কালেক্টরের আদায় ও খরচের সারসংক্ষেপ', '1. Flat-Wise Summary of Collector Entries');
+      setTxt('lbl-col-rep-sec1', '২. ভাড়া আদায়ের বিস্তারিত তালিকা', '2. Rent Collections Detail');
+      setTxt('lbl-col-rep-sec2', '৩. রুম বুকিং ও খালি কনফার্মেশন বিবরণ', '3. Room Bookings & Vacating Confirmations');
+      setTxt('lbl-col-rep-sec3', '৪. কালেক্টরের মাধ্যমে পরিশোধিত খরচ', '4. Expenses Paid by Collector');
+      setTxt('lbl-col-rep-sec4', '৫. অ্যাডমিনকে টাকা জমার (Handover) হিসাব', '5. Handover / Deposits to Admin');
       setTxt('col-rep-sig-admin', 'অ্যাডমিন অনুমোদন (Admin / Owner)', 'Verified & Approved By Admin');
+
+      const colFlatHead = document.getElementById('col-rep-flat-thead');
+      if (colFlatHead) {
+        const ths = colFlatHead.querySelectorAll('th');
+        if (ths[0]) ths[0].textContent = t('ফ্ল্যাট', 'Flat');
+        if (ths[1]) ths[1].textContent = t('আদায়কৃত রুম', 'Rooms Collected');
+        if (ths[2]) ths[2].textContent = t('নগদ আদায়', 'Cash Collected');
+        if (ths[3]) ths[3].textContent = t('ব্যাংক আদায়', 'Bank Collected');
+        if (ths[4]) ths[4].textContent = t('মোট ভাড়া আদায়', 'Total Rent');
+        if (ths[5]) ths[5].textContent = t('খরচ পরিশোধ', 'Expenses Paid');
+      }
 
       const colCollHead = document.getElementById('col-rep-coll-thead');
       if (colCollHead) {
@@ -2967,6 +3004,7 @@
         () => {
           appState.role = 'admin';
           appState.isAuthenticated = true;
+          appState.isCollectorReportView = false;
           saveState();
           renderAll();
           showToast(t('অ্যাডমিন মোড চালু হয়েছে', 'Admin mode enabled'));
@@ -3008,6 +3046,7 @@
     function openCollectorAuthModal() {
       if (appState.role === 'admin') {
         appState.role = 'collector';
+        appState.isReportView = false;
         saveState();
         renderAll();
         showToast(appState.activeCollector
@@ -3118,17 +3157,30 @@
       renderHeader();
     }
 
+    // ==================== TOGGLE REPORT VIEW (COLLECTOR GETS OWN ISOLATED REPORT, ADMIN GETS FULL STATEMENT) ====================
     function toggleReportView() {
-      if (appState.isCollectorReportView) {
+      if (appState.isCollectorReportView || appState.isReportView) {
         appState.isCollectorReportView = false;
         appState.isReportView = false;
         renderAll();
         return;
       }
-      appState.isReportView = !appState.isReportView;
-      if (appState.isReportView) {
-        pushAppModalHistory('report');
+
+      if (appState.role === 'collector') {
+        const myName = (appState.activeCollector && appState.activeCollector.name) ? appState.activeCollector.name : '';
+        if (!myName) {
+          showToast(t('প্রথমে কালেক্টর লগইন করুন', 'Please sign in as Collector first'));
+          openCollectorAuthModal();
+          return;
+        }
+        openCollectorMonthlyReport(myName);
+        return;
       }
+
+      appState.isReportView = true;
+      appState.isCollectorReportView = false;
+      appState.selectedFlatId = 'all';
+      pushAppModalHistory('report');
       renderAll();
     }
 
@@ -3192,7 +3244,7 @@
       }
 
       const filterBar = document.getElementById('flat-filter-bar');
-      filterBar.classList.toggle('hidden', !!appState.isCollectorReportView);
+      filterBar.classList.remove('hidden');
       const pills = [
         { id: 'all', label: t('সব ফ্ল্যাট', 'All Flats') },
         ...visibleFlats.map(f => ({ id: f.id, label: `${t('ফ্ল্যাট', 'Flat')} ${escHtml(fmtFlatNo(f.number))}` }))
@@ -4184,7 +4236,7 @@
         </tr>
       `).join('');
 
-      // 4. Partner Share Distribution Card (Placed at the VERY BOTTOM after final profit/loss)
+      // 4. Partner Share Distribution Card
       const partnerCard = document.getElementById('report-partner-share-card');
       const partnersList = Array.isArray(appState.partners) ? appState.partners : [];
       if (isAdmin && partnersList.length > 0 && partnerCard) {
@@ -4220,18 +4272,26 @@
       }
     }
 
-    // ==================== ONE-CLICK COLLECTOR MONTHLY REPORT ====================
+    // ==================== ISOLATED COLLECTOR MONTHLY REPORT (PER COLLECTOR + FLAT FILTER) ====================
     function openCollectorMonthlyReport(collectorNameOverride = null) {
       const mObj = getMonthObj();
+      const isAdmin = appState.role === 'admin';
       const { collectorNames } = getCollectorMonthActivity(mObj);
       const validCollectors = collectorNames.filter(n => n !== 'Admin');
 
-      let chosen = collectorNameOverride || (selectedLedgerCollector !== 'all' && selectedLedgerCollector !== 'Admin' ? selectedLedgerCollector : '');
-      if (!chosen && appState.role === 'collector' && appState.activeCollector && appState.activeCollector.name) {
-        chosen = appState.activeCollector.name;
+      let chosen = '';
+      if (!isAdmin) {
+        // Collector role ALWAYS sees strictly their own individual report
+        chosen = (appState.activeCollector && appState.activeCollector.name) ? appState.activeCollector.name : '';
+      } else {
+        chosen = (collectorNameOverride && collectorNameOverride !== 'all' && collectorNameOverride !== 'Admin')
+          ? collectorNameOverride
+          : ((selectedLedgerCollector !== 'all' && selectedLedgerCollector !== 'Admin') ? selectedLedgerCollector : (validCollectors[0] || ''));
       }
+
       if (!chosen) {
-        chosen = validCollectors[0] || 'all';
+        showToast(t('কোনো কালেক্টর পাওয়া যায়নি', 'No collector account found'));
+        return;
       }
 
       appState.reportCollectorName = chosen;
@@ -4243,6 +4303,7 @@
     }
 
     function selectCollectorForMonthlyReport(name) {
+      if (appState.role !== 'admin') return;
       appState.reportCollectorName = name;
       renderCollectorMonthlyReport();
     }
@@ -4250,6 +4311,45 @@
     function closeCollectorMonthlyReport() {
       appState.isCollectorReportView = false;
       renderAll();
+    }
+
+    function getScopedCollectorReportData(mObj = getMonthObj()) {
+      const isAdmin = appState.role === 'admin';
+      const visibleFlats = getVisibleFlats(mObj);
+      const { collectorNames, allPayments, allExpenses, allBookings, allVacancies, handovers } = getCollectorMonthActivity(mObj);
+      const validCollectors = collectorNames.filter(n => n !== 'Admin');
+
+      let targetWho = '';
+      if (!isAdmin) {
+        targetWho = (appState.activeCollector && appState.activeCollector.name) ? appState.activeCollector.name : '';
+      } else {
+        targetWho = appState.reportCollectorName && validCollectors.includes(appState.reportCollectorName)
+          ? appState.reportCollectorName
+          : (validCollectors[0] || '');
+      }
+      appState.reportCollectorName = targetWho;
+
+      const selectedFlat = appState.selectedFlatId || 'all';
+      const matchCollector = (item) => !!targetWho && item.by === targetWho;
+      const matchFlat = (item) => selectedFlat === 'all' || item.flatId === selectedFlat;
+
+      const payments = allPayments.filter(p => matchCollector(p) && matchFlat(p));
+      const expenses = allExpenses.filter(e => matchCollector(e) && matchFlat(e));
+      const bookings = allBookings.filter(b => matchCollector(b) && matchFlat(b));
+      const vacancies = allVacancies.filter(v => matchCollector(v) && matchFlat(v));
+      const myHandovers = handovers.filter(h => !!targetWho && h.collector === targetWho);
+
+      return {
+        targetWho,
+        validCollectors,
+        visibleFlats,
+        selectedFlat,
+        payments,
+        expenses,
+        bookings,
+        vacancies,
+        myHandovers
+      };
     }
 
     function downloadCollectorReportPDF() {
@@ -4265,15 +4365,10 @@
 
     function exportCollectorReportCSV() {
       const mObj = getMonthObj();
-      const { allPayments, allExpenses, allBookings, allVacancies, handovers } = getCollectorMonthActivity(mObj);
-      const targetWho = appState.reportCollectorName || 'all';
-
-      const matchWho = (item) => targetWho === 'all' ? item.by !== 'Admin' : item.by === targetWho;
-      const payments = allPayments.filter(matchWho);
-      const expenses = allExpenses.filter(matchWho);
-      const bookings = allBookings.filter(matchWho);
-      const vacancies = allVacancies.filter(matchWho);
-      const myHandovers = handovers.filter(h => targetWho === 'all' ? h.collector !== 'Admin' : h.collector === targetWho);
+      const { targetWho, visibleFlats, selectedFlat, payments, expenses, bookings, vacancies, myHandovers } = getScopedCollectorReportData(mObj);
+      const flatLabel = selectedFlat === 'all'
+        ? 'All Flats'
+        : `Flat ${toEnDigits(visibleFlats.find(f => f.id === selectedFlat)?.number || '')}`;
 
       const totalRent = payments.reduce((s, p) => s + p.amount, 0);
       const cashRent = payments.filter(p => !isBankChannel(p.method)).reduce((s, p) => s + p.amount, 0);
@@ -4282,13 +4377,14 @@
       const totalExp = expenses.reduce((s, e) => s + e.amount, 0);
       const confirmedHo = myHandovers.filter(h => h.status === 'confirmed').reduce((s, h) => s + h.amount, 0);
       const pendingHo = myHandovers.filter(h => h.status === 'pending').reduce((s, h) => s + h.amount, 0);
-      const cashDue = (cashRent + totalBookingDep) - totalExp - confirmedHo;
+      const cashDue = (cashRent + totalBookingDep) - totalExp - (selectedFlat === 'all' ? confirmedHo : 0);
 
       const rows = [
-        [`COLLECTOR MONTHLY STATEMENT: ${targetWho === 'all' ? 'ALL COLLECTORS' : targetWho.toUpperCase()}`],
-        [`Month: ${formatMonthEn(appState.selectedMonthKey)}`],
+        [`COLLECTOR INDIVIDUAL MONTHLY STATEMENT: ${targetWho.toUpperCase()}`],
+        [`Month: ${formatMonthEn(appState.selectedMonthKey)} | Scope: ${flatLabel}`],
         [],
         ['SUMMARY'],
+        ['Collector Name', targetWho],
         ['Total Rent Collected (AED)', totalRent],
         ['Cash Rent Collected (AED)', cashRent],
         ['Bank/Account Rent Collected (AED)', bankRent],
@@ -4339,37 +4435,46 @@
 
     function renderCollectorMonthlyReport() {
       const mObj = getMonthObj();
-      const { collectorNames, allPayments, allExpenses, allBookings, allVacancies, handovers } = getCollectorMonthActivity(mObj);
-      const validCollectors = collectorNames.filter(n => n !== 'Admin');
-      let targetWho = appState.reportCollectorName || (validCollectors[0] || 'all');
-      if (targetWho !== 'all' && !validCollectors.includes(targetWho)) {
-        targetWho = validCollectors[0] || 'all';
-        appState.reportCollectorName = targetWho;
-      }
+      const isAdmin = appState.role === 'admin';
+      const { targetWho, validCollectors, visibleFlats, selectedFlat, payments, expenses, bookings, vacancies, myHandovers } = getScopedCollectorReportData(mObj);
 
-      const displayName = targetWho === 'all' ? t('সকল কালেক্টর', 'All Collectors') : targetWho;
+      const displayName = targetWho || t('কালেক্টর', 'Collector');
+      const flatLabel = selectedFlat === 'all'
+        ? t('সব ফ্ল্যাট', 'All Flats')
+        : `${t('ফ্ল্যাট', 'Flat')} ${fmtFlatNo(visibleFlats.find(f => f.id === selectedFlat)?.number || '')}`;
       const nowD = new Date(getAccurateNow());
 
       document.getElementById('col-rep-badge').textContent = displayName;
-      document.getElementById('col-rep-meta').textContent = `${t('রিপোর্টিং মাস', 'Reporting Month')}: ${formatMonthLabel(appState.selectedMonthKey)} • ${t('কালেক্টর', 'Collector')}: ${displayName}`;
+      document.getElementById('col-rep-flat-badge').textContent = flatLabel;
+      document.getElementById('col-rep-meta').textContent = `${t('রিপোর্টিং মাস', 'Reporting Month')}: ${formatMonthLabel(appState.selectedMonthKey)} • ${t('কালেক্টর', 'Collector')}: ${displayName} • ${flatLabel}`;
       document.getElementById('col-rep-month-pill').textContent = formatMonthLabel(appState.selectedMonthKey);
       document.getElementById('col-rep-sig-collector').textContent = `${t('কালেক্টর স্বাক্ষর', 'Collector Signature')}: ${displayName}`;
       document.getElementById('col-rep-timestamp').textContent = `${t('রিপোর্ট তৈরির সময়', 'Generated at')}: ${nowD.toLocaleDateString('en-GB')} ${nowD.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
 
-      // Collector switcher pills
-      const pillNames = [...validCollectors, ...(validCollectors.length > 1 ? ['all'] : [])];
-      document.getElementById('col-rep-collector-pills').innerHTML = pillNames.map(name => {
-        const active = targetWho === name;
-        const label = name === 'all' ? t('সব কালেক্টর', 'All Collectors') : escHtml(name);
-        return `<button type="button" onclick="selectCollectorForMonthlyReport('${escHtml(name)}')" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-[#0f1714] text-white' : 'bg-[#e7ece9] text-gray-800 hover:bg-gray-300'}">${label}</button>`;
-      }).join('');
+      // Collector switcher pills: ONLY shown to Admin so Admin can inspect each collector individually; hidden for Collector so they never see others
+      const colPillsWrap = document.getElementById('col-rep-collector-pills');
+      if (isAdmin && validCollectors.length > 0) {
+        colPillsWrap.classList.remove('hidden');
+        colPillsWrap.innerHTML = validCollectors.map(name => {
+          const active = targetWho === name;
+          return `<button type="button" onclick="selectCollectorForMonthlyReport('${escHtml(name)}')" class="px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap transition ${active ? 'bg-[#0f1714] text-white' : 'bg-[#e7ece9] text-gray-800 hover:bg-gray-300'}">${escHtml(name)}</button>`;
+        }).join('');
+      } else {
+        colPillsWrap.innerHTML = `<span class="px-3 py-1 rounded-full text-xs font-bold bg-[#0f1714] text-white">${escHtml(displayName)}</span>`;
+      }
 
-      const matchWho = (item) => targetWho === 'all' ? item.by !== 'Admin' : item.by === targetWho;
-      const payments = allPayments.filter(matchWho);
-      const expenses = allExpenses.filter(matchWho);
-      const bookings = allBookings.filter(matchWho);
-      const vacancies = allVacancies.filter(matchWho);
-      const myHandovers = handovers.filter(h => targetWho === 'all' ? h.collector !== 'Admin' : h.collector === targetWho);
+      // Flat filter pills inside Collector Report (All Flats or Single Flat)
+      const flatPillsWrap = document.getElementById('col-rep-flat-pills');
+      if (flatPillsWrap) {
+        const fPills = [
+          { id: 'all', label: t('সব ফ্ল্যাট', 'All Flats') },
+          ...visibleFlats.map(f => ({ id: f.id, label: `${t('ফ্ল্যাট', 'Flat')} ${escHtml(fmtFlatNo(f.number))}` }))
+        ];
+        flatPillsWrap.innerHTML = fPills.map(p => {
+          const active = selectedFlat === p.id;
+          return `<button type="button" onclick="selectFlat('${escHtml(p.id)}')" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition ${active ? 'bg-[#166543] text-white' : 'bg-[#e7ece9] text-gray-800 hover:bg-gray-300/70'}">${p.label}</button>`;
+        }).join('');
+      }
 
       const totalRent = payments.reduce((s, p) => s + p.amount, 0);
       const cashRent = payments.filter(p => !isBankChannel(p.method)).reduce((s, p) => s + p.amount, 0);
@@ -4378,7 +4483,7 @@
       const totalExp = expenses.reduce((s, e) => s + e.amount, 0);
       const confirmedHo = myHandovers.filter(h => h.status === 'confirmed').reduce((s, h) => s + h.amount, 0);
       const pendingHo = myHandovers.filter(h => h.status === 'pending').reduce((s, h) => s + h.amount, 0);
-      const netCashDue = (cashRent + totalBookingDep) - totalExp - confirmedHo;
+      const netCashDue = (cashRent + totalBookingDep) - totalExp - (selectedFlat === 'all' ? confirmedHo : 0);
 
       document.getElementById('col-rep-kpis').innerHTML = `
         <div class="bg-emerald-50 border border-emerald-300 p-3 rounded-2xl">
@@ -4397,24 +4502,71 @@
           <p class="text-[10px] text-gray-700 mt-0.5">${fmtNum(expenses.length)}${t('টি বিল / খরচ', ' Bills / Items')}</p>
         </div>
         <div class="bg-amber-50 border border-amber-300 p-3 rounded-2xl">
-          <p class="text-[11px] text-amber-950 font-semibold">${t('অবশিষ্ট নগদ পাওনা', 'Net Cash in Hand Due')}</p>
+          <p class="text-[11px] text-amber-950 font-semibold">${selectedFlat === 'all' ? t('অবশিষ্ট নগদ পাওনা', 'Net Cash in Hand Due') : t('এই ফ্ল্যাটের নিট নগদ', 'Flat Net Cash')}</p>
           <p class="text-sm sm:text-base font-bold ${netCashDue >= 0 ? 'text-amber-950' : 'text-rose-600'} mt-0.5">${fmtAED(netCashDue)} AED</p>
           <p class="text-[10px] text-gray-700 mt-0.5">${t('জমা কনফার্মড', 'Confirmed')}: ${fmtAED(confirmedHo)}${pendingHo > 0 ? ` • ${t('পেন্ডিং', 'Pending')}: ${fmtAED(pendingHo)}` : ''}</p>
         </div>
       `;
 
-      // Section 1: Collections Table
+      // Section 1: Flat-Wise Summary of THIS Collector's Entries
+      document.getElementById('col-rep-flat-sum-badge').textContent = flatLabel;
+      const flatsForTable = selectedFlat === 'all' ? visibleFlats : visibleFlats.filter(f => f.id === selectedFlat);
+      let sumRoomsCnt = 0;
+      let sumCash = 0;
+      let sumBank = 0;
+      let sumRentAll = 0;
+      let sumExpAll = 0;
+
+      document.getElementById('col-rep-flat-tbody').innerHTML = flatsForTable.map(f => {
+        const fPays = payments.filter(p => p.flatId === f.id);
+        const fExps = expenses.filter(e => e.flatId === f.id);
+        const uniqueRooms = new Set(fPays.map(p => p.roomNo)).size;
+        const fCash = fPays.filter(p => !isBankChannel(p.method)).reduce((s, p) => s + p.amount, 0);
+        const fBank = fPays.filter(p => isBankChannel(p.method)).reduce((s, p) => s + p.amount, 0);
+        const fTot = fCash + fBank;
+        const fExpTot = fExps.reduce((s, e) => s + e.amount, 0);
+
+        sumRoomsCnt += uniqueRooms;
+        sumCash += fCash;
+        sumBank += fBank;
+        sumRentAll += fTot;
+        sumExpAll += fExpTot;
+
+        return `
+          <tr onclick="selectFlat('${escHtml(f.id)}')" class="cursor-pointer hover:bg-emerald-50/70 transition ${selectedFlat === f.id ? 'bg-emerald-50 font-semibold' : ''}">
+            <td class="py-2 px-2 font-bold text-[#0f1714]">${t('ফ্ল্যাট', 'Flat')} ${escHtml(fmtFlatNo(f.number))}</td>
+            <td class="py-2 px-2 text-center text-gray-800">${fmtNum(uniqueRooms)} / ${fmtNum((f.rooms || []).length)}</td>
+            <td class="py-2 px-2 text-right text-gray-800">${fmtAED(fCash)}</td>
+            <td class="py-2 px-2 text-right text-indigo-900">${fmtAED(fBank)}</td>
+            <td class="py-2 px-2 text-right font-bold text-[#166543]">${fmtAED(fTot)}</td>
+            <td class="py-2 px-2 text-right font-semibold text-rose-600">${fmtAED(fExpTot)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('col-rep-flat-tfoot').innerHTML = `
+        <tr>
+          <td class="py-2 px-2">${t('সর্বমোট', 'Total')} (${fmtNum(flatsForTable.length)} ${t('ফ্ল্যাট', 'Flats')})</td>
+          <td class="py-2 px-2 text-center">${fmtNum(sumRoomsCnt)}</td>
+          <td class="py-2 px-2 text-right">${fmtAED(sumCash)}</td>
+          <td class="py-2 px-2 text-right text-indigo-950">${fmtAED(sumBank)}</td>
+          <td class="py-2 px-2 text-right text-[#166543]">${fmtAED(sumRentAll)} AED</td>
+          <td class="py-2 px-2 text-right text-rose-600">${fmtAED(sumExpAll)} AED</td>
+        </tr>
+      `;
+
+      // Section 2: Collections Table
       document.getElementById('col-rep-coll-badge').textContent = `${t('মোট আদায়', 'Total')}: ${fmtAED(totalRent)} AED`;
       const collBody = document.getElementById('col-rep-coll-tbody');
       if (payments.length === 0) {
-        collBody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-600">${t('এই মাসে কোনো ভাড়া আদায়ের রেকর্ড নেই', 'No rent collections recorded this month')}</td></tr>`;
+        collBody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-600">${t('এই মাসে আপনার কোনো ভাড়া আদায়ের রেকর্ড নেই', 'No rent collections recorded by you this month')}</td></tr>`;
       } else {
         collBody.innerHTML = payments.map(p => {
           const methDisp = isBankChannel(p.method) ? t('ব্যাংক / অ্যাকাউন্ট', 'Bank / Account') : t('নগদ (Cash)', 'Cash');
           return `
             <tr>
               <td class="py-2 px-2 text-gray-700">${escHtml(p.date || '-')}</td>
-              <td class="py-2 px-2 font-bold text-[#0f1714]">${t('ফ্ল্যাট', 'Flat')} ${escHtml(fmtFlatNo(p.flatNumber))} • ${t('রুম', 'Room')} ${fmtNum(p.roomNo)}${targetWho === 'all' ? ` <span class="text-[10px] font-semibold text-gray-600">(${escHtml(p.by)})</span>` : ''}</td>
+              <td class="py-2 px-2 font-bold text-[#0f1714]">${t('ফ্ল্যাট', 'Flat')} ${escHtml(fmtFlatNo(p.flatNumber))} • ${t('রুম', 'Room')} ${fmtNum(p.roomNo)}</td>
               <td class="py-2 px-2 text-gray-800">${p.type === 'prev_due' ? t('বকেয়া আদায়', 'Previous Arrears') : t('নিয়মিত ভাড়া', 'Regular Rent')}</td>
               <td class="py-2 px-2 text-gray-800">${escHtml(methDisp)}</td>
               <td class="py-2 px-2 text-right font-bold text-[#166543]">${fmtAED(p.amount)}</td>
@@ -4429,11 +4581,11 @@
         </tr>
       `;
 
-      // Section 2: Bookings & Vacancies
+      // Section 3: Bookings & Vacancies
       document.getElementById('col-rep-bk-badge').textContent = `${t('বুকিং', 'Booked')}: ${fmtNum(bookings.length)} • ${t('খালি', 'Vacating')}: ${fmtNum(vacancies.length)}`;
       const bkBody = document.getElementById('col-rep-bk-body');
       if (bookings.length === 0 && vacancies.length === 0) {
-        bkBody.innerHTML = `<p class="text-gray-600 text-center py-3">${t('এই মাসে কোনো বুকিং বা খালি রুম কনফার্মেশন নেই', 'No booking or vacating records this month')}</p>`;
+        bkBody.innerHTML = `<p class="text-gray-600 text-center py-3">${t('এই মাসে আপনার কোনো বুকিং বা খালি রুম কনফার্মেশন নেই', 'No booking or vacating records by you this month')}</p>`;
       } else {
         const bkHtml = bookings.map(b => `
           <div class="bg-sky-50 border border-sky-300 rounded-xl p-2.5 flex items-center justify-between gap-2">
@@ -4464,11 +4616,11 @@
         bkBody.innerHTML = bkHtml + vacHtml;
       }
 
-      // Section 3: Expenses Paid Table
+      // Section 4: Expenses Paid Table
       document.getElementById('col-rep-exp-badge').textContent = `${t('মোট খরচ', 'Total Expense')}: ${fmtAED(totalExp)} AED`;
       const expBody = document.getElementById('col-rep-exp-tbody');
       if (expenses.length === 0) {
-        expBody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-gray-600">${t('কালেক্টরের মাধ্যমে কোনো খরচ পরিশোধ হয়নি', 'No expenses paid by collector this month')}</td></tr>`;
+        expBody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-gray-600">${t('আপনার মাধ্যমে কোনো খরচ পরিশোধ হয়নি', 'No expenses paid by you this month')}</td></tr>`;
       } else {
         expBody.innerHTML = expenses.map(e => `
           <tr>
@@ -4486,7 +4638,7 @@
         </tr>
       `;
 
-      // Section 4: Handover / Deposits to Admin
+      // Section 5: Handover / Deposits to Admin
       document.getElementById('col-rep-ho-badge').textContent = `${t('কনফার্মড জমা', 'Confirmed')}: ${fmtAED(confirmedHo)} AED`;
       const hoBody = document.getElementById('col-rep-ho-body');
       if (myHandovers.length === 0) {
@@ -6466,6 +6618,7 @@
           const who = resolveActorTabName(f.dewaPaidBy);
           allExpenses.push({
             id: `dewa-${f.id}`,
+            flatId: f.id,
             category: t('DEWA বিল', 'DEWA Bill'),
             flatNumber: f.number,
             desc: `${t('ফ্ল্যাট', 'Flat')} ${fmtFlatNo(f.number)} DEWA`,
@@ -6527,6 +6680,7 @@
         const who = resolveActorTabName(mObj.internetPaidBy);
         allExpenses.push({
           id: 'internet-shared',
+          flatId: 'all',
           category: t('ইন্টারনেট বিল', 'Internet Bill'),
           flatNumber: t('সব', 'All'),
           desc: t('যৌথ ইন্টারনেট বিল', 'Shared Internet Bill'),
@@ -6542,9 +6696,10 @@
         const who = resolveActorTabName(item.addedBy);
         allExpenses.push({
           id: item.id,
+          flatId: item.flatId,
           category: t('মেইনটেন্যান্স', 'Maintenance'),
           flatNumber: fl ? fl.number : '',
-          desc: item.desc,
+          desc: `${fl ? `${t('ফ্ল্যাট', 'Flat')} ${fmtFlatNo(fl.number)} — ` : ''}${item.desc}`,
           amount: Number(item.amount) || 0,
           by: who,
           date: item.date || ''
@@ -6615,9 +6770,9 @@
 
       const repBtn = document.getElementById('btn-open-col-monthly-rep');
       if (repBtn) {
-        const targetLabel = (selectedLedgerCollector !== 'all' && selectedLedgerCollector !== 'Admin')
-          ? selectedLedgerCollector
-          : (appState.role === 'collector' && appState.activeCollector?.name ? appState.activeCollector.name : '');
+        const targetLabel = !isAdmin
+          ? (appState.activeCollector?.name || '')
+          : ((selectedLedgerCollector !== 'all' && selectedLedgerCollector !== 'Admin') ? selectedLedgerCollector : '');
         repBtn.textContent = targetLabel
           ? `📄 ${targetLabel} ${t('রিপোর্ট', 'Report')}`
           : t('📄 মাসিক রিপোর্ট', '📄 Monthly Report');
@@ -6760,12 +6915,16 @@
         </div>
       ` : '';
 
+      const quickReportTarget = !isAdmin
+        ? (appState.activeCollector?.name || '')
+        : (targetCollectorForOrder || '');
+
       handoverBox.innerHTML = `
         ${orderFormHtml}
         ${rowsHtml}
         <div class="flex items-center justify-between gap-2 pt-1">
-          <button type="button" onclick="openCollectorMonthlyReport('${escHtml(targetCollectorForOrder || 'all')}')" class="text-[11px] font-bold text-sky-900 hover:underline">
-            ${targetCollectorForOrder ? `${escHtml(targetCollectorForOrder)} — ${t('পূর্ণাঙ্গ মাসিক রিপোর্ট ও PDF/Excel ▸', 'Full Monthly Report & PDF/Excel ▸')}` : t('কালেক্টরের পূর্ণাঙ্গ মাসিক রিপোর্ট ও PDF/Excel ▸', 'Collector Full Monthly Report & PDF/Excel ▸')}
+          <button type="button" onclick="openCollectorMonthlyReport('${escHtml(quickReportTarget)}')" class="text-[11px] font-bold text-sky-900 hover:underline">
+            ${quickReportTarget ? `${escHtml(quickReportTarget)} — ${t('পূর্ণাঙ্গ মাসিক রিপোর্ট ও PDF/Excel ▸', 'Full Monthly Report & PDF/Excel ▸')}` : t('কালেক্টরের পূর্ণাঙ্গ মাসিক রিপোর্ট ও PDF/Excel ▸', 'Collector Full Monthly Report & PDF/Excel ▸')}
           </button>
           <button type="button" onclick="openHandoverBreakdownModal()" class="text-[11px] font-bold text-[#166543] hover:underline">
             ${t('ক্যাশ ও অ্যাকাউন্ট জমা ▸', 'Cash & Bank Deposits ▸')}
