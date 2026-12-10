@@ -446,10 +446,11 @@
       </div>
 
       <form id="rent-form" onsubmit="saveRentEntry(event)" class="space-y-3">
+        <div id="rent-paid-status-banner" class="hidden px-3 py-2 rounded-xl bg-[#e4f1e9] border border-[#c5e2d1] text-[#1c5e3a] text-xs font-bold text-center"></div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label id="lbl-inp-exp" class="block text-xs font-bold text-[#4a5a50] mb-1">নির্ধারিত ভাড়া (AED)</label>
-            <input type="number" id="inp-expected-rent" min="0" step="any" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-[#f5f7f5] border border-black/10 text-sm font-bold" />
+            <input type="number" id="inp-expected-rent" oninput="refreshPayInputLimit()" min="0" step="any" placeholder="0" class="w-full px-3 py-2 rounded-xl bg-[#f5f7f5] border border-black/10 text-sm font-bold" />
           </div>
           <div>
             <label id="lbl-inp-pay" class="block text-xs font-bold text-[#4a5a50] mb-1">নতুন ভাড়া জমা (AED)</label>
@@ -2171,10 +2172,52 @@
         clearBtn.classList.toggle('hidden', appState.role !== 'admin');
       }
 
+      refreshPayInputLimit();
       toggleNoticeWindows();
       renderModalPayments(room);
       document.getElementById('rent-modal').classList.remove('hidden');
     };
+
+    function refreshPayInputLimit() {
+      const mData = ensureCurrentMonth();
+      const flat = mData.flats.find(f => f.id === activeModalFlatId);
+      const room = flat ? flat.rooms.find(r => r.id === activeModalRoomId) : null;
+      if (!room) return;
+
+      const expVal = Number(document.getElementById('inp-expected-rent').value) || 0;
+      const paidVal = Number(room.paidRent) || 0;
+      const payInp = document.getElementById('inp-pay-amount');
+      const banner = document.getElementById('rent-paid-status-banner');
+
+      if (expVal > 0) {
+        const remaining = Math.max(0, expVal - paidVal);
+        payInp.max = remaining;
+        if (remaining === 0) {
+          payInp.value = '';
+          payInp.disabled = true;
+          payInp.placeholder = t('পরিশোধিত', 'Fully Paid');
+          payInp.classList.add('opacity-50', 'cursor-not-allowed');
+          if (banner) {
+            banner.textContent = t(
+              `✅ এই মাসের সম্পূর্ণ ভাড়া (${toBnNum(expVal)} AED) পরিশোধিত — নতুন ভাড়া জমা বন্ধ আছে`,
+              `✅ Full rent (${expVal} AED) already paid this month — duplicate payment blocked`
+            );
+            banner.classList.remove('hidden');
+          }
+        } else {
+          payInp.disabled = false;
+          payInp.placeholder = String(remaining);
+          payInp.classList.remove('opacity-50', 'cursor-not-allowed');
+          if (banner) banner.classList.add('hidden');
+        }
+      } else {
+        payInp.removeAttribute('max');
+        payInp.disabled = false;
+        payInp.placeholder = '0';
+        payInp.classList.remove('opacity-50', 'cursor-not-allowed');
+        if (banner) banner.classList.add('hidden');
+      }
+    }
 
     window.clearRoomData = function() {
       if (appState.role !== 'admin') return;
@@ -2214,6 +2257,14 @@
 
       const curDep = Number(room.depositAmount) || 0;
       if (curDep <= 0) return;
+
+      if (mode === 'adjust_rent' && (Number(room.expectedRent) || 0) > 0) {
+        const rem = Math.max(0, (Number(room.expectedRent) || 0) - (Number(room.paidRent) || 0));
+        if (rem <= 0) {
+          alert(t('এই মাসের ভাড়া ইতিমধ্যেই সম্পূর্ণ পরিশোধিত!', 'Rent for this month is already fully paid!'));
+          return;
+        }
+      }
 
       if (room.lastEntryAt && isEntryLocked(room.lastEntryAt) && !verifyAdminOverride()) return;
 
@@ -2305,7 +2356,28 @@
       const addBookToDep = hasBooking && document.getElementById('chk-book-add-deposit').checked;
       const extraBookDep = (addBookToDep && bookAdv > prevBookAdv) ? (bookAdv - prevBookAdv) : 0;
 
-      room.expectedRent = (hasBooking && bookRent > 0) ? bookRent : newExp;
+      const finalExpected = (hasBooking && bookRent > 0) ? bookRent : newExp;
+      const alreadyPaid = Number(room.paidRent) || 0;
+
+      if (payAmt > 0 && finalExpected > 0) {
+        const remaining = Math.max(0, finalExpected - alreadyPaid);
+        if (remaining <= 0) {
+          alert(t(
+            `এই মাসে এই রুমের সম্পূর্ণ ভাড়া (${toBnNum(finalExpected)} AED) ইতিমধ্যেই জমা হয়ে গেছে! ডাবল ভাড়া জমা দেওয়া যাবে না।`,
+            `Full rent (${finalExpected} AED) for this room is already paid this month! Duplicate payment is not allowed.`
+          ));
+          return;
+        }
+        if (payAmt > remaining) {
+          alert(t(
+            `এই রুমে সর্বোচ্চ বাকি থাকা ${toBnNum(remaining)} AED পর্যন্তই জমা দেওয়া যাবে! (নির্ধারিত: ${toBnNum(finalExpected)}, ইতিমধ্যে জমা: ${toBnNum(alreadyPaid)})`,
+            `You can only pay up to the remaining ${remaining} AED! (Expected: ${finalExpected}, Already Paid: ${alreadyPaid})`
+          ));
+          return;
+        }
+      }
+
+      room.expectedRent = finalExpected;
       room.depositAmount = newDep + extraBookDep;
       room.tenantPhone = phone;
       room.tenantNote = note;
