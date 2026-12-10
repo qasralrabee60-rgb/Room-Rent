@@ -163,7 +163,12 @@
             <span class="text-[10px] font-bold tracking-wider mt-0.5">RRE</span>
           </div>
           <div>
-            <h1 class="text-lg font-extrabold text-[#18221c]" id="auth-title">RRE হিসাব</h1>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-lg font-extrabold text-[#18221c]" id="auth-title">RRE হিসাব</h1>
+              <span id="auth-cloud-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e3f6ea] text-[#1c6b3f] text-[10px] font-bold">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#1f9d55]"></span> <span id="auth-cloud-text">Sync</span>
+              </span>
+            </div>
             <p class="text-xs text-[#69756e]" id="auth-subtitle">রুম ভাড়া ও খরচ ব্যবস্থাপনা</p>
           </div>
         </div>
@@ -205,6 +210,23 @@
         <button type="submit" id="btn-auth-login-submit" class="w-full py-3 rounded-2xl bg-[#1c5e3a] text-white text-sm font-bold shadow">
           লগইন করুন
         </button>
+
+        <!-- নতুন ডিভাইস সিঙ্ক লিংক সংযোগ অপশন -->
+        <div class="pt-1 text-center">
+          <button type="button" onclick="toggleAuthCloudBox()" id="btn-auth-cloud-link" class="text-[11px] font-semibold text-[#285ea8] underline">
+            ☁️ অন্য ডিভাইসের সাথে সিঙ্ক / ক্লাউড লিংক সেট করুন
+          </button>
+          <div id="auth-cloud-box" class="hidden mt-2.5 p-3 rounded-2xl bg-[#eef4fb] border border-[#c8dbf8] text-left space-y-2">
+            <div id="lbl-auth-cloud-desc" class="text-[11px] text-[#285ea8] font-semibold">
+              আপনার Firebase Realtime Database URL এবং Sync Room ID দিন যাতে সব ডিভাইসে একই পিন ও ডেটা চলে:
+            </div>
+            <input type="url" id="inp-auth-fb-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-blue-200 text-xs" />
+            <div class="flex gap-1.5">
+              <input type="text" id="inp-auth-room-id" placeholder="Sync ID (যেমন: rre_dubai_main)" class="flex-1 px-2.5 py-1.5 rounded-xl bg-white border border-blue-200 text-xs font-bold" />
+              <button type="button" onclick="saveCloudConfigFromAuth()" id="btn-auth-cloud-save" class="px-3 py-1.5 rounded-xl bg-[#285ea8] text-white text-xs font-bold">সিঙ্ক করুন</button>
+            </div>
+          </div>
+        </div>
       </form>
 
       <!-- কালেক্টর নিবন্ধন ফর্ম -->
@@ -234,7 +256,7 @@
   <!-- ================= প্রধান ড্যাশবোর্ড কন্টেইনার ================= -->
   <div id="app-shell" class="hidden max-w-md lg:max-w-4xl mx-auto px-3.5 pt-3 space-y-2.5">
 
-    <!-- টপ বার: লোগো, স্ট্যাটাস এবং ডান কর্নারে মাস পরিবর্তন -->
+    <!-- টপ বার: লোগো, লাইভ স্ট্যাটাস এবং ডান কর্নারে মাস পরিবর্তন -->
     <header class="flex items-center justify-between gap-2 pt-0.5">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-11 h-11 rounded-2xl bg-[#1658a8] flex flex-col items-center justify-center text-white shadow-sm shrink-0">
@@ -244,8 +266,9 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="text-base font-bold text-[#18221c] leading-none">RRE</h1>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e3f6ea] text-[#1c6b3f] text-[11px] font-semibold">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#1f9d55]"></span> Live
+            <span id="live-status-pill" onclick="syncNowManual()" title="Click to Sync Now" class="cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e3f6ea] text-[#1c6b3f] text-[11px] font-semibold">
+              <span id="live-status-dot" class="w-1.5 h-1.5 rounded-full bg-[#1f9d55]"></span>
+              <span id="live-status-label">Live</span>
             </span>
           </div>
           <p id="header-role-sub" class="text-xs text-[#69756e] mt-0.5 truncate">কালেক্টর</p>
@@ -672,7 +695,7 @@
     <div id="report-print-area" class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between border-b border-black/10 pb-2.5 no-print">
         <div>
-          <h3 id="lbl-rep-title" class="text-base font-bold text-[#18221c]">মাসিক আয়-ব্যয় ও রুম ভাড়া হিসাব বিবরণী</h3>
+          <h3 id="lbl-rep-title" class="text-base font-bold text-[#18221c]">আয়-ব্যয় ও রুম ভাড়া হিসাব বিবরণী</h3>
           <p id="report-month-sub" class="text-xs text-[#69756e]">ডিসেম্বর ২০২৬</p>
         </div>
         <div class="flex items-center gap-1.5">
@@ -751,12 +774,28 @@
     </div>
   </div>
 
-  <!-- ৭. অ্যাডমিন সেটিংস ও পিন মোডাল -->
+  <!-- ৭. অ্যাডমিন সেটিংস, ক্লাউড সিঙ্ক ও পিন মোডাল -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-black/5 pb-2.5">
         <h3 id="lbl-set-title" class="text-lg font-bold text-[#18221c]">অ্যাডমিন সেটিংস</h3>
         <button type="button" onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-full bg-[#eaede8] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <!-- রিয়েল-টাইম ক্লাউড সিঙ্ক (Firebase) -->
+      <div class="p-3 rounded-2xl bg-[#e4f1e9]/70 border border-[#1c5e3a]/25 space-y-2">
+        <div class="flex items-center justify-between">
+          <div id="lbl-cloud-sync-title" class="text-xs font-extrabold text-[#1c5e3a]">☁️ রিয়েল-টাইম ক্লাউড সিঙ্ক (সব ডিভাইসের জন্য)</div>
+          <span id="cloud-conn-badge" class="px-2 py-0.5 rounded-full bg-white text-[10px] font-bold text-[#1c5e3a]">Local Mode</span>
+        </div>
+        <p id="lbl-cloud-sync-hint" class="text-[11px] text-[#4a5a50] leading-snug">
+          সব ডিভাইসে একই অ্যাডমিন পিন ও তাৎক্ষণিক লাইভ আপডেট পেতে আপনার Firebase Realtime Database URL এবং Sync ID বসিয়ে কানেক্ট করুন।
+        </p>
+        <input type="url" id="inp-set-fb-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full px-3 py-2 rounded-xl bg-white border border-black/10 text-xs" />
+        <div class="flex gap-1.5">
+          <input type="text" id="inp-set-room-id" placeholder="Sync ID (যেমন: rre_dubai_main)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-black/10 text-xs font-bold" />
+          <button type="button" onclick="saveCloudConfigFromSettings()" id="btn-set-cloud-connect" class="px-3.5 py-2 rounded-xl bg-[#1c5e3a] text-white text-xs font-bold shrink-0">কানেক্ট ও সিঙ্ক</button>
+        </div>
       </div>
 
       <!-- কালেক্টর তালিকা ও অনুমোদন -->
@@ -831,8 +870,18 @@
   </div>
 
   <script>
-    // ================= ডেটা ও স্টেট ম্যানেজমেন্ট =================
+    // ================= ডেটা, রিয়েল-টাইম ক্লাউড সিঙ্ক ও স্টেট ম্যানেজমেন্ট =================
     const STORAGE_KEY = 'RRE_KALPURUSH_RENT_APP_V1';
+    const CLOUD_CFG_KEY = 'RRE_CLOUD_SYNC_CONFIG_V1';
+
+    // ডিফল্ট ক্লাউড সিঙ্ক কনফিগারেশন (নিজস্ব Firebase URL দিলে তা সব ডিভাইসে একসাথে সিঙ্ক হবে)
+    let cloudConfig = {
+      firebaseUrl: '',
+      roomId: 'rre_main_ledger'
+    };
+    let cloudSyncStatus = 'local'; // 'local' | 'syncing' | 'connected' | 'error'
+    let cloudPollTimer = null;
+    let lastSyncedStamp = 0;
 
     const BN_MONTHS = [
       'জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন',
@@ -938,7 +987,8 @@
       selectedFlat: 'ALL',
       expenseExpanded: false,
       expandedRooms: {},
-      months: {}
+      months: {},
+      updatedAt: 0
     };
 
     function isAdminPinValid(rawInput) {
@@ -969,7 +1019,223 @@
       }
     }
 
+    // ================= ক্লাউড সিঙ্ক ইঞ্জিন (Firebase REST + Instant Polling) =================
+    function loadCloudConfig() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramFb = urlParams.get('fb');
+        const paramRoom = urlParams.get('room');
+        const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
+        cloudConfig = {
+          firebaseUrl: (paramFb || saved.firebaseUrl || '').replace(/\/+$/, ''),
+          roomId: (paramRoom || saved.roomId || 'rre_main_ledger').replace(/[^a-zA-Z0-9_-]/g, '_')
+        };
+        if (paramFb) {
+          localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+        }
+      } catch (e) {
+        console.error('Cloud config load error:', e);
+      }
+    }
+
+    function getCloudEndpoint() {
+      if (!cloudConfig.firebaseUrl) return null;
+      const base = cloudConfig.firebaseUrl.replace(/\/+$/, '');
+      const room = cloudConfig.roomId || 'rre_main_ledger';
+      return `${base}/rre_apps/${room}.json`;
+    }
+
+    function getSharedPayload() {
+      return {
+        adminPin: appState.adminPin,
+        pinCustomized: !!appState.pinCustomized,
+        hideDepositForCollector: !!appState.hideDepositForCollector,
+        collectors: appState.collectors,
+        collectorAccounts: appState.collectorAccounts,
+        partners: appState.partners,
+        flatDefs: appState.flatDefs,
+        months: appState.months,
+        updatedAt: appState.updatedAt || Date.now()
+      };
+    }
+
+    function applyCloudPayload(remote) {
+      if (!remote || typeof remote !== 'object') return false;
+      const rStamp = Number(remote.updatedAt) || 0;
+      if (rStamp <= lastSyncedStamp) return false;
+
+      if (remote.adminPin) appState.adminPin = remote.adminPin;
+      if (typeof remote.pinCustomized === 'boolean') appState.pinCustomized = remote.pinCustomized;
+      if (typeof remote.hideDepositForCollector === 'boolean') appState.hideDepositForCollector = remote.hideDepositForCollector;
+      if (Array.isArray(remote.collectorAccounts) && remote.collectorAccounts.length > 0) {
+        appState.collectorAccounts = remote.collectorAccounts;
+      }
+      if (Array.isArray(remote.partners) && remote.partners.length > 0) {
+        appState.partners = remote.partners;
+      }
+      if (Array.isArray(remote.flatDefs) && remote.flatDefs.length > 0) {
+        appState.flatDefs = remote.flatDefs;
+      }
+      if (remote.months && typeof remote.months === 'object') {
+        appState.months = remote.months;
+      }
+
+      appState.updatedAt = rStamp;
+      lastSyncedStamp = rStamp;
+      syncCollectorLists();
+      ensureCurrentMonth();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      return true;
+    }
+
+    async function pushToCloud() {
+      const endpoint = getCloudEndpoint();
+      if (!endpoint) {
+        cloudSyncStatus = 'local';
+        updateLiveBadgeUI();
+        return;
+      }
+      try {
+        cloudSyncStatus = 'syncing';
+        updateLiveBadgeUI();
+        const payload = getSharedPayload();
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        lastSyncedStamp = payload.updatedAt;
+        cloudSyncStatus = 'connected';
+      } catch (err) {
+        console.error('Cloud push failed:', err);
+        cloudSyncStatus = 'error';
+      }
+      updateLiveBadgeUI();
+    }
+
+    async function pullFromCloud(forcePushIfEmpty = false) {
+      const endpoint = getCloudEndpoint();
+      if (!endpoint) {
+        cloudSyncStatus = 'local';
+        updateLiveBadgeUI();
+        return;
+      }
+      try {
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const remote = await res.json();
+        cloudSyncStatus = 'connected';
+        if (remote && remote.updatedAt) {
+          const changed = applyCloudPayload(remote);
+          if (changed) {
+            renderAll();
+          }
+        } else if (forcePushIfEmpty) {
+          await pushToCloud();
+        }
+      } catch (err) {
+        console.error('Cloud pull failed:', err);
+        cloudSyncStatus = 'error';
+      }
+      updateLiveBadgeUI();
+    }
+
+    function startCloudAutoSync() {
+      if (cloudPollTimer) clearInterval(cloudPollTimer);
+      if (!getCloudEndpoint()) return;
+      pullFromCloud(true);
+      cloudPollTimer = setInterval(() => {
+        pullFromCloud(false);
+      }, 3000);
+    }
+
+    function syncNowManual() {
+      if (!getCloudEndpoint()) {
+        if (appState.role === 'admin') {
+          openAdminSettings();
+        } else {
+          alert(t('ক্লাউড সিঙ্ক এখনো চালু করা হয়নি। অ্যাডমিন সেটিংস থেকে Firebase URL যুক্ত করুন।', 'Cloud Sync not configured yet. Add Firebase URL in Admin Settings.'));
+        }
+        return;
+      }
+      pullFromCloud(false);
+    }
+
+    function updateLiveBadgeUI() {
+      const pill = document.getElementById('live-status-pill');
+      const dot = document.getElementById('live-status-dot');
+      const lbl = document.getElementById('live-status-label');
+      const authBadge = document.getElementById('auth-cloud-text');
+      const setBadge = document.getElementById('cloud-conn-badge');
+      if (!pill || !dot || !lbl) return;
+
+      if (cloudSyncStatus === 'connected') {
+        pill.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e3f6ea] text-[#1c6b3f] text-[11px] font-semibold';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#1f9d55] animate-pulse';
+        lbl.textContent = 'Live Sync';
+        if (authBadge) authBadge.textContent = 'Live Sync';
+        if (setBadge) setBadge.textContent = '✅ Connected';
+      } else if (cloudSyncStatus === 'syncing') {
+        pill.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#eef4fb] text-[#285ea8] text-[11px] font-semibold';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#285ea8] animate-ping';
+        lbl.textContent = 'Syncing...';
+        if (setBadge) setBadge.textContent = '🔄 Syncing...';
+      } else if (cloudSyncStatus === 'error') {
+        pill.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fdeaea] text-[#b83232] text-[11px] font-semibold';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#b83232]';
+        lbl.textContent = 'Sync Error';
+        if (setBadge) setBadge.textContent = '⚠️ Sync Error';
+      } else {
+        pill.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fcf2d6] text-[#a87914] text-[11px] font-semibold';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-[#a87914]';
+        lbl.textContent = 'Local';
+        if (authBadge) authBadge.textContent = 'Local';
+        if (setBadge) setBadge.textContent = 'Local Only';
+      }
+    }
+
+    function toggleAuthCloudBox() {
+      const box = document.getElementById('auth-cloud-box');
+      box.classList.toggle('hidden');
+      document.getElementById('inp-auth-fb-url').value = cloudConfig.firebaseUrl || '';
+      document.getElementById('inp-auth-room-id').value = cloudConfig.roomId || 'rre_main_ledger';
+    }
+
+    async function saveCloudConfigFromAuth() {
+      const url = document.getElementById('inp-auth-fb-url').value.trim().replace(/\/+$/, '');
+      const room = (document.getElementById('inp-auth-room-id').value.trim() || 'rre_main_ledger').replace(/[^a-zA-Z0-9_-]/g, '_');
+      if (!url || !url.startsWith('https://')) {
+        alert(t('সঠিক Firebase Realtime Database URL দিন (https://...)', 'Enter valid Firebase Realtime Database URL (https://...)'));
+        return;
+      }
+      cloudConfig = { firebaseUrl: url, roomId: room };
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+      lastSyncedStamp = 0;
+      await pullFromCloud(false);
+      startCloudAutoSync();
+      populateAuthCollectors();
+      alert(t('✅ ক্লাউড সিঙ্ক যুক্ত হয়েছে! এখন আপনার নতুন অ্যাডমিন পাসওয়ার্ড দিয়ে লগইন করুন।', '✅ Cloud Sync connected! Now log in with your updated Admin PIN.'));
+    }
+
+    async function saveCloudConfigFromSettings() {
+      const url = document.getElementById('inp-set-fb-url').value.trim().replace(/\/+$/, '');
+      const room = (document.getElementById('inp-set-room-id').value.trim() || 'rre_main_ledger').replace(/[^a-zA-Z0-9_-]/g, '_');
+      if (!url || !url.startsWith('https://')) {
+        alert(t('সঠিক Firebase Realtime Database URL দিন (https://...)', 'Enter valid Firebase Realtime Database URL (https://...)'));
+        return;
+      }
+      cloudConfig = { firebaseUrl: url, roomId: room };
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+      appState.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      await pushToCloud();
+      startCloudAutoSync();
+      alert(t('✅ ক্লাউড লাইভ সিঙ্ক চালু হয়েছে! অন্য ডিভাইসেও এই URL ও Sync ID দিলে সাথে সাথে সব আপডেট ও নতুন পাসওয়ার্ড কাজ করবে।', '✅ Cloud Live Sync enabled! Enter this URL & Sync ID on other devices for instant sync & shared Admin PIN.'));
+    }
+
     function loadState() {
+      loadCloudConfig();
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -985,17 +1251,25 @@
         if (!Array.isArray(appState.flatDefs) || appState.flatDefs.length === 0) {
           appState.flatDefs = JSON.parse(JSON.stringify(DEFAULT_FLATS_META));
         }
+        lastSyncedStamp = Number(appState.updatedAt) || 0;
         syncCollectorLists();
       } catch (e) {
         console.error('State load error:', e);
       }
       ensureCurrentMonth();
+      startCloudAutoSync();
     }
 
-    function saveState() {
+    function saveState(syncToCloud = true) {
       try {
         syncCollectorLists();
+        if (syncToCloud) {
+          appState.updatedAt = Date.now();
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        if (syncToCloud && getCloudEndpoint()) {
+          pushToCloud();
+        }
       } catch (e) {
         console.error('State save error:', e);
       }
@@ -1009,7 +1283,7 @@
       const key = getMonthKey();
       if (!appState.months[key]) {
         appState.months[key] = buildDefaultMonthData(key, appState.flatDefs);
-        saveState();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       }
       return appState.months[key];
     }
@@ -1081,7 +1355,7 @@
           appState.isAuthenticated = true;
           appState.role = 'admin';
           document.getElementById('auth-pin-input').value = '';
-          saveState();
+          saveState(false);
           renderAll();
         } else {
           msgBox.textContent = t('অ্যাডমিন পিন সঠিক নয়!', 'Incorrect Admin PIN!');
@@ -1112,7 +1386,7 @@
       appState.role = 'collector';
       appState.activeCollector = account.name;
       document.getElementById('auth-pin-input').value = '';
-      saveState();
+      saveState(false);
       renderAll();
     }
 
@@ -1162,7 +1436,7 @@
 
     function logoutUser() {
       appState.isAuthenticated = false;
-      saveState();
+      saveState(false);
       renderAll();
     }
 
@@ -1180,7 +1454,7 @@
       appState.currentMonth = m;
       appState.currentYear = y;
       ensureCurrentMonth();
-      saveState();
+      saveState(false);
       renderAll();
     }
 
@@ -1192,7 +1466,7 @@
         return;
       }
       appState.role = 'collector';
-      saveState();
+      saveState(false);
       renderAll();
     }
 
@@ -1201,7 +1475,7 @@
       if (isAdminPinValid(val)) {
         appState.role = 'admin';
         closeModal('pin-modal');
-        saveState();
+        saveState(false);
         renderAll();
       } else {
         const inp = document.getElementById('inp-login-pin');
@@ -1213,13 +1487,13 @@
 
     function toggleLang() {
       appState.lang = appState.lang === 'bn' ? 'en' : 'bn';
-      saveState();
+      saveState(false);
       renderAll();
     }
 
     function selectFlatTab(flatId) {
       appState.selectedFlat = flatId;
-      saveState();
+      saveState(false);
       renderAll();
     }
 
@@ -1316,6 +1590,10 @@
       document.getElementById('lbl-auth-col-pick').textContent = t('অনুমোদিত কালেক্টর বাছুন', 'Select Approved Collector');
       document.getElementById('lbl-auth-pin').textContent = t('পিন / পাসওয়ার্ড', 'PIN / Password');
       document.getElementById('btn-auth-login-submit').textContent = t('লগইন করুন', 'Login Now');
+      document.getElementById('btn-auth-cloud-link').textContent = t('☁️ অন্য ডিভাইসের সাথে সিঙ্ক / ক্লাউড লিংক সেট করুন', '☁️ Sync with Another Device / Set Cloud Link');
+      document.getElementById('lbl-auth-cloud-desc').textContent = t('আপনার Firebase Realtime Database URL এবং Sync ID দিন যাতে সব ডিভাইসে একই পিন ও ডেটা চলে:', 'Enter your Firebase Realtime Database URL & Sync ID so all devices share the same PIN & live data:');
+      document.getElementById('btn-auth-cloud-save').textContent = t('সিঙ্ক করুন', 'Connect');
+
       document.getElementById('lbl-reg-name').textContent = t('কালেক্টরের পূর্ণ নাম', 'Collector Full Name');
       document.getElementById('reg-col-name').placeholder = t('যেমন: কামরুল হাসান', 'e.g., Kamrul Hasan');
       document.getElementById('lbl-reg-phone').textContent = t('মোবাইল নম্বর', 'Mobile Number');
@@ -1448,6 +1726,9 @@
       document.getElementById('lbl-notice-title').textContent = t('রুম বুকিং ও খালি হওয়ার নোটিশ', 'Booking & Vacate Notices');
 
       document.getElementById('lbl-set-title').textContent = t('অ্যাডমিন সেটিংস', 'Admin Settings');
+      document.getElementById('lbl-cloud-sync-title').textContent = t('☁️ রিয়েল-টাইম ক্লাউড সিঙ্ক (সব ডিভাইসের জন্য)', '☁️ Real-time Cloud Sync (All Devices)');
+      document.getElementById('lbl-cloud-sync-hint').textContent = t('সব ডিভাইসে একই অ্যাডমিন পিন ও তাৎক্ষণিক লাইভ আপডেট পেতে আপনার Firebase Realtime Database URL এবং Sync ID বসিয়ে কানেক্ট করুন।', 'Connect your Firebase Realtime Database URL & Sync ID so all devices sync instantly and share your updated Admin PIN.');
+      document.getElementById('btn-set-cloud-connect').textContent = t('কানেক্ট ও সিঙ্ক', 'Connect & Sync');
       document.getElementById('lbl-col-approve-title').textContent = t('👥 কালেক্টর তালিকা ও অনুমোদন', '👥 Collector List & Approval');
       document.getElementById('lbl-hide-dep-title').textContent = t('কালেক্টরের কাছে ডিপোজিট গোপন', 'Hide Deposit from Collector');
       document.getElementById('lbl-hide-dep-sub').textContent = t('চালু থাকলে কালেক্টর মোডে ভাড়া ও ডিপোজিট লক থাকবে', 'When enabled, rent & deposit are locked in Collector mode');
@@ -1515,6 +1796,8 @@
       } else {
         badge.classList.add('hidden');
       }
+
+      updateLiveBadgeUI();
     }
 
     function renderFlatTabs() {
@@ -2865,7 +3148,6 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       const maintDetailsList = [];
       const monthlyCompRows = [];
 
-      // ফ্ল্যাটভিত্তিক সমষ্টিগত ম্যাপ
       const flatAggMap = {};
       const currentFlats = ensureCurrentMonth().flats;
       const targetFlatIds = appState.selectedFlat === 'ALL'
@@ -3463,10 +3745,13 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     // ================= অ্যাডমিন সেটিংস, ফ্ল্যাট যোগ/বাদ ও কালেক্টর অনুমোদন =================
     function openAdminSettings() {
+      document.getElementById('inp-set-fb-url').value = cloudConfig.firebaseUrl || '';
+      document.getElementById('inp-set-room-id').value = cloudConfig.roomId || 'rre_main_ledger';
       document.getElementById('chk-hide-deposit').checked = !!appState.hideDepositForCollector;
       renderAdminCollectorsControl();
       renderAdminFlatsControl();
       renderAdminPartnersControl();
+      updateLiveBadgeUI();
       document.getElementById('settings-modal').classList.remove('hidden');
     }
 
