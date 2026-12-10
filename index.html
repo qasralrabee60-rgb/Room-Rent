@@ -108,25 +108,29 @@
         font-size: 14px !important;
       }
       #report-body > div {
-        background-color: #f8fafc !important;
+        background-color: #ffffff !important;
         background-image: none !important;
+        border: 1px solid #cbd5e1 !important;
       }
       #report-body .rep-dark-header {
-        background-color: #0f172a !important;
+        background-color: #f1f5f9 !important;
         background-image: none !important;
-        color: #ffffff !important;
+        color: #1e293b !important;
+        border-bottom: 3px solid #1e3a5f !important;
       }
       #report-body .rep-net-card {
-        background-color: #1e3a8a !important;
+        background-color: #eff6ff !important;
         background-image: none !important;
-        color: #ffffff !important;
+        color: #1e3a8a !important;
+        border: 1.5px solid #2563eb !important;
       }
       #report-body thead tr,
       #report-body thead th {
-        background-color: #0f172a !important;
+        background-color: #e2e8f0 !important;
         background-image: none !important;
-        color: #ffffff !important;
-        border-bottom: 1.5px solid #0f172a !important;
+        color: #0f172a !important;
+        border-top: 1.5px solid #1e3a5f !important;
+        border-bottom: 1.5px solid #1e3a5f !important;
       }
       #report-body h2 {
         font-size: 20px !important;
@@ -2280,75 +2284,75 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       });
 
       document.getElementById('report-body').innerHTML = `
-        <div class="rounded-2xl bg-gradient-to-br from-[#f8fafc] via-[#f1f5f9] to-[#eef2ff] border border-slate-200/90 p-3.5 sm:p-4 space-y-4 shadow-inner">
-          <div class="rep-dark-header rounded-2xl bg-[#0f172a] bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#134e4a] text-white p-4 shadow-sm flex flex-wrap items-start justify-between gap-2">
+        <div class="rounded-2xl bg-[#f8fafc] border border-slate-200/90 p-3.5 sm:p-4 space-y-4">
+          <div class="rep-dark-header rounded-2xl bg-[#eef2f6] border-b-[3px] border-[#1e3a5f] text-[#1e293b] p-4 flex flex-wrap items-start justify-between gap-2">
             <div>
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-200 text-[10px] font-extrabold tracking-widest uppercase">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> OFFICIAL MONTHLY STATEMENT
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#dcfce7] text-[#15803d] text-[11px] font-bold tracking-wide">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#16a34a]"></span> OFFICIAL MONTHLY STATEMENT
               </div>
-              <h2 class="text-base sm:text-lg font-extrabold text-white mt-1.5">${t('মাসিক আয়-ব্যয় ও রুম ভাড়া হিসাব বিবরণী', 'Monthly Income-Expense & Room Rent Statement')}</h2>
-              <div class="text-xs text-slate-200 mt-1">
-                ${t('রিপোর্টিং মাস:', 'Reporting Month:')} <strong class="text-white">${formatMonthTitle()}</strong> •
-                ${t('প্রস্তুতকারক:', 'Prepared By:')} <strong class="text-emerald-200">${preparer}</strong>
+              <h2 class="text-base sm:text-lg font-extrabold text-[#1e293b] mt-1.5">${t('মাসিক আয়-ব্যয় ও রুম ভাড়া হিসাব বিবরণী', 'Monthly Income-Expense & Room Rent Statement')}</h2>
+              <div class="text-xs text-[#475569] mt-1">
+                ${t('রিপোর্টিং মাস:', 'Reporting Month:')} <strong class="text-[#0f172a]">${formatMonthTitle()}</strong> •
+                ${t('প্রস্তুতকারক:', 'Prepared By:')} <strong class="text-[#0f172a]">${preparer}</strong>
               </div>
             </div>
-            <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-bold">${scopeLabel}</span>
+            <span class="px-3 py-1 rounded-full bg-white border border-slate-300 text-[#1e3a5f] text-xs font-bold">${scopeLabel}</span>
           </div>
 
-          <!-- ৪টি মডার্ন সারাংশ কার্ড -->
+          <!-- ৪টি কালি-সাশ্রয়ী সারাংশ কার্ড -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="p-3 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
-              <div class="text-[11px] text-slate-500 font-semibold">${t('মোট নির্ধারিত ভাড়া', 'Total Target Rent')}</div>
+            <div class="p-3 rounded-2xl bg-white border border-slate-300">
+              <div class="text-[11px] text-slate-600 font-semibold">${t('মোট নির্ধারিত ভাড়া', 'Total Target Rent')}</div>
               <div class="text-base font-extrabold text-slate-900 mt-1">${toBnNum(stats.totalExpected)} AED</div>
-              <div class="text-[11px] text-emerald-700 font-bold mt-1">${t('আদায়ের হার:', 'Collection Rate:')} ${toBnNum(collectionRate)}%</div>
+              <div class="text-[11px] text-slate-600 font-semibold mt-1">${t('আদায়ের হার:', 'Collection Rate:')} ${toBnNum(collectionRate)}%</div>
             </div>
 
-            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/80 shadow-xs">
-              <div class="text-[11px] text-emerald-800 font-semibold">${t('সর্বমোট আয়', 'Total Income')}</div>
-              <div class="text-base font-extrabold text-emerald-700 mt-1">${toBnNum(stats.totalCollected)} AED</div>
-              <div class="text-[11px] text-amber-700 font-bold mt-1">${t('চলতি বাকি:', 'Current Due:')} ${toBnNum(stats.totalDue)} AED</div>
+            <div class="p-3 rounded-2xl bg-[#f0fdf4] border border-[#86efac]">
+              <div class="text-[11px] text-slate-700 font-semibold">${t('সর্বমোট আয়', 'Total Income')}</div>
+              <div class="text-base font-extrabold text-[#15803d] mt-1">${toBnNum(stats.totalCollected)} AED</div>
+              <div class="text-[11px] text-[#c2410c] font-bold mt-1">${t('চলতি বাকি:', 'Current Due:')} ${toBnNum(stats.totalDue)} AED</div>
             </div>
 
-            <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200/80 shadow-xs">
-              <div class="text-[11px] text-rose-800 font-semibold">${t('সর্বমোট চূড়ান্ত ব্যয়', 'Total Final Expense')}</div>
-              <div class="text-base font-extrabold text-rose-700 mt-1">${toBnNum(stats.totalExpense)} AED</div>
+            <div class="p-3 rounded-2xl bg-[#fef2f2] border border-[#fca5a5]">
+              <div class="text-[11px] text-slate-700 font-semibold">${t('সর্বমোট চূড়ান্ত ব্যয়', 'Total Final Expense')}</div>
+              <div class="text-base font-extrabold text-[#b91c1c] mt-1">${toBnNum(stats.totalExpense)} AED</div>
               <div class="text-[10px] text-slate-600 mt-1">${t('DEWA, ইন্টারনেট, মেইনটে. ও মূল ভাড়া', 'DEWA, Internet, Maint. & Main Rent')}</div>
             </div>
 
-            <div class="rep-net-card p-3 rounded-2xl bg-[#1e3a8a] text-white shadow-xs">
-              <div class="text-[11px] text-sky-100 font-semibold">${t('চূড়ান্ত নিট লাভ / ক্ষতি', 'Final Net Profit / Loss')}</div>
-              <div class="text-base font-extrabold mt-1 ${netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${toBnNum(netProfit)} AED</div>
-              <div class="text-[10px] text-slate-200 mt-1">${t('আয় − মোট ব্যয়', 'Income − Total Expense')}</div>
+            <div class="rep-net-card p-3 rounded-2xl bg-[#eff6ff] border-[1.5px] border-[#3b82f6] text-[#1e3a8a]">
+              <div class="text-[11px] text-slate-700 font-semibold">${t('চূড়ান্ত নিট লাভ / ক্ষতি', 'Final Net Profit / Loss')}</div>
+              <div class="text-base font-extrabold mt-1 ${netProfit >= 0 ? 'text-[#1e3a8a]' : 'text-[#b91c1c]'}">${netProfit >= 0 ? '+ ' : ''}${toBnNum(netProfit)} AED</div>
+              <div class="text-[10px] text-[#2563eb] font-medium mt-1">${t('আয় − মোট ব্যয়', 'Income − Total Expense')}</div>
             </div>
           </div>
 
           <!-- ১. ফ্ল্যাট অনুযায়ী আয় ও ব্যয়ের পূর্ণাঙ্গ হিসাব -->
-          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs space-y-2">
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
-              <h4 class="text-xs font-extrabold text-slate-900">${t('১. ফ্ল্যাট অনুযায়ী আয় ও ব্যয়ের পূর্ণাঙ্গ হিসাব', '1. Complete Flat-wise Income & Expense Account')}</h4>
+              <h4 class="text-xs font-extrabold text-[#1e3a5f]">${t('১. ফ্ল্যাট অনুযায়ী আয় ও ব্যয়ের পূর্ণাঙ্গ হিসাব', '1. Complete Flat-wise Income & Expense Account')}</h4>
               <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">${formatMonthTitle()}</span>
             </div>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <div class="overflow-x-auto border border-slate-300 rounded-xl">
               <table class="w-full text-[11px] border-collapse">
                 <thead>
-                  <tr class="bg-[#0f172a] text-white">
-                    <th class="py-2 px-2 text-left bg-[#0f172a] text-white">${t('ফ্ল্যাট', 'Flat')}</th>
-                    <th class="py-2 px-1.5 text-center bg-[#0f172a] text-white">${t('রুম', 'Room')}</th>
-                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">${t('নির্ধারিত', 'Target')}</th>
-                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">${t('আদায়', 'Paid')}</th>
-                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">${t('বাকি', 'Due')}</th>
-                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">${t('ডিপোজিট', 'Deposit')}</th>
-                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">DEWA</th>
-                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">${t('মেইনটে.', 'Maint.')}</th>
-                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">${t('মূল ভাড়া', 'Main Rent')}</th>
-                    <th class="py-2 px-2 text-right bg-[#0f172a] text-white">${t('নিট লাভ', 'Net Profit')}</th>
+                  <tr class="bg-[#e2e8f0] text-[#0f172a] border-b border-slate-400">
+                    <th class="py-2 px-2 text-left bg-[#e2e8f0] text-[#0f172a]">${t('ফ্ল্যাট', 'Flat')}</th>
+                    <th class="py-2 px-1.5 text-center bg-[#e2e8f0] text-[#0f172a]">${t('রুম', 'Room')}</th>
+                    <th class="py-2 px-1.5 text-right bg-[#e2e8f0] text-[#0f172a]">${t('নির্ধারিত', 'Target')}</th>
+                    <th class="py-2 px-1.5 text-right bg-[#e2e8f0] text-[#0f172a]">${t('আদায়', 'Paid')}</th>
+                    <th class="py-2 px-1.5 text-right bg-[#e2e8f0] text-[#0f172a]">${t('বাকি', 'Due')}</th>
+                    <th class="py-2 px-1.5 text-right bg-[#e2e8f0] text-[#0f172a]">${t('ডিপোজিট', 'Deposit')}</th>
+                    <th class="py-2 px-1.5 text-right bg-[#e2e8f0] text-[#0f172a]">DEWA</th>
+                    <th class="py-2 px-1.5 text-right bg-[#e2e8f0] text-[#0f172a]">${t('মেইনটে.', 'Maint.')}</th>
+                    <th class="py-2 px-1.5 text-right bg-[#e2e8f0] text-[#0f172a]">${t('মূল ভাড়া', 'Main Rent')}</th>
+                    <th class="py-2 px-2 text-right bg-[#e2e8f0] text-[#0f172a]">${t('নিট লাভ', 'Net Profit')}</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-slate-200">
                   ${flatTableRows}
                 </tbody>
                 <tfoot>
-                  <tr class="bg-slate-100 font-extrabold border-t-2 border-slate-800 text-slate-900">
+                  <tr class="bg-[#f1f5f9] font-extrabold border-t-2 border-slate-700 text-slate-900">
                     <td class="py-2 px-2 whitespace-nowrap">${t('সর্বমোট', 'Total')} (${toBnNum(targetFlats.length)} ${t('ফ্ল্যাট', 'Flats')})</td>
                     <td class="py-2 px-1.5 text-center">${toBnNum(sumRooms)}</td>
                     <td class="py-2 px-1.5 text-right">${toBnNum(sumExp)}</td>
@@ -2370,30 +2374,30 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
           </div>
 
           <!-- ২. ব্যয়ের খাতওয়ারি ও মেইনটেন্যান্স বিবরণ -->
-          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs space-y-2">
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
-              <h4 class="text-xs font-extrabold text-slate-900">${t('২. ব্যয়ের খাতওয়ারি ও মেইনটেন্যান্স বিবরণ', '2. Category-wise Expense & Maintenance Details')}</h4>
-              <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-xs font-bold text-rose-700">${t('মোট ব্যয়:', 'Total Expense:')} ${toBnNum(stats.totalExpense)} AED</span>
+              <h4 class="text-xs font-extrabold text-[#1e3a5f]">${t('২. ব্যয়ের খাতওয়ারি ও মেইনটেন্যান্স বিবরণ', '2. Category-wise Expense & Maintenance Details')}</h4>
+              <span class="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-xs font-bold text-rose-700">${t('মোট ব্যয়:', 'Total Expense:')} ${toBnNum(stats.totalExpense)} AED</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div class="text-[11px] text-slate-500 font-medium">${t('মোট DEWA বিল', 'Total DEWA Bill')}</div>
                 <div class="font-extrabold text-slate-900 mt-0.5">${toBnNum(stats.dewaExpense)} AED</div>
               </div>
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div class="text-[11px] text-slate-500 font-medium">${t('যৌথ ইন্টারনেট বিল', 'Shared Internet Bill')}</div>
                 <div class="font-extrabold text-slate-900 mt-0.5">${toBnNum(stats.internetExpense)} AED</div>
               </div>
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div class="text-[11px] text-slate-500 font-medium">${t('মোট মেইনটেন্যান্স', 'Total Maintenance')}</div>
                 <div class="font-extrabold text-slate-900 mt-0.5">${toBnNum(stats.maintExpense)} AED</div>
               </div>
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div class="text-[11px] text-slate-500 font-medium">${t('ফ্ল্যাটের মূল ভাড়া', 'Flats Main Rent')}</div>
                 <div class="font-extrabold text-slate-900 mt-0.5">${toBnNum(stats.flatRentExpense)} AED</div>
               </div>
             </div>
-            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-700">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
               ${maintDetailsList.length === 0
                 ? t('এই মাসে কোনো অতিরিক্ত মেইনটেন্যান্স খরচ নেই।', 'No additional maintenance expenses this month.')
                 : maintDetailsList.map(m => `<div class="flex justify-between py-0.5 border-b border-slate-200/60 last:border-b-0"><span>• ${m.desc} (${m.date})</span><strong class="text-slate-900">${toBnNum(m.amount)} AED</strong></div>`).join('')
@@ -2402,17 +2406,17 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
           </div>
 
           <!-- ৩. মাসিক তুলনামূলক সারসংক্ষেপ (১ মাসের রিপোর্ট) -->
-          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs space-y-2">
-            <h4 class="text-xs font-extrabold text-slate-900">${t('৩. মাসিক তুলনামূলক সারসংক্ষেপ (১ মাসের রিপোর্ট)', '3. Monthly Comparative Summary (1 Month Report)')}</h4>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
+            <h4 class="text-xs font-extrabold text-[#1e3a5f]">${t('৩. মাসিক তুলনামূলক সারসংক্ষেপ (১ মাসের রিপোর্ট)', '3. Monthly Comparative Summary (1 Month Report)')}</h4>
+            <div class="overflow-x-auto border border-slate-300 rounded-xl">
               <table class="w-full text-xs border-collapse">
                 <thead>
-                  <tr class="bg-[#0f172a] text-white">
-                    <th class="py-2 px-3 text-left bg-[#0f172a] text-white">${t('মাস', 'Month')}</th>
-                    <th class="py-2 px-2 text-right bg-[#0f172a] text-white">${t('নির্ধারিত', 'Target')}</th>
-                    <th class="py-2 px-2 text-right bg-[#0f172a] text-white">${t('মোট আয়', 'Total Income')}</th>
-                    <th class="py-2 px-2 text-right bg-[#0f172a] text-white">${t('মোট ব্যয়', 'Total Expense')}</th>
-                    <th class="py-2 px-3 text-right bg-[#0f172a] text-white">${t('নিট লাভ', 'Net Profit')}</th>
+                  <tr class="bg-[#e2e8f0] text-[#0f172a] border-b border-slate-400">
+                    <th class="py-2 px-3 text-left bg-[#e2e8f0] text-[#0f172a]">${t('মাস', 'Month')}</th>
+                    <th class="py-2 px-2 text-right bg-[#e2e8f0] text-[#0f172a]">${t('নির্ধারিত', 'Target')}</th>
+                    <th class="py-2 px-2 text-right bg-[#e2e8f0] text-[#0f172a]">${t('মোট আয়', 'Total Income')}</th>
+                    <th class="py-2 px-2 text-right bg-[#e2e8f0] text-[#0f172a]">${t('মোট ব্যয়', 'Total Expense')}</th>
+                    <th class="py-2 px-3 text-right bg-[#e2e8f0] text-[#0f172a]">${t('নিট লাভ', 'Net Profit')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2429,25 +2433,25 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
           </div>
 
           <!-- ৪. চূড়ান্ত নিট লাভ-ক্ষতি অনুযায়ী পার্টনার বণ্টন -->
-          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs space-y-2">
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
-              <h4 class="text-xs font-extrabold text-slate-900">${t('৪. চূড়ান্ত নিট লাভ-ক্ষতি অনুযায়ী পার্টনার বণ্টন', '4. Partner Distribution Based on Final Net Profit/Loss')}</h4>
-              <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-xs font-bold text-indigo-700">${t('মোট শেয়ার:', 'Total Share:')} ${toBnNum(totalSharePct)}%</span>
+              <h4 class="text-xs font-extrabold text-[#1e3a5f]">${t('৪. চূড়ান্ত নিট লাভ-ক্ষতি অনুযায়ী পার্টনার বণ্টন', '4. Partner Distribution Based on Final Net Profit/Loss')}</h4>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 border border-slate-300 text-xs font-bold text-[#1e3a5f]">${t('মোট শেয়ার:', 'Total Share:')} ${toBnNum(totalSharePct)}%</span>
             </div>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <div class="overflow-x-auto border border-slate-300 rounded-xl">
               <table class="w-full text-xs border-collapse">
                 <thead>
-                  <tr class="bg-[#0f172a] text-white">
-                    <th class="py-2 px-3 text-left bg-[#0f172a] text-white">${t('পার্টনারের নাম', 'Partner Name')}</th>
-                    <th class="py-2 px-3 text-center bg-[#0f172a] text-white">${t('শেয়ার (%)', 'Share (%)')}</th>
-                    <th class="py-2 px-3 text-right bg-[#0f172a] text-white">${t('প্রাপ্য নিট লাভ / ক্ষতি (AED)', 'Payable Net Profit / Loss (AED)')}</th>
+                  <tr class="bg-[#e2e8f0] text-[#0f172a] border-b border-slate-400">
+                    <th class="py-2 px-3 text-left bg-[#e2e8f0] text-[#0f172a]">${t('পার্টনারের নাম', 'Partner Name')}</th>
+                    <th class="py-2 px-3 text-center bg-[#e2e8f0] text-[#0f172a]">${t('শেয়ার (%)', 'Share (%)')}</th>
+                    <th class="py-2 px-3 text-right bg-[#e2e8f0] text-[#0f172a]">${t('প্রাপ্য নিট লাভ / ক্ষতি (AED)', 'Payable Net Profit / Loss (AED)')}</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-slate-200">
                   ${partnerTableRows || `<tr><td colspan="3" class="py-2 px-3 text-center text-slate-500">${t('কোনো পার্টনার যুক্ত নেই।', 'No partners configured.')}</td></tr>`}
                 </tbody>
                 <tfoot>
-                  <tr class="bg-slate-100 font-extrabold border-t border-slate-300 text-slate-900">
+                  <tr class="bg-[#f1f5f9] font-extrabold border-t border-slate-400 text-slate-900">
                     <td class="py-2 px-3">${t('বন্টিত মোট', 'Total Distributed')}</td>
                     <td class="py-2 px-3 text-center">${toBnNum(totalSharePct)}%</td>
                     <td class="py-2 px-3 text-right ${totalPartnerPaid >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${toBnNum(totalPartnerPaid)} AED</td>
