@@ -234,79 +234,87 @@
   <!-- ================= প্রধান ড্যাশবোর্ড কন্টেইনার ================= -->
   <div id="app-shell" class="hidden max-w-md lg:max-w-4xl mx-auto px-3.5 pt-3 space-y-2.5">
 
-    <!-- টপ বার: লোগো, স্ট্যাটাস এবং ডান কর্নারে মাস পরিবর্তন -->
-    <header class="flex items-center justify-between gap-2 pt-0.5">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-11 h-11 rounded-2xl bg-[#1658a8] flex flex-col items-center justify-center text-white shadow-sm shrink-0">
-          <span class="text-base leading-none">🏠</span>
-          <span class="text-[9px] font-bold tracking-wider mt-0.5">RRE</span>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-base font-bold text-[#18221c] leading-none">RRE</h1>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e3f6ea] text-[#1c6b3f] text-[11px] font-semibold">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#1f9d55]"></span> Live
-            </span>
-            <span id="cloud-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fcf2d6] text-[#a87914] text-[10px] font-semibold">
-              ☁️ Connecting...
-            </span>
+    <!-- প্রফেশনাল হেডার কার্ড: ব্র্যান্ড, মাস, রোল, সেটিংস ও রিপোর্ট বার -->
+    <section class="soft-card overflow-hidden">
+      <!-- ওপরের ব্র্যান্ড ও মাস বার -->
+      <header class="bg-gradient-to-r from-[#14472c] via-[#1c5e3a] to-[#19564b] px-3.5 py-3 text-white flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs flex flex-col items-center justify-center text-white shadow-xs shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/>
+            </svg>
+            <span class="text-[8px] font-extrabold tracking-widest leading-none mt-0.5">RRE</span>
           </div>
-          <p id="header-role-sub" class="text-xs text-[#69756e] mt-0.5 truncate">কালেক্টর</p>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h1 class="text-[15px] font-extrabold tracking-tight text-white leading-none">RRE</h1>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-[#d1fae5] text-[10px] font-semibold leading-none">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#4ade80] animate-pulse"></span> Live
+              </span>
+              <span id="cloud-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fcf2d6] text-[#a87914] text-[10px] font-semibold">
+                ☁️ Connecting...
+              </span>
+            </div>
+            <p id="header-role-sub" class="text-[11px] text-white/80 font-medium mt-1 truncate">কালেক্টর</p>
+          </div>
+        </div>
+
+        <!-- ডান কর্নারে মাস নেভিগেশন পিল -->
+        <div class="flex items-center bg-white/15 border border-white/20 backdrop-blur-xs rounded-full px-1.5 py-1 gap-1 shrink-0">
+          <button type="button" onclick="changeMonth(-1)" class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-white/20 text-sm font-bold text-white" aria-label="Previous Month">‹</button>
+          <span id="current-month-label" class="text-[12px] font-bold text-white whitespace-nowrap text-center px-1">ডিসেম্বর ২০২৬</span>
+          <button type="button" onclick="changeMonth(1)" class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-white/20 text-sm font-bold text-white" aria-label="Next Month">›</button>
+        </div>
+      </header>
+
+      <!-- নিচের কন্ট্রোল ও রিপোর্ট অ্যাকশন অংশ -->
+      <div class="px-3.5 py-2.5 bg-white space-y-2.5">
+        <!-- দ্বিতীয় সারি: কালেক্টর / অ্যাডমিন টগল, ভাষা, নোটিশ, সেটিংস ও লগআউট (সবসময় এক লাইনে) -->
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <div class="inline-flex items-center bg-[#eef1ec] p-0.5 rounded-full border border-black/[0.04] shrink-0">
+            <button type="button" id="btn-role-collector" onclick="switchRole('collector')" class="pill-btn px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-[#1c5e3a] text-white shadow-xs whitespace-nowrap">
+              কালেক্টর
+            </button>
+            <button type="button" id="btn-role-admin" onclick="switchRole('admin')" class="pill-btn px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold text-[#5a665f] whitespace-nowrap">
+              অ্যাডমিন
+            </button>
+          </div>
+
+          <button type="button" id="btn-lang-toggle" onclick="toggleLang()" class="pill-btn shrink-0 px-2.5 py-1 rounded-full bg-[#f3f5f1] border border-black/[0.06] text-[11px] font-bold text-[#26322b] whitespace-nowrap">
+            EN
+          </button>
+
+          <button type="button" id="btn-notif-bell" onclick="openNoticeModal()" class="pill-btn shrink-0 relative w-7 h-7 rounded-full bg-[#f3f5f1] border border-black/[0.06] flex items-center justify-center text-[#18221c]" aria-label="Notices">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+            </svg>
+            <span id="notif-dot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-[#d63636]"></span>
+          </button>
+
+          <button type="button" id="btn-admin-gear" onclick="openAdminSettings()" class="hidden pill-btn shrink-0 px-2 py-1 rounded-full bg-[#f3f5f1] border border-black/[0.06] text-[11px] font-semibold text-[#18221c] items-center gap-1 relative whitespace-nowrap">
+            ⚙️ <span id="lbl-settings">সেটিংস</span>
+            <span id="pending-col-badge" class="hidden px-1.5 py-0.2 rounded-full bg-[#d63636] text-white text-[10px] font-bold">0</span>
+          </button>
+
+          <button type="button" onclick="logoutUser()" class="pill-btn shrink-0 ml-auto px-2 py-1 rounded-full bg-[#fdeaea] border border-[#f5c7c7] text-[#b83232] text-[11px] font-bold flex items-center gap-1 whitespace-nowrap">
+            🚪 <span id="lbl-logout">লগআউট</span>
+          </button>
+        </div>
+
+        <!-- তৃতীয় সারি: কালেক্টর হিসাব, কালেক্টর রিপোর্ট ও (শুধুমাত্র অ্যাডমিনের জন্য) মাসিক রিপোর্ট -->
+        <div class="pt-2 border-t border-black/[0.05] flex items-center flex-wrap gap-1.5">
+          <button type="button" onclick="openCollectorModal()" class="pill-btn flex-1 min-w-[105px] px-3 py-1.5 rounded-xl bg-[#eef4fb] border border-[#c8dbf8] text-[#285ea8] text-[12px] font-bold text-center whitespace-nowrap">
+            💼 <span id="lbl-collector-ledger">কালেক্টর হিসাব</span>
+          </button>
+          <button type="button" onclick="openCollectorReportModal()" class="pill-btn flex-1 min-w-[115px] px-3 py-1.5 rounded-xl bg-[#fcf2d6] border border-[#f2dca0] text-[#a87914] text-[12px] font-bold text-center whitespace-nowrap">
+            📊 <span id="lbl-collector-report">কালেক্টর রিপোর্ট</span>
+          </button>
+          <button type="button" id="btn-monthly-report" onclick="openReportModal()" class="hidden pill-btn flex-1 min-w-[110px] px-3 py-1.5 rounded-xl bg-[#e6f2eb] border border-[#c5e2d1] text-[#1c5e3a] text-[12px] font-bold text-center whitespace-nowrap">
+            📑 <span id="lbl-monthly-report">মাসিক রিপোর্ট</span>
+          </button>
         </div>
       </div>
-
-      <!-- ডান কর্নারে মাস নেভিগেশন পিল -->
-      <div class="flex items-center bg-[#eaede8] rounded-full px-2 py-1.5 gap-1.5 shrink-0">
-        <button type="button" onclick="changeMonth(-1)" class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-black/5 text-sm font-bold text-[#2f3b34]" aria-label="Previous Month">‹</button>
-        <span id="current-month-label" class="text-[13px] font-semibold text-[#18221c] whitespace-nowrap text-center px-0.5">ডিসেম্বর ২০২৬</span>
-        <button type="button" onclick="changeMonth(1)" class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-black/5 text-sm font-bold text-[#2f3b34]" aria-label="Next Month">›</button>
-      </div>
-    </header>
-
-    <!-- দ্বিতীয় সারি: কালেক্টর / অ্যাডমিন টগল, ভাষা, নোটিশ, সেটিংস ও লগআউট -->
-    <div class="flex items-center flex-wrap gap-2 pt-0.5">
-      <div class="inline-flex items-center bg-[#eaede8] p-1 rounded-full">
-        <button type="button" id="btn-role-collector" onclick="switchRole('collector')" class="pill-btn px-3.5 py-1 rounded-full text-xs font-semibold bg-[#1c5e3a] text-white shadow-xs">
-          কালেক্টর
-        </button>
-        <button type="button" id="btn-role-admin" onclick="switchRole('admin')" class="pill-btn px-3.5 py-1 rounded-full text-xs font-semibold text-[#5a665f]">
-          অ্যাডমিন
-        </button>
-      </div>
-
-      <button type="button" id="btn-lang-toggle" onclick="toggleLang()" class="pill-btn px-3.5 py-1.5 rounded-full bg-[#eaede8] text-xs font-bold text-[#26322b]">
-        EN
-      </button>
-
-      <button type="button" id="btn-notif-bell" onclick="openNoticeModal()" class="pill-btn relative w-8 h-8 rounded-full bg-[#eaede8] flex items-center justify-center text-[#18221c]" aria-label="Notices">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-        </svg>
-        <span id="notif-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#d63636]"></span>
-      </button>
-
-      <button type="button" id="btn-admin-gear" onclick="openAdminSettings()" class="hidden pill-btn px-3 py-1.5 rounded-full bg-[#eaede8] text-xs font-semibold text-[#18221c] items-center gap-1 relative">
-        ⚙️ <span id="lbl-settings">সেটিংস</span>
-        <span id="pending-col-badge" class="hidden px-1.5 py-0.2 rounded-full bg-[#d63636] text-white text-[10px] font-bold">0</span>
-      </button>
-
-      <button type="button" onclick="logoutUser()" class="pill-btn ml-auto px-3 py-1.5 rounded-full bg-[#fdeaea] text-[#b83232] text-xs font-bold flex items-center gap-1">
-        🚪 <span id="lbl-logout">লগআউট</span>
-      </button>
-    </div>
-
-    <!-- তৃতীয় সারি: কালেক্টর হিসাব, কালেক্টর রিপোর্ট ও (শুধুমাত্র অ্যাডমিনের জন্য) মাসিক রিপোর্ট -->
-    <div class="flex items-center flex-wrap gap-2">
-      <button type="button" onclick="openCollectorModal()" class="pill-btn px-4 py-1.5 rounded-full bg-[#eef4fb] border border-[#c8dbf8] text-[#285ea8] text-[13px] font-semibold">
-        <span id="lbl-collector-ledger">কালেক্টর হিসাব</span>
-      </button>
-      <button type="button" onclick="openCollectorReportModal()" class="pill-btn px-4 py-1.5 rounded-full bg-[#fcf2d6] border border-[#f2dca0] text-[#a87914] text-[13px] font-semibold">
-        📊 <span id="lbl-collector-report">কালেক্টর রিপোর্ট</span>
-      </button>
-      <button type="button" id="btn-monthly-report" onclick="openReportModal()" class="hidden pill-btn px-4 py-1.5 rounded-full bg-[#e6f2eb] border border-[#c5e2d1] text-[#1c5e3a] text-[13px] font-semibold">
-        <span id="lbl-monthly-report">মাসিক রিপোর্ট</span>
-      </button>
-    </div>
+    </section>
 
     <!-- চতুর্থ সারি: ফ্ল্যাট ফিল্টার পিলস -->
     <div id="flat-tabs-row" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
@@ -373,19 +381,22 @@
     <!-- সেকশন হেডার: রুম ভাড়া আদায় + অ্যাকশন বাটন -->
     <div class="flex items-center justify-between gap-2 pt-1">
       <h2 id="lbl-room-rent-heading" class="text-[17px] font-bold text-[#18221c]">রুম ভাড়া আদায়</h2>
-      <!-- কালেক্টর মোডে শুধুমাত্র মেইনটেন্যান্স খরচ যোগ করার বাটন -->
-      <div id="collector-section-actions" class="flex items-center gap-2">
-        <button type="button" onclick="openExpenseModal()" class="pill-btn px-3 py-1.5 rounded-full bg-[#fdeaea] border border-[#f5c7c7] text-[#b83232] text-xs font-semibold flex items-center gap-1">
-          <span>🔧</span> <span id="lbl-col-maint-btn">+ মেইনটেন্যান্স খরচ</span>
+      <!-- কালেক্টর মোডে মেইনটেন্যান্স খরচ ও অন্যান্য আয় বাটন -->
+      <div id="collector-section-actions" class="flex items-center gap-1.5">
+        <button type="button" onclick="openExtraIncomeModal()" class="pill-btn px-2.5 py-1.5 rounded-full bg-[#e4f1e9] border border-[#c5e2d1] text-[#1c5e3a] text-xs font-semibold flex items-center gap-1">
+          <span>💰</span> <span id="lbl-col-extra-inc-btn">+ অন্যান্য আয়</span>
+        </button>
+        <button type="button" onclick="openExpenseModal()" class="pill-btn px-2.5 py-1.5 rounded-full bg-[#fdeaea] border border-[#f5c7c7] text-[#b83232] text-xs font-semibold flex items-center gap-1">
+          <span>🔧</span> <span id="lbl-col-maint-btn">+ মেইনটেন্যান্স</span>
         </button>
       </div>
-      <!-- অ্যাডমিন মোডে বিল ও খরচ এবং আগের মাস বাটন -->
-      <div id="admin-section-actions" class="hidden items-center gap-2">
+      <!-- অ্যাডমিন মোডে অন্যান্য আয় ও বিল ও খরচ বাটন -->
+      <div id="admin-section-actions" class="hidden items-center gap-1.5">
+        <button type="button" onclick="openExtraIncomeModal()" class="pill-btn px-2.5 py-1.5 rounded-full bg-[#e4f1e9] border border-[#c5e2d1] text-[#1c5e3a] text-xs font-semibold flex items-center gap-1">
+          <span>💰</span> <span id="lbl-adm-extra-inc-btn">+ অন্যান্য আয়</span>
+        </button>
         <button type="button" onclick="openExpenseModal()" class="pill-btn px-3 py-1.5 rounded-full bg-[#fdeaea] border border-[#f5c7c7] text-[#b83232] text-xs font-semibold flex items-center gap-1">
           <span>🧾</span> <span id="lbl-bills-exp">বিল ও খরচ</span>
-        </button>
-        <button type="button" onclick="copyPreviousMonth()" class="pill-btn px-3 py-1.5 rounded-full bg-white border border-black/10 text-[#1c5e3a] text-xs font-semibold flex items-center gap-1">
-          <span>↻</span> <span id="lbl-prev-month">আগের মাস</span>
         </button>
       </div>
     </div>
@@ -600,7 +611,7 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label id="lbl-exp-cat" class="block text-xs font-bold text-[#4a5a50] mb-1">খরচের ধরন</label>
-            <select id="inp-exp-category" class="w-full px-3 py-2 rounded-xl bg-[#f5f7f5] border border-black/10 text-sm font-semibold">
+            <select id="inp-exp-category" onchange="updateExpenseDescRequirement()" class="w-full px-3 py-2 rounded-xl bg-[#f5f7f5] border border-black/10 text-sm font-semibold">
               <!-- ভূমিকার ওপর ভিত্তি করে রেন্ডার হবে -->
             </select>
           </div>
@@ -625,7 +636,7 @@
 
         <div>
           <label id="lbl-exp-desc" class="block text-xs font-bold text-[#4a5a50] mb-1">খরচের বিবরণ</label>
-          <input type="text" id="inp-exp-desc" required placeholder="যেমন: ফ্ল্যাট মূল ভাড়া / এসি মেরামত / বিদ্যুৎ বিল" class="w-full px-3 py-2 rounded-xl bg-[#f5f7f5] border border-black/10 text-sm" />
+          <input type="text" id="inp-exp-desc" placeholder="যেমন: ফ্ল্যাট মূল ভাড়া / এসি মেরামত / বিদ্যুৎ বিল" class="w-full px-3 py-2 rounded-xl bg-[#f5f7f5] border border-black/10 text-sm" />
         </div>
 
         <button type="submit" id="btn-save-exp" class="w-full py-2.5 rounded-2xl bg-[#b83232] text-white font-bold text-sm shadow">+ খরচ সংরক্ষণ করুন</button>
@@ -636,6 +647,57 @@
         <div id="expense-modal-list" class="space-y-1.5 max-h-48 overflow-y-auto">
           <!-- জাভাস্ক্রিপ্ট দিয়ে রেন্ডার হবে -->
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ২বি. অন্যান্য আয় (১ দিনের ভাড়া / স্ক্রাপ বিক্রি) মোডাল -->
+  <div id="extra-income-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between border-b border-black/5 pb-2.5">
+        <h3 id="extra-inc-modal-title" class="text-lg font-bold text-[#1c5e3a]">অন্যান্য আয় (খালি রুম / স্ক্রাপ)</h3>
+        <button type="button" onclick="closeModal('extra-income-modal')" class="w-8 h-8 rounded-full bg-[#eaede8] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <form onsubmit="saveExtraIncomeEntry(event)" class="space-y-2.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label id="lbl-ei-cat" class="block text-xs font-bold text-[#4a5a50] mb-1">আয়ের ধরন</label>
+            <select id="inp-ei-category" class="w-full px-3 py-2 rounded-xl bg-[#f5f7f5] border border-black/10 text-sm font-semibold">
+              <option value="ShortStay">১ দিনের / স্বল্পকালীন ভাড়া</option>
+              <option value="Scrap">স্ক্রাপ / পুরাতন জিনিস বিক্রি</option>
+              <option value="OtherIncome">অন্যান্য আয়</option>
+            </select>
+          </div>
+          <div>
+            <label id="lbl-ei-flat" class="block text-xs font-bold text-[#4a5a50] mb-1">ফ্ল্যাট নির্বাচন</label>
+            <select id="inp-ei-flat" class="w-full px-3 py-2 rounded-xl bg-[#f5f7f5] border border-black/10 text-sm font-semibold"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label id="lbl-ei-amt" class="block text-xs font-bold text-[#4a5a50] mb-1">টাকার পরিমাণ (AED)</label>
+            <input type="number" id="inp-ei-amount" required min="1" step="any" placeholder="100" class="w-full px-3 py-2 rounded-xl bg-[#e8f5ee] border border-[#1c5e3a]/30 text-sm font-bold text-[#1c5e3a]" />
+          </div>
+          <div>
+            <label id="lbl-ei-date" class="block text-xs font-bold text-[#4a5a50] mb-1">তারিখ</label>
+            <input type="date" id="inp-ei-date" class="w-full px-3 py-2 rounded-xl bg-[#f5f7f5] border border-black/10 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label id="lbl-ei-desc" class="block text-xs font-bold text-[#4a5a50] mb-1">বিবরণ (ঐচ্ছিক)</label>
+          <input type="text" id="inp-ei-desc" placeholder="যেমন: রুম ৩ - ১ দিনের ভাড়া / স্ক্রাপ বিক্রি" class="w-full px-3 py-2 rounded-xl bg-[#f5f7f5] border border-black/10 text-sm" />
+        </div>
+
+        <button type="submit" id="btn-save-ei" class="w-full py-2.5 rounded-2xl bg-[#1c5e3a] text-white font-bold text-sm shadow">+ আয় সংরক্ষণ করুন</button>
+      </form>
+
+      <div class="pt-2 border-t border-black/5">
+        <div id="lbl-ei-list-head" class="text-xs font-bold text-[#69756e] mb-2">এই মাসের অন্যান্য আয়ের তালিকা</div>
+        <div id="extra-income-modal-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
       </div>
     </div>
   </div>
@@ -686,7 +748,7 @@
         </div>
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="exportReportCSV()" class="px-2.5 py-1 rounded-full bg-[#eef4fb] text-[#285ea8] text-xs font-bold">CSV</button>
-          <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-full bg-[#e4f1e9] text-[#1c5e3a] text-xs font-bold" id="btn-print-rep">প্রিন্ট / PDF</button>
+          <button type="button" onclick="printAdminReport()" class="px-2.5 py-1 rounded-full bg-[#e4f1e9] text-[#1c5e3a] text-xs font-bold" id="btn-print-rep">প্রিন্ট / PDF</button>
           <button type="button" onclick="closeModal('report-modal')" class="w-8 h-8 rounded-full bg-[#eaede8] flex items-center justify-center font-bold">✕</button>
         </div>
       </div>
@@ -719,7 +781,7 @@
           <p id="col-report-sub" class="text-xs text-[#69756e]">কালেক্টর হিসাব বিবরণী</p>
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-full bg-[#e4f1e9] text-[#1c5e3a] text-xs font-bold" id="btn-print-col-rep">প্রিন্ট / PDF</button>
+          <button type="button" onclick="printCollectorReport()" class="px-2.5 py-1 rounded-full bg-[#e4f1e9] text-[#1c5e3a] text-xs font-bold" id="btn-print-col-rep">প্রিন্ট / PDF</button>
           <button type="button" onclick="closeModal('collector-report-modal')" class="w-8 h-8 rounded-full bg-[#eaede8] flex items-center justify-center font-bold">✕</button>
         </div>
       </div>
@@ -920,6 +982,7 @@
         monthKey,
         flats,
         expenses: [],
+        extraIncomes: [],
         handovers: []
       };
     }
@@ -1138,6 +1201,31 @@
         renderAll();
         if (!document.getElementById('expense-modal').classList.contains('hidden')) {
           renderExpenseList();
+        }
+      } finally {
+        isApplyingRemoteState = false;
+      }
+    }
+
+    function applyRemoteExtraIncomes(eiDocs) {
+      if (!Array.isArray(eiDocs)) return;
+      isApplyingRemoteState = true;
+      try {
+        Object.keys(appState.months || {}).forEach(k => {
+          appState.months[k].extraIncomes = [];
+        });
+        eiDocs.forEach(item => {
+          if (!item || !item.monthKey || !item.id) return;
+          if (!appState.months[item.monthKey]) {
+            appState.months[item.monthKey] = buildDefaultMonthData(item.monthKey, appState.flatDefs);
+          }
+          appState.months[item.monthKey].extraIncomes = appState.months[item.monthKey].extraIncomes || [];
+          appState.months[item.monthKey].extraIncomes.push(item);
+        });
+        saveState();
+        renderAll();
+        if (!document.getElementById('extra-income-modal').classList.contains('hidden')) {
+          renderExtraIncomeList();
         }
       } finally {
         isApplyingRemoteState = false;
@@ -1447,9 +1535,17 @@
         else otherExpense += amt;
       });
 
+      const relevantExtraIncomes = (mData.extraIncomes || []).filter(ei => {
+        return appState.selectedFlat === 'ALL' || ei.flatId === 'ALL' || ei.flatId === appState.selectedFlat;
+      });
+      const totalExtraIncome = relevantExtraIncomes.reduce((s, ei) => s + (Number(ei.amount) || 0), 0);
+      totalCollected += totalExtraIncome;
+
       return {
         totalExpected,
         totalCollected,
+        totalExtraIncome,
+        relevantExtraIncomes,
         totalExpense,
         maintExpense,
         dewaExpense,
@@ -1500,11 +1596,11 @@
       btnAdm.textContent = t('অ্যাডমিন', 'Admin');
 
       if (appState.role === 'collector') {
-        btnCol.className = 'pill-btn px-3.5 py-1 rounded-full text-xs font-semibold bg-[#1c5e3a] text-white shadow-xs';
-        btnAdm.className = 'pill-btn px-3.5 py-1 rounded-full text-xs font-semibold text-[#5a665f]';
+        btnCol.className = 'pill-btn px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-[#1c5e3a] text-white shadow-xs whitespace-nowrap';
+        btnAdm.className = 'pill-btn px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold text-[#5a665f] whitespace-nowrap';
       } else {
-        btnAdm.className = 'pill-btn px-3.5 py-1 rounded-full text-xs font-semibold bg-[#1c5e3a] text-white shadow-xs';
-        btnCol.className = 'pill-btn px-3.5 py-1 rounded-full text-xs font-semibold text-[#5a665f]';
+        btnAdm.className = 'pill-btn px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-[#1c5e3a] text-white shadow-xs whitespace-nowrap';
+        btnCol.className = 'pill-btn px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold text-[#5a665f] whitespace-nowrap';
       }
 
       document.getElementById('btn-lang-toggle').textContent = isEn ? 'বাংলা' : 'EN';
@@ -1541,9 +1637,19 @@
       document.getElementById('lbl-prev-due').textContent = t('পূর্ব:', 'Prev:');
 
       document.getElementById('lbl-room-rent-heading').textContent = t('রুম ভাড়া আদায়', 'Room Rent Collection');
-      document.getElementById('lbl-col-maint-btn').textContent = t('+ মেইনটেন্যান্স খরচ', '+ Maint. Expense');
+      document.getElementById('lbl-col-extra-inc-btn').textContent = t('+ অন্যান্য আয়', '+ Extra Income');
+      document.getElementById('lbl-adm-extra-inc-btn').textContent = t('+ অন্যান্য আয়', '+ Extra Income');
+      document.getElementById('lbl-col-maint-btn').textContent = t('+ মেইনটেন্যান্স', '+ Maint.');
+      document.getElementById('extra-inc-modal-title').textContent = t('অন্যান্য আয় (খালি রুম / স্ক্রাপ)', 'Extra Income (Short Stay / Scrap)');
+      document.getElementById('lbl-ei-cat').textContent = t('আয়ের ধরন', 'Income Type');
+      document.getElementById('lbl-ei-flat').textContent = t('ফ্ল্যাট নির্বাচন', 'Select Flat');
+      document.getElementById('lbl-ei-amt').textContent = t('টাকার পরিমাণ (AED)', 'Amount (AED)');
+      document.getElementById('lbl-ei-date').textContent = t('তারিখ', 'Date');
+      document.getElementById('lbl-ei-desc').textContent = t('বিবরণ (ঐচ্ছিক)', 'Description (Optional)');
+      document.getElementById('inp-ei-desc').placeholder = t('যেমন: রুম ৩ - ১ দিনের ভাড়া / স্ক্রাপ বিক্রি', 'e.g., Room 3 - 1 day rent / Scrap sale');
+      document.getElementById('btn-save-ei').textContent = t('+ আয় সংরক্ষণ করুন', '+ Save Income');
+      document.getElementById('lbl-ei-list-head').textContent = t('এই মাসের অন্যান্য আয়ের তালিকা', 'Extra Income This Month');
       document.getElementById('lbl-bills-exp').textContent = t('বিল ও খরচ', 'Bills & Expense');
-      document.getElementById('lbl-prev-month').textContent = t('আগের মাস', 'Prev Month');
 
       // মোডালসমূহের বাংলা/ইংরেজি টেক্সট
       document.getElementById('lbl-wa-btn').textContent = t('রসিদ', 'Receipt');
@@ -1597,7 +1703,7 @@
       document.getElementById('lbl-exp-flat').textContent = t('ফ্ল্যাট নির্বাচন', 'Select Flat');
       document.getElementById('lbl-exp-amt').textContent = t('টাকার পরিমাণ (AED)', 'Amount (AED)');
       document.getElementById('lbl-exp-date').textContent = t('তারিখ', 'Date');
-      document.getElementById('lbl-exp-desc').textContent = t('খরচের বিবরণ', 'Description');
+      updateExpenseDescRequirement();
       document.getElementById('inp-exp-desc').placeholder = appState.role === 'admin'
         ? t('যেমন: ফ্ল্যাট মূল ভাড়া / এসি মেরামত / বিদ্যুৎ বিল', 'e.g., Flat rent / AC repair / DEWA bill')
         : t('যেমন: এসি মেরামত / লাইট পরিবর্তন / ক্লিনিং', 'e.g., AC repair / Light change / Cleaning');
@@ -2384,8 +2490,22 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       document.getElementById('inp-exp-date').value = todayISO();
       document.getElementById('inp-exp-amount').value = '';
       document.getElementById('inp-exp-desc').value = '';
+      updateExpenseDescRequirement();
       renderExpenseList();
       document.getElementById('expense-modal').classList.remove('hidden');
+    }
+
+    function updateExpenseDescRequirement() {
+      const cat = document.getElementById('inp-exp-category').value;
+      const descInp = document.getElementById('inp-exp-desc');
+      const descLbl = document.getElementById('lbl-exp-desc');
+      const isReq = (cat === 'Maintenance' || cat === 'Other');
+      descInp.required = isReq;
+      if (descLbl) {
+        descLbl.textContent = isReq
+          ? t('খরচের বিবরণ *', 'Description *')
+          : t('খরচের বিবরণ (ঐচ্ছিক)', 'Description (Optional)');
+      }
     }
 
     function getCategoryLabel(cat) {
@@ -2429,7 +2549,11 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       const flatId = document.getElementById('inp-exp-flat').value;
       const amount = Number(document.getElementById('inp-exp-amount').value) || 0;
       const date = document.getElementById('inp-exp-date').value || todayISO();
-      const desc = document.getElementById('inp-exp-desc').value.trim();
+      let desc = document.getElementById('inp-exp-desc').value.trim();
+      if (!desc) {
+        if (cat === 'Maintenance' || cat === 'Other') return;
+        desc = getCategoryLabel(cat);
+      }
 
       if (amount <= 0) return;
 
@@ -2464,6 +2588,104 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       saveState();
       if (window.cloudDeleteExpense) window.cloudDeleteExpense(expId);
       renderExpenseList();
+      renderAll();
+    }
+
+    // ================= অন্যান্য আয় (১ দিনের ভাড়া / স্ক্রাপ বিক্রি) =================
+    function getExtraIncomeCategoryLabel(cat) {
+      if (cat === 'ShortStay') return t('১ দিনের / স্বল্পকালীন ভাড়া', 'Short-Stay / 1-Day Rent');
+      if (cat === 'Scrap') return t('স্ক্রাপ / পুরাতন জিনিস বিক্রি', 'Scrap / Old Item Sale');
+      return t('অন্যান্য আয়', 'Other Income');
+    }
+
+    function openExtraIncomeModal(preselectFlatId = null) {
+      const mData = ensureCurrentMonth();
+      const catSel = document.getElementById('inp-ei-category');
+      catSel.innerHTML = `
+        <option value="ShortStay">${t('১ দিনের / স্বল্পকালীন ভাড়া', 'Short-Stay / 1-Day Rent')}</option>
+        <option value="Scrap">${t('স্ক্রাপ / পুরাতন জিনিস বিক্রি', 'Scrap / Old Item Sale')}</option>
+        <option value="OtherIncome">${t('অন্যান্য আয়', 'Other Income')}</option>
+      `;
+
+      const sel = document.getElementById('inp-ei-flat');
+      sel.innerHTML = `<option value="ALL">${t('সব ফ্ল্যাট (সাধারণ)', 'All Flats (General)')}</option>` +
+        mData.flats.map(f => `<option value="${f.id}">${getFlatDisplayName(f)}</option>`).join('');
+
+      if (preselectFlatId) sel.value = preselectFlatId;
+      else if (appState.selectedFlat !== 'ALL') sel.value = appState.selectedFlat;
+
+      document.getElementById('inp-ei-date').value = todayISO();
+      document.getElementById('inp-ei-amount').value = '';
+      document.getElementById('inp-ei-desc').value = '';
+      renderExtraIncomeList();
+      document.getElementById('extra-income-modal').classList.remove('hidden');
+    }
+
+    function renderExtraIncomeList() {
+      const mData = ensureCurrentMonth();
+      const box = document.getElementById('extra-income-modal-list');
+      const list = mData.extraIncomes || [];
+      if (list.length === 0) {
+        box.innerHTML = `<p class="text-xs text-[#69756e] py-2">${t('এই মাসে কোনো অন্যান্য আয় যুক্ত হয়নি।', 'No extra income added this month.')}</p>`;
+        return;
+      }
+      box.innerHTML = list.map(item => {
+        const fObj = mData.flats.find(f => f.id === item.flatId);
+        const fLabel = item.flatId === 'ALL' ? t('সাধারণ', 'General') : (fObj ? getFlatDisplayName(fObj) : item.flatId);
+        return `
+          <div class="flex items-center justify-between bg-[#e4f1e9]/60 px-3 py-2 rounded-xl text-xs">
+            <div>
+              <div class="font-bold text-[#18221c]">${item.desc} <span class="text-[#1c5e3a]">(+${toBnNum(item.amount)} AED)</span></div>
+              <div class="text-[#69756e]">${getExtraIncomeCategoryLabel(item.category)} • ${fLabel} • ${item.date} ${item.collector ? `• 👤 ${item.collector}` : ''}</div>
+            </div>
+            <button type="button" onclick="deleteExtraIncomeEntry('${item.id}')" class="text-[#b83232] font-bold px-2">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function saveExtraIncomeEntry(ev) {
+      ev.preventDefault();
+      const mData = ensureCurrentMonth();
+      mData.extraIncomes = mData.extraIncomes || [];
+      const cat = document.getElementById('inp-ei-category').value;
+      const flatId = document.getElementById('inp-ei-flat').value;
+      const amount = Number(document.getElementById('inp-ei-amount').value) || 0;
+      const date = document.getElementById('inp-ei-date').value || todayISO();
+      let desc = document.getElementById('inp-ei-desc').value.trim();
+      if (!desc) desc = getExtraIncomeCategoryLabel(cat);
+      if (amount <= 0) return;
+
+      const newEi = {
+        id: 'ei_' + Date.now(),
+        monthKey: getMonthKey(),
+        category: cat,
+        flatId,
+        amount,
+        date,
+        desc,
+        collector: appState.role === 'admin' ? 'Admin' : (appState.activeCollector || 'Collector'),
+        createdAt: Date.now()
+      };
+      mData.extraIncomes.push(newEi);
+      saveState();
+      if (window.cloudSyncExtraIncome) window.cloudSyncExtraIncome(newEi);
+      document.getElementById('inp-ei-amount').value = '';
+      document.getElementById('inp-ei-desc').value = '';
+      renderExtraIncomeList();
+      renderAll();
+    }
+
+    function deleteExtraIncomeEntry(eiId) {
+      const mData = ensureCurrentMonth();
+      const target = (mData.extraIncomes || []).find(x => x.id === eiId);
+      if (target && isEntryLocked(target.createdAt)) {
+        if (!verifyAdminOverride()) return;
+      }
+      mData.extraIncomes = (mData.extraIncomes || []).filter(x => x.id !== eiId);
+      saveState();
+      if (window.cloudDeleteExtraIncome) window.cloudDeleteExtraIncome(eiId);
+      renderExtraIncomeList();
       renderAll();
     }
 
@@ -2535,6 +2757,13 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
             ensureColEntry(r.vacateNotice.recordedBy || 'Collector').vacated += 1;
           }
         });
+      });
+
+      (mData.extraIncomes || []).forEach(ei => {
+        const amt = Number(ei.amount) || 0;
+        if (amt > 0) {
+          ensureColEntry(ei.collector || 'Collector').collected += amt;
+        }
       });
 
       mData.expenses.forEach(e => {
@@ -2822,6 +3051,13 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
               mVacated += 1;
             }
           });
+        });
+
+        (mObj.extraIncomes || []).forEach(ei => {
+          const amt = Number(ei.amount) || 0;
+          if (amt > 0 && matchCollector(ei.collector)) {
+            mCol += amt;
+          }
         });
 
         (mObj.expenses || []).forEach(e => {
@@ -3167,6 +3403,9 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
             agg.dep = fDep;
           }
 
+          const fExtraInc = (mObj.extraIncomes || []).filter(ei => ei.flatId === f.id).reduce((s, ei) => s + (Number(ei.amount) || 0), 0);
+          agg.paid += fExtraInc;
+
           const fExpenses = (mObj.expenses || []).filter(e => e.flatId === f.id);
           agg.dewa += fExpenses.filter(e => e.category === 'DEWA').reduce((s, e) => s + (Number(e.amount) || 0), 0);
           agg.maint += fExpenses.filter(e => e.category === 'Maintenance' || e.category === 'Other').reduce((s, e) => s + (Number(e.amount) || 0), 0);
@@ -3330,6 +3569,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
             </div>
             <div class="flex flex-wrap justify-between text-[11px] text-slate-600 px-1">
               <span>* ${t('যৌথ ইন্টারনেট বিল:', 'Shared Internet Bill:')} <strong class="text-slate-800">${toBnNum(internetExpense)} AED</strong></span>
+              <span>* ${t('অন্যান্য আয় (খালি রুম / স্ক্রাপ):', 'Extra Income (Short Stay / Scrap):')} <strong class="text-emerald-700">${toBnNum(selectedKeys.reduce((s, mk) => s + ((appState.months[mk] && appState.months[mk].extraIncomes) || []).reduce((ss, ei) => ss + (Number(ei.amount) || 0), 0), 0))} AED</strong></span>
               <span>* ${t('মোট ফেরতযোগ্য ডিপোজিট:', 'Total Refundable Deposit:')} <strong class="text-blue-700">${toBnNum(sumDep)} AED</strong></span>
             </div>
           </div>
@@ -3443,6 +3683,29 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       `;
     }
 
+    function printWithCustomTitle(customTitle) {
+      const prevTitle = document.title;
+      document.title = customTitle;
+      const restore = () => { document.title = prevTitle; };
+      window.addEventListener('afterprint', restore, { once: true });
+      window.print();
+      setTimeout(restore, 1500);
+    }
+
+    function printAdminReport() {
+      const selectedKeys = arSelectedMonthKeys.length > 0 ? arSelectedMonthKeys : [getMonthKey()];
+      const periodName = selectedKeys.map(formatMonthKeyLabel).join(' - ');
+      const titleStr = t(`${periodName} এর হিসাব`, `${periodName} Statement`);
+      printWithCustomTitle(titleStr);
+    }
+
+    function printCollectorReport() {
+      const selectedKeys = crSelectedMonthKeys.length > 0 ? crSelectedMonthKeys : [getMonthKey()];
+      const periodName = selectedKeys.map(formatMonthKeyLabel).join(' - ');
+      const titleStr = t(`${periodName} কালেক্টর রিপোর্ট`, `${periodName} Collector Report`);
+      printWithCustomTitle(titleStr);
+    }
+
     function exportReportCSV() {
       if (appState.role !== 'admin') return;
       const selectedKeys = arSelectedMonthKeys.length > 0 ? arSelectedMonthKeys : [getMonthKey()];
@@ -3523,6 +3786,9 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
             });
           }
 
+          const fExtraInc = (mObj.extraIncomes || []).filter(ei => ei.flatId === fid).reduce((s, ei) => s + (Number(ei.amount) || 0), 0);
+          flatCollected += fExtraInc;
+
           const fExpenses = (mObj.expenses || []).filter(e => e.flatId === fid);
           fUtility += fExpenses.filter(e => e.category === 'DEWA').reduce((s, e) => s + (Number(e.amount) || 0), 0);
           fInternet += fExpenses.filter(e => e.category === 'Internet').reduce((s, e) => s + (Number(e.amount) || 0), 0);
@@ -3559,9 +3825,10 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       });
 
       if (appState.selectedFlat === 'ALL') {
-        let gUtility = 0, gInternet = 0, gOthers = 0, gMainRent = 0;
+        let gExtraInc = 0, gUtility = 0, gInternet = 0, gOthers = 0, gMainRent = 0;
         selectedKeys.forEach(mKey => {
           const mObj = appState.months[mKey] || buildDefaultMonthData(mKey, appState.flatDefs);
+          gExtraInc += (mObj.extraIncomes || []).filter(ei => ei.flatId === 'ALL').reduce((s, ei) => s + (Number(ei.amount) || 0), 0);
           const genExpenses = (mObj.expenses || []).filter(e => e.flatId === 'ALL');
           gUtility += genExpenses.filter(e => e.category === 'DEWA').reduce((s, e) => s + (Number(e.amount) || 0), 0);
           gInternet += genExpenses.filter(e => e.category === 'Internet').reduce((s, e) => s + (Number(e.amount) || 0), 0);
@@ -3570,24 +3837,25 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
         });
         const gTotalExp = gUtility + gInternet + gOthers + gMainRent;
 
-        if (gTotalExp > 0) {
+        if (gTotalExp > 0 || gExtraInc > 0) {
+          grandRentCollected += gExtraInc;
           grandUtility += gUtility;
           grandInternet += gInternet;
           grandOthers += gOthers;
           grandFlatRent += gMainRent;
           grandExpense += gTotalExp;
-          grandNet -= gTotalExp;
+          grandNet += (gExtraInc - gTotalExp);
 
           rows.push([
-            'General / Shared',
+            'General / Shared (Extra Income & Bills)',
             ...new Array(maxRooms).fill(''),
-            0,
+            gExtraInc,
             gUtility,
             gInternet,
             gOthers,
             gMainRent,
             gTotalExp,
-            -gTotalExp,
+            gExtraInc - gTotalExp,
             0,
             0
           ]);
@@ -3636,7 +3904,9 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `RRE_Excel_Sheet_${selectedKeys.join('_')}.csv`;
+      const periodName = selectedKeys.map(formatMonthKeyLabel).join(' - ');
+      const fileBase = t(`${periodName} এর হিসাব`, `${periodName} Statement`);
+      a.download = `${fileBase}.csv`;
       a.click();
     }
 
@@ -4025,6 +4295,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
     const collectorsColRef = collection(db, `${BASE_COL}/collectors`);
     const roomsColRef = collection(db, `${BASE_COL}/rooms`);
     const expensesColRef = collection(db, `${BASE_COL}/expenses`);
+    const extraIncomesColRef = collection(db, `${BASE_COL}/extra_incomes`);
     const handoversColRef = collection(db, `${BASE_COL}/handovers`);
 
     async function runWithSyncBadge(fn) {
@@ -4092,6 +4363,15 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       await deleteDoc(doc(expensesColRef, expId));
     });
 
+    window.cloudSyncExtraIncome = (eiObj) => runWithSyncBadge(async () => {
+      if (!eiObj || !eiObj.id) return;
+      await setDoc(doc(extraIncomesColRef, eiObj.id), { ...eiObj, updatedAt: Date.now() }, { merge: true });
+    });
+
+    window.cloudDeleteExtraIncome = (eiId) => runWithSyncBadge(async () => {
+      await deleteDoc(doc(extraIncomesColRef, eiId));
+    });
+
     window.cloudSyncHandover = (hoObj) => runWithSyncBadge(async () => {
       if (!hoObj || !hoObj.id) return;
       await setDoc(doc(handoversColRef, hoObj.id), { ...hoObj, updatedAt: Date.now() }, { merge: true });
@@ -4116,6 +4396,9 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
         });
         (mObj.expenses || []).forEach(e => {
           tasks.push(setDoc(doc(expensesColRef, e.id), { ...e, monthKey: mKey }, { merge: true }));
+        });
+        (mObj.extraIncomes || []).forEach(ei => {
+          tasks.push(setDoc(doc(extraIncomesColRef, ei.id), { ...ei, monthKey: mKey }, { merge: true }));
         });
         (mObj.handovers || []).forEach(h => {
           tasks.push(setDoc(doc(handoversColRef, h.id), { ...h, monthKey: mKey }, { merge: true }));
@@ -4173,6 +4456,12 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
         onSnapshot(expensesColRef, (snap) => {
           if (!snap.metadata.hasPendingWrites) {
             applyRemoteExpenses(snap.docs.map(d => d.data()));
+          }
+        }, () => updateCloudSyncBadge('offline'));
+
+        onSnapshot(extraIncomesColRef, (snap) => {
+          if (!snap.metadata.hasPendingWrites) {
+            applyRemoteExtraIncomes(snap.docs.map(d => d.data()));
           }
         }, () => updateCloudSyncBadge('offline'));
 
