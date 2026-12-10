@@ -85,14 +85,14 @@
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
-      #report-modal {
+      #report-modal, #collector-report-modal {
         position: static !important;
         display: block !important;
         background: transparent !important;
         padding: 0 !important;
         inset: auto !important;
       }
-      #report-print-area {
+      #report-print-area, #col-report-print-area {
         position: static !important;
         box-shadow: none !important;
         width: 100% !important;
@@ -292,10 +292,13 @@
       </button>
     </div>
 
-    <!-- তৃতীয় সারি: কালেক্টর হিসাব ও (শুধুমাত্র অ্যাডমিনের জন্য) মাসিক রিপোর্ট -->
-    <div class="flex items-center gap-2.5">
+    <!-- তৃতীয় সারি: কালেক্টর হিসাব, কালেক্টর রিপোর্ট ও (শুধুমাত্র অ্যাডমিনের জন্য) মাসিক রিপোর্ট -->
+    <div class="flex items-center flex-wrap gap-2">
       <button type="button" onclick="openCollectorModal()" class="pill-btn px-4 py-1.5 rounded-full bg-[#eef4fb] border border-[#c8dbf8] text-[#285ea8] text-[13px] font-semibold">
         <span id="lbl-collector-ledger">কালেক্টর হিসাব</span>
+      </button>
+      <button type="button" onclick="openCollectorReportModal()" class="pill-btn px-4 py-1.5 rounded-full bg-[#fcf2d6] border border-[#f2dca0] text-[#a87914] text-[13px] font-semibold">
+        📊 <span id="lbl-collector-report">কালেক্টর রিপোর্ট</span>
       </button>
       <button type="button" id="btn-monthly-report" onclick="openReportModal()" class="hidden pill-btn px-4 py-1.5 rounded-full bg-[#e6f2eb] border border-[#c5e2d1] text-[#1c5e3a] text-[13px] font-semibold">
         <span id="lbl-monthly-report">মাসিক রিপোর্ট</span>
@@ -664,7 +667,7 @@
     </div>
   </div>
 
-  <!-- ৫. মাসিক রিপোর্ট ও পার্টনারশিপ হিসাব মোডাল -->
+  <!-- ৫. মাসিক রিপোর্ট ও পার্টনারশিপ হিসাব মোডাল (১ মাস / ২ মাস / ৩ মাস / ইচ্ছামতো একাধিক মাস সিলেক্টসহ) -->
   <div id="report-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div id="report-print-area" class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between border-b border-black/10 pb-2.5 no-print">
@@ -679,7 +682,61 @@
         </div>
       </div>
 
+      <!-- অ্যাডমিনের জন্য একাধিক মাস সিলেক্ট করার কন্ট্রোল (প্রিন্টে লুকানো থাকবে) -->
+      <div class="p-3 rounded-2xl bg-[#f5f6f2] border border-black/5 space-y-2.5 no-print">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="btn-ar-1m" onclick="setAdminReportPreset(1)" class="pill-btn px-3 py-1 rounded-full text-xs font-bold bg-[#1c5e3a] text-white">১ মাস</button>
+          <button type="button" id="btn-ar-2m" onclick="setAdminReportPreset(2)" class="pill-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#4a5a50] border border-black/10">২ মাস</button>
+          <button type="button" id="btn-ar-3m" onclick="setAdminReportPreset(3)" class="pill-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#4a5a50] border border-black/10">৩ মাস</button>
+          <button type="button" id="btn-ar-custom" onclick="setAdminReportPreset('custom')" class="pill-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#4a5a50] border border-black/10">ইচ্ছামতো মাস বাছুন</button>
+        </div>
+
+        <div id="ar-custom-months-box" class="hidden pt-1 border-t border-black/5 space-y-1.5">
+          <div id="lbl-ar-pick-months" class="text-[11px] font-bold text-[#4a5a50]">যে মাসগুলোর আয়-ব্যয় হিসাব দেখতে চান তা টিক দিন:</div>
+          <div id="ar-months-checkboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto"></div>
+        </div>
+      </div>
+
       <div id="report-body" class="space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- ৫বি. কালেক্টর মাসিক / ২ মাসিক / ৩ মাসিক / কাস্টম মাস রিপোর্ট মোডাল -->
+  <div id="collector-report-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="col-report-print-area" class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between border-b border-black/10 pb-2.5 no-print">
+        <div>
+          <h3 id="lbl-col-rep-title" class="text-base font-bold text-[#18221c]">কালেক্টর আদায়, খরচ ও জমা রিপোর্ট</h3>
+          <p id="col-report-sub" class="text-xs text-[#69756e]">কালেক্টর হিসাব বিবরণী</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="window.print()" class="px-2.5 py-1 rounded-full bg-[#e4f1e9] text-[#1c5e3a] text-xs font-bold" id="btn-print-col-rep">প্রিন্ট / PDF</button>
+          <button type="button" onclick="closeModal('collector-report-modal')" class="w-8 h-8 rounded-full bg-[#eaede8] flex items-center justify-center font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- পিরিয়ড ও মাস সিলেক্টর কন্ট্রোল (প্রিন্টে লুকানো থাকবে) -->
+      <div class="p-3 rounded-2xl bg-[#f5f6f2] border border-black/5 space-y-2.5 no-print">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="btn-cr-1m" onclick="setCollectorReportPreset(1)" class="pill-btn px-3 py-1 rounded-full text-xs font-bold bg-[#1c5e3a] text-white">১ মাস</button>
+          <button type="button" id="btn-cr-2m" onclick="setCollectorReportPreset(2)" class="pill-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#4a5a50] border border-black/10">২ মাস</button>
+          <button type="button" id="btn-cr-3m" onclick="setCollectorReportPreset(3)" class="pill-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#4a5a50] border border-black/10">৩ মাস</button>
+          <button type="button" id="btn-cr-custom" onclick="setCollectorReportPreset('custom')" class="pill-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#4a5a50] border border-black/10">ইচ্ছামতো মাস বাছুন</button>
+        </div>
+
+        <!-- অ্যাডমিন মোডে কালেক্টর ফিল্টার -->
+        <div id="cr-admin-col-filter" class="hidden">
+          <select id="cr-collector-select" onchange="renderCollectorReportBody()" class="w-full px-3 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-bold text-[#18221c]"></select>
+        </div>
+
+        <!-- ইচ্ছামতো একাধিক মাস সিলেক্ট করার চেকবক্স গ্রিড -->
+        <div id="cr-custom-months-box" class="hidden pt-1 border-t border-black/5 space-y-1.5">
+          <div id="lbl-cr-pick-months" class="text-[11px] font-bold text-[#4a5a50]">যে মাসগুলোর রিপোর্ট দেখতে চান তা টিক দিন:</div>
+          <div id="cr-months-checkboxes" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-36 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <div id="collector-report-body" class="space-y-4 text-sm"></div>
     </div>
   </div>
 
@@ -1177,11 +1234,11 @@
     }
 
     // ================= হিসাব ও রেন্ডারিং =================
-    function calculateStats() {
-      const mData = ensureCurrentMonth();
+    function calculateStatsForMonth(mKey) {
+      const mData = appState.months[mKey] || buildDefaultMonthData(mKey, appState.flatDefs);
       const targetFlats = appState.selectedFlat === 'ALL'
-        ? mData.flats
-        : mData.flats.filter(f => f.id === appState.selectedFlat);
+        ? (mData.flats || [])
+        : (mData.flats || []).filter(f => f.id === appState.selectedFlat);
 
       let totalExpected = 0;
       let totalCollected = 0;
@@ -1189,7 +1246,7 @@
       let prevDue = 0;
 
       targetFlats.forEach(f => {
-        f.rooms.forEach(r => {
+        (f.rooms || []).forEach(r => {
           const exp = Number(r.expectedRent) || 0;
           const paid = Number(r.paidRent) || 0;
           const pDue = Number(r.prevDue) || 0;
@@ -1201,7 +1258,7 @@
       });
 
       const isAdmin = appState.role === 'admin';
-      const relevantExpenses = mData.expenses.filter(e => {
+      const relevantExpenses = (mData.expenses || []).filter(e => {
         const flatMatch = appState.selectedFlat === 'ALL' || e.flatId === 'ALL' || e.flatId === appState.selectedFlat;
         const roleMatch = isAdmin || (e.category === 'Maintenance' || e.category === 'Other');
         return flatMatch && roleMatch;
@@ -1238,6 +1295,11 @@
         totalDue: currentDue + prevDue,
         relevantExpenses
       };
+    }
+
+    function calculateStats() {
+      ensureCurrentMonth();
+      return calculateStatsForMonth(getMonthKey());
     }
 
     function applyLanguageTexts() {
@@ -1283,7 +1345,21 @@
       document.getElementById('lbl-settings').textContent = t('সেটিংস', 'Settings');
       document.getElementById('lbl-logout').textContent = t('লগআউট', 'Logout');
       document.getElementById('lbl-collector-ledger').textContent = t('কালেক্টর হিসাব', 'Collector Ledger');
+      document.getElementById('lbl-collector-report').textContent = t('কালেক্টর রিপোর্ট', 'Collector Report');
       document.getElementById('lbl-monthly-report').textContent = t('মাসিক রিপোর্ট', 'Monthly Report');
+      document.getElementById('lbl-col-rep-title').textContent = t('কালেক্টর আদায়, খরচ ও জমা রিপোর্ট', 'Collector Collection, Expense & Handover Report');
+      document.getElementById('btn-print-col-rep').textContent = t('প্রিন্ট / PDF', 'Print / PDF');
+      document.getElementById('btn-cr-1m').textContent = t('১ মাস', '1 Month');
+      document.getElementById('btn-cr-2m').textContent = t('২ মাস', '2 Months');
+      document.getElementById('btn-cr-3m').textContent = t('৩ মাস', '3 Months');
+      document.getElementById('btn-cr-custom').textContent = t('ইচ্ছামতো মাস বাছুন', 'Custom Months');
+      document.getElementById('lbl-cr-pick-months').textContent = t('যে মাসগুলোর রিপোর্ট দেখতে চান তা টিক দিন:', 'Select months to include in report:');
+
+      document.getElementById('btn-ar-1m').textContent = t('১ মাস', '1 Month');
+      document.getElementById('btn-ar-2m').textContent = t('২ মাস', '2 Months');
+      document.getElementById('btn-ar-3m').textContent = t('৩ মাস', '3 Months');
+      document.getElementById('btn-ar-custom').textContent = t('ইচ্ছামতো মাস বাছুন', 'Custom Months');
+      document.getElementById('lbl-ar-pick-months').textContent = t('যে মাসগুলোর আয়-ব্যয় হিসাব দেখতে চান তা টিক দিন:', 'Select months to include in statement:');
 
       document.getElementById('lbl-total-collected').textContent = t('মোট আদায়', 'Total Collected');
       document.getElementById('lbl-expected').textContent = t('নির্ধারিত:', 'Target:');
@@ -1367,7 +1443,7 @@
       document.getElementById('inp-ho-note').placeholder = t('রেফারেন্স নোট (যেমন: ব্যাংকে জমা / অ্যাডমিনকে ক্যাশ)', 'Reference note (e.g., Bank deposit / Cash to Admin)');
       document.getElementById('btn-save-handover').textContent = t('হস্তান্তর নিশ্চিত করুন', 'Confirm Handover');
 
-      document.getElementById('lbl-rep-title').textContent = t('মাসিক আয়-ব্যয় ও রুম ভাড়া হিসাব বিবরণী', 'Monthly Income-Expense & Room Rent Statement');
+      document.getElementById('lbl-rep-title').textContent = t('আয়-ব্যয় ও রুম ভাড়া হিসাব বিবরণী', 'Income-Expense & Room Rent Statement');
       document.getElementById('btn-print-rep').textContent = t('প্রিন্ট / PDF', 'Print / PDF');
       document.getElementById('lbl-notice-title').textContent = t('রুম বুকিং ও খালি হওয়ার নোটিশ', 'Booking & Vacate Notices');
 
@@ -2379,78 +2455,545 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       openCollectorModal();
     }
 
-    // ================= মাসিক রিপোর্ট ও পার্টনারশিপ হিসাব (হালকা কালি-সাশ্রয়ী কালার স্কিম) =================
+    // ================= কালেক্টর মাসিক / ২ মাসিক / ৩ মাসিক / কাস্টম রিপোর্ট =================
+    let crMode = 1;
+    let crSelectedMonthKeys = [];
+
+    function getAvailableMonthKeysSorted() {
+      const keysSet = new Set(Object.keys(appState.months || {}));
+      keysSet.add(getMonthKey());
+      return Array.from(keysSet).sort((a, b) => b.localeCompare(a));
+    }
+
+    function formatMonthKeyLabel(mKey) {
+      const parts = String(mKey).split('-');
+      const y = Number(parts[0]) || appState.currentYear;
+      const mIdx = (Number(parts[1]) || 1) - 1;
+      return formatMonthTitle(y, mIdx);
+    }
+
+    function openCollectorReportModal() {
+      const isAdmin = appState.role === 'admin';
+      const adminFilterBox = document.getElementById('cr-admin-col-filter');
+      const colSel = document.getElementById('cr-collector-select');
+
+      if (isAdmin) {
+        adminFilterBox.classList.remove('hidden');
+        syncCollectorLists();
+        const cols = appState.collectors || [];
+        colSel.innerHTML = `<option value="ALL">${t('সব কালেক্টর (সম্মিলিত)', 'All Collectors (Combined)')}</option>` +
+          cols.map(c => `<option value="${c}">${c}</option>`).join('');
+      } else {
+        adminFilterBox.classList.add('hidden');
+      }
+
+      setCollectorReportPreset(1);
+      document.getElementById('collector-report-modal').classList.remove('hidden');
+    }
+
+    function setCollectorReportPreset(mode) {
+      crMode = mode;
+      const allKeys = getAvailableMonthKeysSorted();
+      const curKey = getMonthKey();
+      const curIdx = allKeys.indexOf(curKey);
+      const baseSlice = curIdx >= 0 ? allKeys.slice(curIdx) : allKeys;
+
+      ['1m', '2m', '3m', 'custom'].forEach(tag => {
+        const btn = document.getElementById(`btn-cr-${tag}`);
+        if (!btn) return;
+        const active = (tag === '1m' && mode === 1) ||
+                       (tag === '2m' && mode === 2) ||
+                       (tag === '3m' && mode === 3) ||
+                       (tag === 'custom' && mode === 'custom');
+        btn.className = active
+          ? 'pill-btn px-3 py-1 rounded-full text-xs font-bold bg-[#1c5e3a] text-white'
+          : 'pill-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#4a5a50] border border-black/10';
+      });
+
+      const customBox = document.getElementById('cr-custom-months-box');
+      if (mode === 'custom') {
+        customBox.classList.remove('hidden');
+        if (crSelectedMonthKeys.length === 0) {
+          crSelectedMonthKeys = [curKey];
+        }
+        renderCustomMonthCheckboxes();
+      } else {
+        customBox.classList.add('hidden');
+        crSelectedMonthKeys = baseSlice.slice(0, mode);
+        if (crSelectedMonthKeys.length === 0) crSelectedMonthKeys = [curKey];
+      }
+
+      renderCollectorReportBody();
+    }
+
+    function renderCustomMonthCheckboxes() {
+      const allKeys = getAvailableMonthKeysSorted();
+      const box = document.getElementById('cr-months-checkboxes');
+      box.innerHTML = allKeys.map(k => {
+        const checked = crSelectedMonthKeys.includes(k) ? 'checked' : '';
+        return `
+          <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-semibold cursor-pointer">
+            <input type="checkbox" value="${k}" ${checked} onchange="toggleCustomReportMonth('${k}')" class="w-3.5 h-3.5 accent-[#1c5e3a]" />
+            <span class="truncate">${formatMonthKeyLabel(k)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleCustomReportMonth(mKey) {
+      if (crSelectedMonthKeys.includes(mKey)) {
+        if (crSelectedMonthKeys.length > 1) {
+          crSelectedMonthKeys = crSelectedMonthKeys.filter(k => k !== mKey);
+        }
+      } else {
+        crSelectedMonthKeys.push(mKey);
+      }
+      crSelectedMonthKeys.sort((a, b) => b.localeCompare(a));
+      renderCustomMonthCheckboxes();
+      renderCollectorReportBody();
+    }
+
+    function renderCollectorReportBody() {
+      const isAdmin = appState.role === 'admin';
+      const targetCol = isAdmin
+        ? (document.getElementById('cr-collector-select').value || 'ALL')
+        : (appState.activeCollector || 'Collector');
+
+      const matchCollector = (name) => {
+        if (targetCol === 'ALL') return true;
+        return (name || 'Collector') === targetCol;
+      };
+
+      let grandCollected = 0;
+      let grandMaint = 0;
+      let grandHandedOver = 0;
+      let grandBooked = 0;
+      let grandVacated = 0;
+
+      const monthlyRowsHtml = crSelectedMonthKeys.map(mKey => {
+        const mObj = appState.months[mKey] || buildDefaultMonthData(mKey, appState.flatDefs);
+        let mCol = 0;
+        let mMaint = 0;
+        let mHanded = 0;
+        let mBooked = 0;
+        let mVacated = 0;
+
+        (mObj.flats || []).forEach(f => {
+          (f.rooms || []).forEach(r => {
+            (r.payments || []).forEach(p => {
+              const amt = Number(p.amount) || 0;
+              if (amt > 0 && matchCollector(p.collector)) {
+                mCol += amt;
+              }
+            });
+            if (r.bookingNotice && r.bookingNotice.active && matchCollector(r.bookingNotice.recordedBy)) {
+              mBooked += 1;
+            }
+            if (r.vacateNotice && r.vacateNotice.active && matchCollector(r.vacateNotice.recordedBy)) {
+              mVacated += 1;
+            }
+          });
+        });
+
+        (mObj.expenses || []).forEach(e => {
+          if ((e.category === 'Maintenance' || e.category === 'Other') && matchCollector(e.collector)) {
+            mMaint += (Number(e.amount) || 0);
+          }
+        });
+
+        (mObj.handovers || []).forEach(h => {
+          if (matchCollector(h.collector)) {
+            mHanded += (Number(h.amount) || 0);
+          }
+        });
+
+        const mBalance = mCol - mMaint - mHanded;
+        grandCollected += mCol;
+        grandMaint += mMaint;
+        grandHandedOver += mHanded;
+        grandBooked += mBooked;
+        grandVacated += mVacated;
+
+        return `
+          <tr class="border-b border-slate-200">
+            <td class="py-2 px-2.5 font-bold text-[#18221c] whitespace-nowrap">${formatMonthKeyLabel(mKey)}</td>
+            <td class="py-2 px-2 text-right font-semibold text-[#1c5e3a]">${toBnNum(mCol)}</td>
+            <td class="py-2 px-2 text-right text-[#b83232]">${toBnNum(mMaint)}</td>
+            <td class="py-2 px-2 text-right font-semibold text-[#285ea8]">${toBnNum(mHanded)}</td>
+            <td class="py-2 px-2 text-center">${toBnNum(mBooked)} / ${toBnNum(mVacated)}</td>
+            <td class="py-2 px-2.5 text-right font-bold ${mBalance >= 0 ? 'text-[#18221c]' : 'text-[#b83232]'}">${toBnNum(mBalance)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const handoverDetails = [];
+      crSelectedMonthKeys.forEach(mKey => {
+        const mObj = appState.months[mKey];
+        if (!mObj) return;
+        (mObj.handovers || []).forEach(h => {
+          if (matchCollector(h.collector)) {
+            handoverDetails.push({ ...h, monthLabel: formatMonthKeyLabel(mKey) });
+          }
+        });
+      });
+
+      const grandCashInHand = grandCollected - grandMaint - grandHandedOver;
+      const periodLabel = crMode === 1
+        ? t('১ মাসের রিপোর্ট', '1-Month Report')
+        : crMode === 2
+          ? t('২ মাসের রিপোর্ট', '2-Month Report')
+          : crMode === 3
+            ? t('৩ মাসের রিপোর্ট', '3-Month Report')
+            : `${toBnNum(crSelectedMonthKeys.length)} ${t('মাসের কাস্টম রিপোর্ট', 'Months Custom Report')}`;
+
+      const collectorHeaderName = targetCol === 'ALL'
+        ? t('সব কালেক্টর', 'All Collectors')
+        : targetCol;
+
+      document.getElementById('col-report-sub').textContent = `${collectorHeaderName} • ${periodLabel}`;
+
+      const nowStr = new Date().toLocaleString('en-GB', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', hour12: true
+      });
+
+      document.getElementById('collector-report-body').innerHTML = `
+        <div class="rounded-2xl bg-[#f8fafc] border border-slate-200 p-3.5 sm:p-4 space-y-4">
+          <div style="background-color:#eef2f6;color:#1e293b;border-bottom:3px solid #1c5e3a;" class="rounded-2xl p-4 flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#dcfce7] text-[#166534] text-[10px] font-extrabold tracking-widest uppercase">
+                COLLECTOR STATEMENT
+              </div>
+              <h2 class="text-base sm:text-lg font-extrabold text-[#0f172a] mt-1.5">${t('কালেক্টর আদায়, খরচ ও ক্যাশ জমা বিবরণী', 'Collector Collection, Expense & Handover Statement')}</h2>
+              <div class="text-xs text-[#475569] mt-1">
+                ${t('কালেক্টর:', 'Collector:')} <strong class="text-[#0f172a]">${collectorHeaderName}</strong> •
+                ${t('সময়কাল:', 'Period:')} <strong class="text-[#1c5e3a]">${periodLabel}</strong>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white border border-slate-300 text-[#1e293b] text-xs font-bold">${toBnNum(crSelectedMonthKeys.length)} ${t('মাস', 'Month(s)')}</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="p-3 rounded-2xl bg-[#f0fdf4] border border-[#86efac]">
+              <div class="text-[11px] text-emerald-800 font-semibold">${t('মোট ভাড়া আদায়', 'Total Collected')}</div>
+              <div class="text-base font-extrabold text-emerald-700 mt-1">${toBnNum(grandCollected)} AED</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#fef2f2] border border-[#fecaca]">
+              <div class="text-[11px] text-rose-800 font-semibold">${t('মেইনটেন্যান্স খরচ', 'Maint. Expense')}</div>
+              <div class="text-base font-extrabold text-rose-700 mt-1">${toBnNum(grandMaint)} AED</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#eff6ff] border border-[#bfdbfe]">
+              <div class="text-[11px] text-blue-800 font-semibold">${t('অ্যাডমিনকে জমা (হস্তান্তর)', 'Handed Over to Admin')}</div>
+              <div class="text-base font-extrabold text-blue-700 mt-1">${toBnNum(grandHandedOver)} AED</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-white border-2 border-slate-300">
+              <div class="text-[11px] text-slate-600 font-semibold">${t('হাতে অবশিষ্ট ক্যাশ', 'Remaining Cash in Hand')}</div>
+              <div class="text-base font-extrabold mt-1 ${grandCashInHand >= 0 ? 'text-slate-900' : 'text-rose-700'}">${toBnNum(grandCashInHand)} AED</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
+            <h4 class="text-xs font-extrabold text-[#1e3a8a]">${t('১. মাসভিত্তিক আদায়, খরচ ও জমার বিবরণ', '1. Month-wise Collection, Expense & Handover')}</h4>
+            <div class="overflow-x-auto border border-slate-300 rounded-xl">
+              <table class="w-full text-xs border-collapse">
+                <thead>
+                  <tr style="background-color:#e2e8f0;color:#0f172a;">
+                    <th class="py-2 px-2.5 text-left font-extrabold">${t('মাস', 'Month')}</th>
+                    <th class="py-2 px-2 text-right font-extrabold">${t('আদায় (AED)', 'Collected')}</th>
+                    <th class="py-2 px-2 text-right font-extrabold">${t('মেইনটে. খরচ', 'Maint. Exp')}</th>
+                    <th class="py-2 px-2 text-right font-extrabold">${t('জমা (হস্তান্তর)', 'Handed Over')}</th>
+                    <th class="py-2 px-2 text-center font-extrabold">${t('বুক / খালি', 'Book / Vac')}</th>
+                    <th class="py-2 px-2.5 text-right font-extrabold">${t('হাতে ক্যাশ', 'Cash in Hand')}</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  ${monthlyRowsHtml}
+                </tbody>
+                <tfoot>
+                  <tr class="bg-slate-100 font-extrabold border-t-2 border-slate-700 text-slate-900">
+                    <td class="py-2 px-2.5">${t('সর্বমোট', 'Total')}</td>
+                    <td class="py-2 px-2 text-right text-emerald-700">${toBnNum(grandCollected)}</td>
+                    <td class="py-2 px-2 text-right text-rose-700">${toBnNum(grandMaint)}</td>
+                    <td class="py-2 px-2 text-right text-blue-700">${toBnNum(grandHandedOver)}</td>
+                    <td class="py-2 px-2 text-center">${toBnNum(grandBooked)} / ${toBnNum(grandVacated)}</td>
+                    <td class="py-2 px-2.5 text-right">${toBnNum(grandCashInHand)} AED</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
+            <h4 class="text-xs font-extrabold text-[#1e3a8a]">${t('২. অ্যাডমিনকে ক্যাশ হস্তান্তরের বিবরণ ও রেফারেন্স নোট', '2. Cash Handover History & Reference Notes')}</h4>
+            <div class="space-y-1.5 text-xs">
+              ${handoverDetails.length === 0
+                ? `<p class="text-slate-500">${t('নির্বাচিত মাসগুলোতে কোনো ক্যাশ হস্তান্তর রেকর্ড নেই।', 'No cash handover records in selected months.')}</p>`
+                : handoverDetails.map(h => `
+                    <div class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                      <div>
+                        <strong>${h.collector}</strong> • <span>${h.date}</span> <span class="text-slate-500">(${h.monthLabel})</span>
+                        ${h.note ? `<div class="text-[11px] text-blue-700 mt-0.5">📝 ${h.note}</div>` : ''}
+                      </div>
+                      <span class="font-bold text-blue-700">${toBnNum(h.amount)} AED</span>
+                    </div>
+                  `).join('')
+              }
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-dashed border-slate-300 flex items-end justify-between text-[11px] text-slate-600">
+            <div class="text-center">
+              <div class="font-bold text-slate-900 mb-1">${collectorHeaderName}</div>
+              <div class="border-t border-slate-400 pt-1 px-2">${t('কালেক্টর স্বাক্ষর', 'Collector Signature')}</div>
+            </div>
+            <div class="text-center">
+              <div class="h-4"></div>
+              <div class="border-t border-slate-400 pt-1 px-2">${t('অ্যাডমিন গ্রহণ স্বাক্ষর', 'Received By (Admin)')}</div>
+            </div>
+          </div>
+          <div class="text-right text-[10px] text-slate-500">
+            ${t('রিপোর্ট তৈরির সময়:', 'Report Generated At:')} ${nowStr}
+          </div>
+        </div>
+      `;
+    }
+
+    // ================= অ্যাডমিন মাসিক / ২ মাসিক / ৩ মাসিক / কাস্টম রিপোর্ট =================
+    let arMode = 1;
+    let arSelectedMonthKeys = [];
+
     function openReportModal() {
       if (appState.role !== 'admin') return;
-      const mData = ensureCurrentMonth();
-      const stats = calculateStats();
-      const netProfit = stats.totalCollected - stats.totalExpense;
-      const collectionRate = stats.totalExpected > 0 ? Math.round((stats.totalCollected / stats.totalExpected) * 100) : 0;
+      setAdminReportPreset(1);
+      document.getElementById('report-modal').classList.remove('hidden');
+    }
+
+    function setAdminReportPreset(mode) {
+      arMode = mode;
+      const allKeys = getAvailableMonthKeysSorted();
+      const curKey = getMonthKey();
+      const curIdx = allKeys.indexOf(curKey);
+      const baseSlice = curIdx >= 0 ? allKeys.slice(curIdx) : allKeys;
+
+      ['1m', '2m', '3m', 'custom'].forEach(tag => {
+        const btn = document.getElementById(`btn-ar-${tag}`);
+        if (!btn) return;
+        const active = (tag === '1m' && mode === 1) ||
+                       (tag === '2m' && mode === 2) ||
+                       (tag === '3m' && mode === 3) ||
+                       (tag === 'custom' && mode === 'custom');
+        btn.className = active
+          ? 'pill-btn px-3 py-1 rounded-full text-xs font-bold bg-[#1c5e3a] text-white'
+          : 'pill-btn px-3 py-1 rounded-full text-xs font-bold bg-white text-[#4a5a50] border border-black/10';
+      });
+
+      const customBox = document.getElementById('ar-custom-months-box');
+      if (mode === 'custom') {
+        customBox.classList.remove('hidden');
+        if (arSelectedMonthKeys.length === 0) {
+          arSelectedMonthKeys = [curKey];
+        }
+        renderAdminCustomMonthCheckboxes();
+      } else {
+        customBox.classList.add('hidden');
+        arSelectedMonthKeys = baseSlice.slice(0, mode);
+        if (arSelectedMonthKeys.length === 0) arSelectedMonthKeys = [curKey];
+      }
+
+      renderAdminReportBody();
+    }
+
+    function renderAdminCustomMonthCheckboxes() {
+      const allKeys = getAvailableMonthKeysSorted();
+      const box = document.getElementById('ar-months-checkboxes');
+      box.innerHTML = allKeys.map(k => {
+        const checked = arSelectedMonthKeys.includes(k) ? 'checked' : '';
+        return `
+          <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white border border-black/10 text-xs font-semibold cursor-pointer">
+            <input type="checkbox" value="${k}" ${checked} onchange="toggleAdminCustomReportMonth('${k}')" class="w-3.5 h-3.5 accent-[#1c5e3a]" />
+            <span class="truncate">${formatMonthKeyLabel(k)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleAdminCustomReportMonth(mKey) {
+      if (arSelectedMonthKeys.includes(mKey)) {
+        if (arSelectedMonthKeys.length > 1) {
+          arSelectedMonthKeys = arSelectedMonthKeys.filter(k => k !== mKey);
+        }
+      } else {
+        arSelectedMonthKeys.push(mKey);
+      }
+      arSelectedMonthKeys.sort((a, b) => b.localeCompare(a));
+      renderAdminCustomMonthCheckboxes();
+      renderAdminReportBody();
+    }
+
+    function renderAdminReportBody() {
+      if (appState.role !== 'admin') return;
+      ensureCurrentMonth();
+
+      const selectedKeys = arSelectedMonthKeys.length > 0 ? arSelectedMonthKeys : [getMonthKey()];
+      const isSingleMonth = selectedKeys.length === 1;
+      const periodHeading = isSingleMonth
+        ? formatMonthKeyLabel(selectedKeys[0])
+        : arMode === 2
+          ? `${t('২ মাসের সম্মিলিত রিপোর্ট', '2-Month Combined Report')} (${selectedKeys.map(formatMonthKeyLabel).join(', ')})`
+          : arMode === 3
+            ? `${t('৩ মাসের সম্মিলিত রিপোর্ট', '3-Month Combined Report')} (${selectedKeys.map(formatMonthKeyLabel).join(', ')})`
+            : `${toBnNum(selectedKeys.length)} ${t('মাসের সম্মিলিত রিপোর্ট', 'Months Combined Report')} (${selectedKeys.map(formatMonthKeyLabel).join(', ')})`;
+
+      const shortPeriodLabel = isSingleMonth
+        ? formatMonthKeyLabel(selectedKeys[0])
+        : `${toBnNum(selectedKeys.length)} ${t('মাস', 'Months')}`;
+
+      document.getElementById('report-month-sub').textContent = periodHeading;
+
+      let totalExpected = 0;
+      let totalCollected = 0;
+      let totalExpense = 0;
+      let maintExpense = 0;
+      let dewaExpense = 0;
+      let flatRentExpense = 0;
+      let internetExpense = 0;
+      let totalDue = 0;
+
+      let genDewa = 0;
+      let genMaint = 0;
+      let genFlatRent = 0;
+      const maintDetailsList = [];
+      const monthlyCompRows = [];
+
+      // ফ্ল্যাটভিত্তিক সমষ্টিগত ম্যাপ
+      const flatAggMap = {};
+      const currentFlats = ensureCurrentMonth().flats;
+      const targetFlatIds = appState.selectedFlat === 'ALL'
+        ? currentFlats.map(f => f.id)
+        : [appState.selectedFlat];
+
+      targetFlatIds.forEach(fid => {
+        const fObj = currentFlats.find(x => x.id === fid) || { id: fid };
+        flatAggMap[fid] = {
+          id: fid,
+          label: getFlatDisplayName(fObj),
+          rooms: fObj.rooms ? fObj.rooms.length : 0,
+          exp: 0,
+          paid: 0,
+          due: 0,
+          dep: 0,
+          dewa: 0,
+          maint: 0,
+          mainRent: 0
+        };
+      });
+
+      selectedKeys.forEach(mKey => {
+        const mObj = appState.months[mKey] || buildDefaultMonthData(mKey, appState.flatDefs);
+        const st = calculateStatsForMonth(mKey);
+        const mNet = st.totalCollected - st.totalExpense;
+
+        totalExpected += st.totalExpected;
+        totalCollected += st.totalCollected;
+        totalExpense += st.totalExpense;
+        maintExpense += st.maintExpense;
+        dewaExpense += st.dewaExpense;
+        flatRentExpense += st.flatRentExpense;
+        internetExpense += st.internetExpense;
+        totalDue += st.totalDue;
+
+        monthlyCompRows.push(`
+          <tr class="border-b border-slate-200 font-semibold text-slate-800">
+            <td class="py-2 px-3">${formatMonthKeyLabel(mKey)}</td>
+            <td class="py-2 px-2 text-right">${toBnNum(st.totalExpected)} AED</td>
+            <td class="py-2 px-2 text-right text-emerald-700">${toBnNum(st.totalCollected)} AED</td>
+            <td class="py-2 px-2 text-right text-rose-700">${toBnNum(st.totalExpense)} AED</td>
+            <td class="py-2 px-3 text-right font-bold ${mNet >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${toBnNum(mNet)} AED</td>
+          </tr>
+        `);
+
+        (mObj.flats || []).forEach(f => {
+          if (appState.selectedFlat !== 'ALL' && f.id !== appState.selectedFlat) return;
+          if (!flatAggMap[f.id]) {
+            flatAggMap[f.id] = {
+              id: f.id,
+              label: getFlatDisplayName(f),
+              rooms: (f.rooms || []).length,
+              exp: 0, paid: 0, due: 0, dep: 0, dewa: 0, maint: 0, mainRent: 0
+            };
+          }
+          const agg = flatAggMap[f.id];
+          agg.rooms = (f.rooms || []).length;
+
+          let fExp = 0, fPaid = 0, fDep = 0;
+          (f.rooms || []).forEach(r => {
+            fExp += Number(r.expectedRent) || 0;
+            fPaid += Number(r.paidRent) || 0;
+            fDep = Number(r.depositAmount) || 0;
+          });
+          agg.exp += fExp;
+          agg.paid += fPaid;
+          agg.due += Math.max(0, fExp - fPaid);
+          if (mKey === selectedKeys[0]) {
+            agg.dep = fDep;
+          }
+
+          const fExpenses = (mObj.expenses || []).filter(e => e.flatId === f.id);
+          agg.dewa += fExpenses.filter(e => e.category === 'DEWA').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          agg.maint += fExpenses.filter(e => e.category === 'Maintenance' || e.category === 'Other').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          agg.mainRent += fExpenses.filter(e => e.category === 'FlatRent').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        });
+
+        genDewa += (mObj.expenses || []).filter(e => e.flatId === 'ALL' && e.category === 'DEWA').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        genMaint += (mObj.expenses || []).filter(e => e.flatId === 'ALL' && (e.category === 'Maintenance' || e.category === 'Other')).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        genFlatRent += (mObj.expenses || []).filter(e => e.flatId === 'ALL' && e.category === 'FlatRent').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+        st.relevantExpenses
+          .filter(e => e.category === 'Maintenance' || e.category === 'Other')
+          .forEach(m => maintDetailsList.push({ ...m, monthLabel: formatMonthKeyLabel(mKey) }));
+      });
+
+      const netProfit = totalCollected - totalExpense;
+      const collectionRate = totalExpected > 0 ? Math.round((totalCollected / totalExpected) * 100) : 0;
       const preparer = 'Admin';
       const scopeLabel = appState.selectedFlat === 'ALL'
         ? t('সব ফ্ল্যাট', 'All Flats')
-        : getFlatDisplayName(mData.flats.find(f => f.id === appState.selectedFlat) || { id: appState.selectedFlat });
+        : getFlatDisplayName(currentFlats.find(f => f.id === appState.selectedFlat) || { id: appState.selectedFlat });
 
-      document.getElementById('report-month-sub').textContent = formatMonthTitle();
-
-      const targetFlats = appState.selectedFlat === 'ALL'
-        ? mData.flats
-        : mData.flats.filter(f => f.id === appState.selectedFlat);
-
+      const aggList = Object.values(flatAggMap);
       let sumRooms = 0, sumExp = 0, sumPaid = 0, sumDue = 0, sumDep = 0;
-      let sumDewa = 0, sumMaint = 0, sumFlatRent = 0, sumNet = 0;
+      let sumDewa = 0, sumMaint = 0, sumFlatRent = 0;
 
-      const flatTableRows = targetFlats.map(f => {
-        let fExp = 0, fPaid = 0, fDep = 0;
-        f.rooms.forEach(r => {
-          fExp += Number(r.expectedRent) || 0;
-          fPaid += Number(r.paidRent) || 0;
-          fDep += Number(r.depositAmount) || 0;
-        });
-        const fDue = Math.max(0, fExp - fPaid);
-
-        const fExpenses = mData.expenses.filter(e => e.flatId === f.id);
-        const fDewa = fExpenses.filter(e => e.category === 'DEWA').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const fMaint = fExpenses.filter(e => e.category === 'Maintenance' || e.category === 'Other').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const fMainRent = fExpenses.filter(e => e.category === 'FlatRent').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const fNet = fPaid - (fDewa + fMaint + fMainRent);
-
-        sumRooms += f.rooms.length;
-        sumExp += fExp;
-        sumPaid += fPaid;
-        sumDue += fDue;
-        sumDep += fDep;
-        sumDewa += fDewa;
-        sumMaint += fMaint;
-        sumFlatRent += fMainRent;
-        sumNet += fNet;
+      const flatTableRows = aggList.map(agg => {
+        const fNet = agg.paid - (agg.dewa + agg.maint + agg.mainRent);
+        sumRooms += agg.rooms;
+        sumExp += agg.exp;
+        sumPaid += agg.paid;
+        sumDue += agg.due;
+        sumDep += agg.dep;
+        sumDewa += agg.dewa;
+        sumMaint += agg.maint;
+        sumFlatRent += agg.mainRent;
 
         return `
           <tr class="border-b border-slate-200 hover:bg-slate-50/70">
-            <td class="py-2 px-2 font-bold text-[#18221c] whitespace-nowrap">${getFlatDisplayName(f)}</td>
-            <td class="py-2 px-1.5 text-center">${toBnNum(f.rooms.length)}</td>
-            <td class="py-2 px-1.5 text-right">${toBnNum(fExp)}</td>
-            <td class="py-2 px-1.5 text-right text-[#1c5e3a] font-semibold">${toBnNum(fPaid)}</td>
-            <td class="py-2 px-1.5 text-right text-[#a87914]">${toBnNum(fDue)}</td>
-            <td class="py-2 px-1.5 text-right text-[#285ea8]">${toBnNum(fDep)}</td>
-            <td class="py-2 px-1.5 text-right">${toBnNum(fDewa)}</td>
-            <td class="py-2 px-1.5 text-right">${toBnNum(fMaint)}</td>
-            <td class="py-2 px-1.5 text-right">${toBnNum(fMainRent)}</td>
+            <td class="py-2 px-2 font-bold text-[#18221c] whitespace-nowrap">${agg.label}</td>
+            <td class="py-2 px-1.5 text-center">${toBnNum(agg.rooms)}</td>
+            <td class="py-2 px-1.5 text-right">${toBnNum(agg.exp)}</td>
+            <td class="py-2 px-1.5 text-right text-[#1c5e3a] font-semibold">${toBnNum(agg.paid)}</td>
+            <td class="py-2 px-1.5 text-right text-[#a87914]">${toBnNum(agg.due)}</td>
+            <td class="py-2 px-1.5 text-right text-[#285ea8]">${toBnNum(agg.dep)}</td>
+            <td class="py-2 px-1.5 text-right">${toBnNum(agg.dewa)}</td>
+            <td class="py-2 px-1.5 text-right">${toBnNum(agg.maint)}</td>
+            <td class="py-2 px-1.5 text-right">${toBnNum(agg.mainRent)}</td>
             <td class="py-2 px-2 text-right font-bold ${fNet >= 0 ? 'text-[#1c5e3a]' : 'text-[#b83232]'}">${toBnNum(fNet)}</td>
           </tr>
         `;
       }).join('');
 
-      const genDewa = mData.expenses.filter(e => e.flatId === 'ALL' && e.category === 'DEWA').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const genMaint = mData.expenses.filter(e => e.flatId === 'ALL' && (e.category === 'Maintenance' || e.category === 'Other')).reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const genFlatRent = mData.expenses.filter(e => e.flatId === 'ALL' && e.category === 'FlatRent').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const sharedInternet = stats.internetExpense;
-
       const grandDewa = sumDewa + (appState.selectedFlat === 'ALL' ? genDewa : 0);
       const grandMaint = sumMaint + (appState.selectedFlat === 'ALL' ? genMaint : 0);
       const grandFlatRent = sumFlatRent + (appState.selectedFlat === 'ALL' ? genFlatRent : 0);
-
-      const maintDetailsList = stats.relevantExpenses.filter(e => e.category === 'Maintenance' || e.category === 'Other');
 
       let totalSharePct = 0;
       let totalPartnerPaid = 0;
@@ -2479,34 +3022,34 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
           <div style="background-color:#eef2f6;color:#1e293b;border-bottom:3px solid #1e3a5f;" class="rounded-2xl p-4 flex flex-wrap items-start justify-between gap-2">
             <div>
               <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#dcfce7] text-[#166534] text-[10px] font-extrabold tracking-widest uppercase">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#16a34a]"></span> OFFICIAL MONTHLY STATEMENT
+                <span class="w-1.5 h-1.5 rounded-full bg-[#16a34a]"></span> OFFICIAL FINANCIAL STATEMENT
               </div>
-              <h2 class="text-base sm:text-lg font-extrabold text-[#0f172a] mt-1.5">${t('মাসিক আয়-ব্যয় ও রুম ভাড়া হিসাব বিবরণী', 'Monthly Income-Expense & Room Rent Statement')}</h2>
+              <h2 class="text-base sm:text-lg font-extrabold text-[#0f172a] mt-1.5">${t('আয়-ব্যয় ও রুম ভাড়া হিসাব বিবরণী', 'Income-Expense & Room Rent Statement')}</h2>
               <div class="text-xs text-[#475569] mt-1">
-                ${t('রিপোর্টিং মাস:', 'Reporting Month:')} <strong class="text-[#0f172a]">${formatMonthTitle()}</strong> •
+                ${t('রিপোর্টিং সময়কাল:', 'Reporting Period:')} <strong class="text-[#0f172a]">${periodHeading}</strong> •
                 ${t('প্রস্তুতকারক:', 'Prepared By:')} <strong class="text-[#1e3a5f]">${preparer}</strong>
               </div>
             </div>
-            <span class="px-3 py-1 rounded-full bg-white border border-slate-300 text-[#1e293b] text-xs font-bold">${scopeLabel}</span>
+            <span class="px-3 py-1 rounded-full bg-white border border-slate-300 text-[#1e293b] text-xs font-bold">${scopeLabel} • ${shortPeriodLabel}</span>
           </div>
 
           <!-- ৪টি হালকা বর্ডারযুক্ত সারাংশ কার্ড -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <div class="p-3 rounded-2xl bg-white border border-slate-200">
               <div class="text-[11px] text-slate-500 font-semibold">${t('মোট নির্ধারিত ভাড়া', 'Total Target Rent')}</div>
-              <div class="text-base font-extrabold text-slate-900 mt-1">${toBnNum(stats.totalExpected)} AED</div>
+              <div class="text-base font-extrabold text-slate-900 mt-1">${toBnNum(totalExpected)} AED</div>
               <div class="text-[11px] text-emerald-700 font-bold mt-1">${t('আদায়ের হার:', 'Collection Rate:')} ${toBnNum(collectionRate)}%</div>
             </div>
 
             <div class="p-3 rounded-2xl bg-[#f0fdf4] border border-[#86efac]">
               <div class="text-[11px] text-emerald-800 font-semibold">${t('সর্বমোট আয়', 'Total Income')}</div>
-              <div class="text-base font-extrabold text-emerald-700 mt-1">${toBnNum(stats.totalCollected)} AED</div>
-              <div class="text-[11px] text-amber-700 font-bold mt-1">${t('চলতি বাকি:', 'Current Due:')} ${toBnNum(stats.totalDue)} AED</div>
+              <div class="text-base font-extrabold text-emerald-700 mt-1">${toBnNum(totalCollected)} AED</div>
+              <div class="text-[11px] text-amber-700 font-bold mt-1">${t('মোট বাকি:', 'Total Due:')} ${toBnNum(totalDue)} AED</div>
             </div>
 
             <div class="p-3 rounded-2xl bg-[#fef2f2] border border-[#fecaca]">
               <div class="text-[11px] text-rose-800 font-semibold">${t('সর্বমোট চূড়ান্ত ব্যয়', 'Total Final Expense')}</div>
-              <div class="text-base font-extrabold text-rose-700 mt-1">${toBnNum(stats.totalExpense)} AED</div>
+              <div class="text-base font-extrabold text-rose-700 mt-1">${toBnNum(totalExpense)} AED</div>
               <div class="text-[10px] text-slate-600 mt-1">${t('DEWA, ইন্টারনেট, মেইনটে. ও মূল ভাড়া', 'DEWA, Internet, Maint. & Main Rent')}</div>
             </div>
 
@@ -2521,7 +3064,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
           <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
               <h4 class="text-xs font-extrabold text-[#1e3a8a]">${t('১. ফ্ল্যাট অনুযায়ী আয় ও ব্যয়ের পূর্ণাঙ্গ হিসাব', '1. Complete Flat-wise Income & Expense Account')}</h4>
-              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">${formatMonthTitle()}</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">${shortPeriodLabel}</span>
             </div>
             <div class="overflow-x-auto border border-slate-300 rounded-xl">
               <table class="w-full text-[11px] border-collapse">
@@ -2544,7 +3087,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
                 </tbody>
                 <tfoot>
                   <tr class="bg-slate-100 font-extrabold border-t-2 border-slate-700 text-slate-900">
-                    <td class="py-2 px-2 whitespace-nowrap">${t('সর্বমোট', 'Total')} (${toBnNum(targetFlats.length)} ${t('ফ্ল্যাট', 'Flats')})</td>
+                    <td class="py-2 px-2 whitespace-nowrap">${t('সর্বমোট', 'Total')} (${toBnNum(aggList.length)} ${t('ফ্ল্যাট', 'Flats')})</td>
                     <td class="py-2 px-1.5 text-center">${toBnNum(sumRooms)}</td>
                     <td class="py-2 px-1.5 text-right">${toBnNum(sumExp)}</td>
                     <td class="py-2 px-1.5 text-right text-emerald-700">${toBnNum(sumPaid)}</td>
@@ -2559,7 +3102,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
               </table>
             </div>
             <div class="flex flex-wrap justify-between text-[11px] text-slate-600 px-1">
-              <span>* ${t('যৌথ ইন্টারনেট বিল:', 'Shared Internet Bill:')} <strong class="text-slate-800">${toBnNum(sharedInternet)} AED</strong></span>
+              <span>* ${t('যৌথ ইন্টারনেট বিল:', 'Shared Internet Bill:')} <strong class="text-slate-800">${toBnNum(internetExpense)} AED</strong></span>
               <span>* ${t('মোট ফেরতযোগ্য ডিপোজিট:', 'Total Refundable Deposit:')} <strong class="text-blue-700">${toBnNum(sumDep)} AED</strong></span>
             </div>
           </div>
@@ -2568,37 +3111,37 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
           <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
               <h4 class="text-xs font-extrabold text-[#1e3a8a]">${t('২. ব্যয়ের খাতওয়ারি ও মেইনটেন্যান্স বিবরণ', '2. Category-wise Expense & Maintenance Details')}</h4>
-              <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-xs font-bold text-rose-700">${t('মোট ব্যয়:', 'Total Expense:')} ${toBnNum(stats.totalExpense)} AED</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-xs font-bold text-rose-700">${t('মোট ব্যয়:', 'Total Expense:')} ${toBnNum(totalExpense)} AED</span>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div class="text-[11px] text-slate-500 font-medium">${t('মোট DEWA বিল', 'Total DEWA Bill')}</div>
-                <div class="font-extrabold text-slate-900 mt-0.5">${toBnNum(stats.dewaExpense)} AED</div>
+                <div class="font-extrabold text-slate-900 mt-0.5">${toBnNum(dewaExpense)} AED</div>
               </div>
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div class="text-[11px] text-slate-500 font-medium">${t('যৌথ ইন্টারনেট বিল', 'Shared Internet Bill')}</div>
-                <div class="font-extrabold text-slate-900 mt-0.5">${toBnNum(stats.internetExpense)} AED</div>
+                <div class="font-extrabold text-slate-900 mt-0.5">${toBnNum(internetExpense)} AED</div>
               </div>
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div class="text-[11px] text-slate-500 font-medium">${t('মোট মেইনটেন্যান্স', 'Total Maintenance')}</div>
-                <div class="font-extrabold text-slate-900 mt-0.5">${toBnNum(stats.maintExpense)} AED</div>
+                <div class="font-extrabold text-slate-900 mt-0.5">${toBnNum(maintExpense)} AED</div>
               </div>
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div class="text-[11px] text-slate-500 font-medium">${t('ফ্ল্যাটের মূল ভাড়া', 'Flats Main Rent')}</div>
-                <div class="font-extrabold text-slate-900 mt-0.5">${toBnNum(stats.flatRentExpense)} AED</div>
+                <div class="font-extrabold text-slate-900 mt-0.5">${toBnNum(flatRentExpense)} AED</div>
               </div>
             </div>
-            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 max-h-36 overflow-y-auto">
               ${maintDetailsList.length === 0
-                ? t('এই মাসে কোনো অতিরিক্ত মেইনটেন্যান্স খরচ নেই।', 'No additional maintenance expenses this month.')
-                : maintDetailsList.map(m => `<div class="flex justify-between py-0.5 border-b border-slate-200 last:border-b-0"><span>• ${m.desc} (${m.date})</span><strong class="text-slate-900">${toBnNum(m.amount)} AED</strong></div>`).join('')
+                ? t('নির্বাচিত সময়ে কোনো অতিরিক্ত মেইনটেন্যান্স খরচ নেই।', 'No additional maintenance expenses in selected period.')
+                : maintDetailsList.map(m => `<div class="flex justify-between py-0.5 border-b border-slate-200 last:border-b-0"><span>• ${m.desc} (${m.date} • ${m.monthLabel})</span><strong class="text-slate-900">${toBnNum(m.amount)} AED</strong></div>`).join('')
               }
             </div>
           </div>
 
-          <!-- ৩. মাসিক তুলনামূলক সারসংক্ষেপ -->
+          <!-- ৩. মাসভিত্তিক তুলনামূলক সারসংক্ষেপ -->
           <div class="bg-white rounded-2xl p-3 border border-slate-200 space-y-2">
-            <h4 class="text-xs font-extrabold text-[#1e3a8a]">${t('৩. মাসিক তুলনামূলক সারসংক্ষেপ (১ মাসের রিপোর্ট)', '3. Monthly Comparative Summary (1 Month Report)')}</h4>
+            <h4 class="text-xs font-extrabold text-[#1e3a8a]">${t('৩. মাসভিত্তিক তুলনামূলক সারসংক্ষেপ', '3. Month-by-Month Comparative Summary')} (${shortPeriodLabel})</h4>
             <div class="overflow-x-auto border border-slate-300 rounded-xl">
               <table class="w-full text-xs border-collapse">
                 <thead>
@@ -2611,14 +3154,17 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
                   </tr>
                 </thead>
                 <tbody>
-                  <tr class="font-bold text-slate-800">
-                    <td class="py-2 px-3">${formatMonthTitle()}</td>
-                    <td class="py-2 px-2 text-right">${toBnNum(stats.totalExpected)} AED</td>
-                    <td class="py-2 px-2 text-right text-emerald-700">${toBnNum(stats.totalCollected)} AED</td>
-                    <td class="py-2 px-2 text-right text-rose-700">${toBnNum(stats.totalExpense)} AED</td>
+                  ${monthlyCompRows.join('')}
+                </tbody>
+                <tfoot>
+                  <tr class="bg-slate-100 font-extrabold border-t-2 border-slate-700 text-slate-900">
+                    <td class="py-2 px-3">${t('সর্বমোট', 'Grand Total')}</td>
+                    <td class="py-2 px-2 text-right">${toBnNum(totalExpected)} AED</td>
+                    <td class="py-2 px-2 text-right text-emerald-700">${toBnNum(totalCollected)} AED</td>
+                    <td class="py-2 px-2 text-right text-rose-700">${toBnNum(totalExpense)} AED</td>
                     <td class="py-2 px-3 text-right ${netProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${toBnNum(netProfit)} AED</td>
                   </tr>
-                </tbody>
+                </tfoot>
               </table>
             </div>
           </div>
@@ -2668,19 +3214,21 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
           </div>
         </div>
       `;
-
-      document.getElementById('report-modal').classList.remove('hidden');
     }
 
     function exportReportCSV() {
       if (appState.role !== 'admin') return;
-      const mData = ensureCurrentMonth();
-      const targetFlats = appState.selectedFlat === 'ALL'
-        ? mData.flats
-        : mData.flats.filter(f => f.id === appState.selectedFlat);
+      const selectedKeys = arSelectedMonthKeys.length > 0 ? arSelectedMonthKeys : [getMonthKey()];
+      const currentFlats = ensureCurrentMonth().flats;
+      const targetFlatIds = appState.selectedFlat === 'ALL'
+        ? currentFlats.map(f => f.id)
+        : [appState.selectedFlat];
 
-      const maxRooms = Math.max(13, ...targetFlats.map(f => f.rooms.length));
-      const monthTitle = `${EN_MONTHS[appState.currentMonth].toUpperCase()} ${appState.currentYear}`;
+      const maxRooms = Math.max(13, ...currentFlats.map(f => (f.rooms || []).length));
+      const periodTitle = selectedKeys.map(k => {
+        const parts = k.split('-');
+        return `${EN_MONTHS[(Number(parts[1]) || 1) - 1].toUpperCase()} ${parts[0]}`;
+      }).join(' + ');
 
       const roomHeaders = [];
       for (let i = 1; i <= maxRooms; i++) {
@@ -2688,7 +3236,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       }
 
       const rows = [
-        [`MONTH: ${monthTitle}`],
+        [`PERIOD: ${periodTitle}`],
         [
           'Flat',
           ...roomHeaders,
@@ -2715,30 +3263,45 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       let grandDue = 0;
       let grandDeposit = 0;
 
-      targetFlats.forEach(f => {
-        const roomVals = new Array(maxRooms).fill('');
+      targetFlatIds.forEach(fid => {
+        const refFlat = currentFlats.find(x => x.id === fid) || { id: fid, nameEn: `Flat ${fid}` };
+        const roomVals = new Array(maxRooms).fill(0);
         let flatCollected = 0;
         let flatDue = 0;
         let flatDeposit = 0;
+        let fUtility = 0;
+        let fInternet = 0;
+        let fOthers = 0;
+        let fMainRent = 0;
 
-        f.rooms.forEach((r, idx) => {
-          const paid = Number(r.paidRent) || 0;
-          const exp = Number(r.expectedRent) || 0;
-          const dep = Number(r.depositAmount) || 0;
-          const prevDue = Number(r.prevDue) || 0;
+        selectedKeys.forEach(mKey => {
+          const mObj = appState.months[mKey] || buildDefaultMonthData(mKey, appState.flatDefs);
+          const f = (mObj.flats || []).find(x => x.id === fid);
+          if (f) {
+            (f.rooms || []).forEach((r, idx) => {
+              const paid = Number(r.paidRent) || 0;
+              const exp = Number(r.expectedRent) || 0;
+              const dep = Number(r.depositAmount) || 0;
+              const prevDue = Number(r.prevDue) || 0;
 
-          roomVals[idx] = paid;
-          roomColTotals[idx] += paid;
-          flatCollected += paid;
-          flatDue += Math.max(0, exp - paid) + prevDue;
-          flatDeposit += dep;
+              if (idx < maxRooms) {
+                roomVals[idx] += paid;
+                roomColTotals[idx] += paid;
+              }
+              flatCollected += paid;
+              flatDue += Math.max(0, exp - paid) + prevDue;
+              if (mKey === selectedKeys[0]) {
+                flatDeposit += dep;
+              }
+            });
+          }
+
+          const fExpenses = (mObj.expenses || []).filter(e => e.flatId === fid);
+          fUtility += fExpenses.filter(e => e.category === 'DEWA').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          fInternet += fExpenses.filter(e => e.category === 'Internet').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          fOthers += fExpenses.filter(e => e.category === 'Maintenance' || e.category === 'Other').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          fMainRent += fExpenses.filter(e => e.category === 'FlatRent').reduce((s, e) => s + (Number(e.amount) || 0), 0);
         });
-
-        const fExpenses = mData.expenses.filter(e => e.flatId === f.id);
-        const fUtility = fExpenses.filter(e => e.category === 'DEWA').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const fInternet = fExpenses.filter(e => e.category === 'Internet').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const fOthers = fExpenses.filter(e => e.category === 'Maintenance' || e.category === 'Other').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const fMainRent = fExpenses.filter(e => e.category === 'FlatRent').reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
         const flatTotalExp = fUtility + fInternet + fOthers + fMainRent;
         const flatNet = flatCollected - flatTotalExp;
@@ -2754,7 +3317,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
         grandDeposit += flatDeposit;
 
         rows.push([
-          f.nameEn || `Flat ${f.id}`,
+          refFlat.nameEn || `Flat ${fid}`,
           ...roomVals,
           flatCollected,
           fUtility,
@@ -2769,11 +3332,15 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       });
 
       if (appState.selectedFlat === 'ALL') {
-        const genExpenses = mData.expenses.filter(e => e.flatId === 'ALL');
-        const gUtility = genExpenses.filter(e => e.category === 'DEWA').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const gInternet = genExpenses.filter(e => e.category === 'Internet').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const gOthers = genExpenses.filter(e => e.category === 'Maintenance' || e.category === 'Other').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const gMainRent = genExpenses.filter(e => e.category === 'FlatRent').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        let gUtility = 0, gInternet = 0, gOthers = 0, gMainRent = 0;
+        selectedKeys.forEach(mKey => {
+          const mObj = appState.months[mKey] || buildDefaultMonthData(mKey, appState.flatDefs);
+          const genExpenses = (mObj.expenses || []).filter(e => e.flatId === 'ALL');
+          gUtility += genExpenses.filter(e => e.category === 'DEWA').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          gInternet += genExpenses.filter(e => e.category === 'Internet').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          gOthers += genExpenses.filter(e => e.category === 'Maintenance' || e.category === 'Other').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          gMainRent += genExpenses.filter(e => e.category === 'FlatRent').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        });
         const gTotalExp = gUtility + gInternet + gOthers + gMainRent;
 
         if (gTotalExp > 0) {
@@ -2814,7 +3381,14 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
         grandDeposit
       ]);
 
-      const totalHandedOver = mData.handovers.reduce((s, h) => s + (Number(h.amount) || 0), 0);
+      let totalHandedOver = 0;
+      selectedKeys.forEach(mKey => {
+        const mObj = appState.months[mKey];
+        if (mObj) {
+          totalHandedOver += (mObj.handovers || []).reduce((s, h) => s + (Number(h.amount) || 0), 0);
+        }
+      });
+
       rows.push([]);
       rows.push(['SUMMARY & SETTLEMENT']);
       rows.push(['Total Rent Collected', grandRentCollected]);
@@ -2835,7 +3409,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `RRE_Excel_Sheet_${getMonthKey()}.csv`;
+      a.download = `RRE_Excel_Sheet_${selectedKeys.join('_')}.csv`;
       a.click();
     }
 
