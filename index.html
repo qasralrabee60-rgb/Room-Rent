@@ -166,7 +166,7 @@
             <div class="flex items-center gap-1.5">
               <h1 class="text-lg font-extrabold text-[#18221c]" id="auth-title">RRE হিসাব</h1>
               <span id="auth-cloud-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e3f6ea] text-[#1c6b3f] text-[10px] font-bold">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#1f9d55]"></span> <span id="auth-cloud-text">Sync</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-[#1f9d55]"></span> <span id="auth-cloud-text">Live</span>
               </span>
             </div>
             <p class="text-xs text-[#69756e]" id="auth-subtitle">রুম ভাড়া ও খরচ ব্যবস্থাপনা</p>
@@ -210,23 +210,6 @@
         <button type="submit" id="btn-auth-login-submit" class="w-full py-3 rounded-2xl bg-[#1c5e3a] text-white text-sm font-bold shadow">
           লগইন করুন
         </button>
-
-        <!-- নতুন ডিভাইস সিঙ্ক লিংক সংযোগ অপশন -->
-        <div class="pt-1 text-center">
-          <button type="button" onclick="toggleAuthCloudBox()" id="btn-auth-cloud-link" class="text-[11px] font-semibold text-[#285ea8] underline">
-            ☁️ অন্য ডিভাইসের সাথে সিঙ্ক / ক্লাউড লিংক সেট করুন
-          </button>
-          <div id="auth-cloud-box" class="hidden mt-2.5 p-3 rounded-2xl bg-[#eef4fb] border border-[#c8dbf8] text-left space-y-2">
-            <div id="lbl-auth-cloud-desc" class="text-[11px] text-[#285ea8] font-semibold">
-              আপনার Firebase Realtime Database URL এবং Sync Room ID দিন যাতে সব ডিভাইসে একই পিন ও ডেটা চলে:
-            </div>
-            <input type="url" id="inp-auth-fb-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-blue-200 text-xs" />
-            <div class="flex gap-1.5">
-              <input type="text" id="inp-auth-room-id" placeholder="Sync ID (যেমন: rre_dubai_main)" class="flex-1 px-2.5 py-1.5 rounded-xl bg-white border border-blue-200 text-xs font-bold" />
-              <button type="button" onclick="saveCloudConfigFromAuth()" id="btn-auth-cloud-save" class="px-3 py-1.5 rounded-xl bg-[#285ea8] text-white text-xs font-bold">সিঙ্ক করুন</button>
-            </div>
-          </div>
-        </div>
       </form>
 
       <!-- কালেক্টর নিবন্ধন ফর্ম -->
@@ -267,7 +250,7 @@
           <div class="flex items-center gap-1.5">
             <h1 class="text-base font-bold text-[#18221c] leading-none">RRE</h1>
             <span id="live-status-pill" onclick="syncNowManual()" title="Click to Sync Now" class="cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e3f6ea] text-[#1c6b3f] text-[11px] font-semibold">
-              <span id="live-status-dot" class="w-1.5 h-1.5 rounded-full bg-[#1f9d55]"></span>
+              <span id="live-status-dot" class="w-1.5 h-1.5 rounded-full bg-[#1f9d55] animate-pulse"></span>
               <span id="live-status-label">Live</span>
             </span>
           </div>
@@ -786,14 +769,14 @@
       <div class="p-3 rounded-2xl bg-[#e4f1e9]/70 border border-[#1c5e3a]/25 space-y-2">
         <div class="flex items-center justify-between">
           <div id="lbl-cloud-sync-title" class="text-xs font-extrabold text-[#1c5e3a]">☁️ রিয়েল-টাইম ক্লাউড সিঙ্ক (সব ডিভাইসের জন্য)</div>
-          <span id="cloud-conn-badge" class="px-2 py-0.5 rounded-full bg-white text-[10px] font-bold text-[#1c5e3a]">Local Mode</span>
+          <span id="cloud-conn-badge" class="px-2 py-0.5 rounded-full bg-white text-[10px] font-bold text-[#1c5e3a]">Connected</span>
         </div>
         <p id="lbl-cloud-sync-hint" class="text-[11px] text-[#4a5a50] leading-snug">
-          সব ডিভাইসে একই অ্যাডমিন পিন ও তাৎক্ষণিক লাইভ আপডেট পেতে আপনার Firebase Realtime Database URL এবং Sync ID বসিয়ে কানেক্ট করুন।
+          আপনার প্রজেক্ট (room-rent-and-expence) স্বয়ংক্রিয়ভাবে যুক্ত আছে। সব ডিভাইসে একই পিন ও তাৎক্ষণিক লাইভ আপডেট কাজ করবে।
         </p>
-        <input type="url" id="inp-set-fb-url" placeholder="https://your-project-default-rtdb.firebaseio.com" class="w-full px-3 py-2 rounded-xl bg-white border border-black/10 text-xs" />
+        <input type="url" id="inp-set-fb-url" placeholder="https://room-rent-and-expence-default-rtdb.firebaseio.com" class="w-full px-3 py-2 rounded-xl bg-white border border-black/10 text-xs" />
         <div class="flex gap-1.5">
-          <input type="text" id="inp-set-room-id" placeholder="Sync ID (যেমন: rre_dubai_main)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-black/10 text-xs font-bold" />
+          <input type="text" id="inp-set-room-id" placeholder="Sync ID (যেমন: rre_main_ledger)" class="flex-1 px-3 py-2 rounded-xl bg-white border border-black/10 text-xs font-bold" />
           <button type="button" onclick="saveCloudConfigFromSettings()" id="btn-set-cloud-connect" class="px-3.5 py-2 rounded-xl bg-[#1c5e3a] text-white text-xs font-bold shrink-0">কানেক্ট ও সিঙ্ক</button>
         </div>
       </div>
@@ -874,12 +857,15 @@
     const STORAGE_KEY = 'RRE_KALPURUSH_RENT_APP_V1';
     const CLOUD_CFG_KEY = 'RRE_CLOUD_SYNC_CONFIG_V1';
 
-    // ডিফল্ট ক্লাউড সিঙ্ক কনফিগারেশন (নিজস্ব Firebase URL দিলে তা সব ডিভাইসে একসাথে সিঙ্ক হবে)
+    // আপনার Firebase প্রজেক্ট (room-rent-and-expence) স্থায়ীভাবে যুক্ত করা হলো
+    const DEFAULT_FIREBASE_URL = 'https://room-rent-and-expence-default-rtdb.firebaseio.com';
+    const DEFAULT_SYNC_ROOM = 'rre_main_ledger';
+
     let cloudConfig = {
-      firebaseUrl: '',
-      roomId: 'rre_main_ledger'
+      firebaseUrl: DEFAULT_FIREBASE_URL,
+      roomId: DEFAULT_SYNC_ROOM
     };
-    let cloudSyncStatus = 'local'; // 'local' | 'syncing' | 'connected' | 'error'
+    let cloudSyncStatus = 'syncing'; // 'local' | 'syncing' | 'connected' | 'error'
     let cloudPollTimer = null;
     let lastSyncedStamp = 0;
 
@@ -966,7 +952,7 @@
 
     let appState = {
       lang: 'bn',
-      isAuthenticated: true,
+      isAuthenticated: false,
       role: 'collector',
       adminPin: '1234',
       pinCustomized: false,
@@ -993,10 +979,8 @@
 
     function isAdminPinValid(rawInput) {
       const clean = normalizeDigits(rawInput);
+      if (!clean) return false;
       const saved = normalizeDigits(appState.adminPin || '1234');
-      if (!appState.pinCustomized) {
-        return clean === saved || clean === '1234';
-      }
       return clean === saved;
     }
 
@@ -1027,12 +1011,10 @@
         const paramRoom = urlParams.get('room');
         const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
         cloudConfig = {
-          firebaseUrl: (paramFb || saved.firebaseUrl || '').replace(/\/+$/, ''),
-          roomId: (paramRoom || saved.roomId || 'rre_main_ledger').replace(/[^a-zA-Z0-9_-]/g, '_')
+          firebaseUrl: (paramFb || saved.firebaseUrl || DEFAULT_FIREBASE_URL).replace(/\/+$/, ''),
+          roomId: (paramRoom || saved.roomId || DEFAULT_SYNC_ROOM).replace(/[^a-zA-Z0-9_-]/g, '_')
         };
-        if (paramFb) {
-          localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
-        }
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
       } catch (e) {
         console.error('Cloud config load error:', e);
       }
@@ -1040,9 +1022,8 @@
 
     function getCloudEndpoint() {
       if (!cloudConfig.firebaseUrl) return null;
-      const base = cloudConfig.firebaseUrl.replace(/\/+$/, '');
-      const room = cloudConfig.roomId || 'rre_main_ledger';
-      return `${base}/rre_apps/${room}.json`;
+      const room = cloudConfig.roomId || DEFAULT_SYNC_ROOM;
+      return `${cloudConfig.firebaseUrl}/rre_ledgers/${room}.json`;
     }
 
     function getSharedPayload() {
@@ -1050,12 +1031,29 @@
         adminPin: appState.adminPin,
         pinCustomized: !!appState.pinCustomized,
         hideDepositForCollector: !!appState.hideDepositForCollector,
-        collectors: appState.collectors,
         collectorAccounts: appState.collectorAccounts,
         partners: appState.partners,
         flatDefs: appState.flatDefs,
         months: appState.months,
         updatedAt: appState.updatedAt || Date.now()
+      };
+    }
+
+    function normalizeMonthObj(mKey, rawMonth) {
+      const base = buildDefaultMonthData(mKey, appState.flatDefs);
+      if (!rawMonth || typeof rawMonth !== 'object') return base;
+      const flats = Array.isArray(rawMonth.flats) && rawMonth.flats.length > 0 ? rawMonth.flats : base.flats;
+      flats.forEach(f => {
+        if (!Array.isArray(f.rooms)) f.rooms = [];
+        f.rooms.forEach(r => {
+          if (!Array.isArray(r.payments)) r.payments = [];
+        });
+      });
+      return {
+        monthKey: mKey,
+        flats,
+        expenses: Array.isArray(rawMonth.expenses) ? rawMonth.expenses : [],
+        handovers: Array.isArray(rawMonth.handovers) ? rawMonth.handovers : []
       };
     }
 
@@ -1077,7 +1075,11 @@
         appState.flatDefs = remote.flatDefs;
       }
       if (remote.months && typeof remote.months === 'object') {
-        appState.months = remote.months;
+        const sanitizedMonths = {};
+        Object.keys(remote.months).forEach(k => {
+          sanitizedMonths[k] = normalizeMonthObj(k, remote.months[k]);
+        });
+        appState.months = sanitizedMonths;
       }
 
       appState.updatedAt = rStamp;
@@ -1104,11 +1106,46 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
+        if (res.status === 404) {
+          cloudSyncStatus = 'not_found';
+          updateLiveBadgeUI();
+          return;
+        }
         if (!res.ok) throw new Error('HTTP ' + res.status);
         lastSyncedStamp = payload.updatedAt;
         cloudSyncStatus = 'connected';
       } catch (err) {
-        console.error('Cloud push failed:', err);
+        cloudSyncStatus = 'error';
+      }
+      updateLiveBadgeUI();
+    }
+
+    async function pullFromCloud(forcePushIfEmpty = false) {
+      const endpoint = getCloudEndpoint();
+      if (!endpoint) {
+        cloudSyncStatus = 'local';
+        updateLiveBadgeUI();
+        return;
+      }
+      try {
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (res.status === 404) {
+          cloudSyncStatus = 'not_found';
+          updateLiveBadgeUI();
+          return;
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const remote = await res.json();
+        cloudSyncStatus = 'connected';
+        if (remote && remote.updatedAt) {
+          const changed = applyCloudPayload(remote);
+          if (changed) {
+            renderAll();
+          }
+        } else if (forcePushIfEmpty) {
+          await pushToCloud();
+        }
+      } catch (err) {
         cloudSyncStatus = 'error';
       }
       updateLiveBadgeUI();
@@ -1173,19 +1210,19 @@
       if (cloudSyncStatus === 'connected') {
         pill.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e3f6ea] text-[#1c6b3f] text-[11px] font-semibold';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-[#1f9d55] animate-pulse';
-        lbl.textContent = 'Live Sync';
-        if (authBadge) authBadge.textContent = 'Live Sync';
+        lbl.textContent = 'Live';
+        if (authBadge) authBadge.textContent = 'Live';
         if (setBadge) setBadge.textContent = '✅ Connected';
       } else if (cloudSyncStatus === 'syncing') {
         pill.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#eef4fb] text-[#285ea8] text-[11px] font-semibold';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-[#285ea8] animate-ping';
         lbl.textContent = 'Syncing...';
         if (setBadge) setBadge.textContent = '🔄 Syncing...';
-      } else if (cloudSyncStatus === 'error') {
+      } else if (cloudSyncStatus === 'error' || cloudSyncStatus === 'not_found') {
         pill.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fdeaea] text-[#b83232] text-[11px] font-semibold';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-[#b83232]';
-        lbl.textContent = 'Sync Error';
-        if (setBadge) setBadge.textContent = '⚠️ Sync Error';
+        lbl.textContent = cloudSyncStatus === 'not_found' ? 'DB Setup' : 'Offline';
+        if (setBadge) setBadge.textContent = '⚠️ Enable Realtime DB';
       } else {
         pill.className = 'cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fcf2d6] text-[#a87914] text-[11px] font-semibold';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-[#a87914]';
@@ -1195,32 +1232,9 @@
       }
     }
 
-    function toggleAuthCloudBox() {
-      const box = document.getElementById('auth-cloud-box');
-      box.classList.toggle('hidden');
-      document.getElementById('inp-auth-fb-url').value = cloudConfig.firebaseUrl || '';
-      document.getElementById('inp-auth-room-id').value = cloudConfig.roomId || 'rre_main_ledger';
-    }
-
-    async function saveCloudConfigFromAuth() {
-      const url = document.getElementById('inp-auth-fb-url').value.trim().replace(/\/+$/, '');
-      const room = (document.getElementById('inp-auth-room-id').value.trim() || 'rre_main_ledger').replace(/[^a-zA-Z0-9_-]/g, '_');
-      if (!url || !url.startsWith('https://')) {
-        alert(t('সঠিক Firebase Realtime Database URL দিন (https://...)', 'Enter valid Firebase Realtime Database URL (https://...)'));
-        return;
-      }
-      cloudConfig = { firebaseUrl: url, roomId: room };
-      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
-      lastSyncedStamp = 0;
-      await pullFromCloud(false);
-      startCloudAutoSync();
-      populateAuthCollectors();
-      alert(t('✅ ক্লাউড সিঙ্ক যুক্ত হয়েছে! এখন আপনার নতুন অ্যাডমিন পাসওয়ার্ড দিয়ে লগইন করুন।', '✅ Cloud Sync connected! Now log in with your updated Admin PIN.'));
-    }
-
     async function saveCloudConfigFromSettings() {
       const url = document.getElementById('inp-set-fb-url').value.trim().replace(/\/+$/, '');
-      const room = (document.getElementById('inp-set-room-id').value.trim() || 'rre_main_ledger').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const room = (document.getElementById('inp-set-room-id').value.trim() || DEFAULT_SYNC_ROOM).replace(/[^a-zA-Z0-9_-]/g, '_');
       if (!url || !url.startsWith('https://')) {
         alert(t('সঠিক Firebase Realtime Database URL দিন (https://...)', 'Enter valid Firebase Realtime Database URL (https://...)'));
         return;
@@ -1231,7 +1245,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       await pushToCloud();
       startCloudAutoSync();
-      alert(t('✅ ক্লাউড লাইভ সিঙ্ক চালু হয়েছে! অন্য ডিভাইসেও এই URL ও Sync ID দিলে সাথে সাথে সব আপডেট ও নতুন পাসওয়ার্ড কাজ করবে।', '✅ Cloud Live Sync enabled! Enter this URL & Sync ID on other devices for instant sync & shared Admin PIN.'));
+      alert(t('✅ ক্লাউড লাইভ সিঙ্ক চালু হয়েছে! সব ডিভাইসে সাথে সাথে আপডেট ও নতুন পাসওয়ার্ড কাজ করবে।', '✅ Cloud Live Sync enabled! All devices will sync instantly & share your Admin PIN.'));
     }
 
     function loadState() {
@@ -1284,6 +1298,8 @@
       if (!appState.months[key]) {
         appState.months[key] = buildDefaultMonthData(key, appState.flatDefs);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } else {
+        appState.months[key] = normalizeMonthObj(key, appState.months[key]);
       }
       return appState.months[key];
     }
@@ -1509,7 +1525,7 @@
 
     // ================= হিসাব ও রেন্ডারিং =================
     function calculateStatsForMonth(mKey) {
-      const mData = appState.months[mKey] || buildDefaultMonthData(mKey, appState.flatDefs);
+      const mData = normalizeMonthObj(mKey, appState.months[mKey]);
       const targetFlats = appState.selectedFlat === 'ALL'
         ? (mData.flats || [])
         : (mData.flats || []).filter(f => f.id === appState.selectedFlat);
@@ -1590,9 +1606,6 @@
       document.getElementById('lbl-auth-col-pick').textContent = t('অনুমোদিত কালেক্টর বাছুন', 'Select Approved Collector');
       document.getElementById('lbl-auth-pin').textContent = t('পিন / পাসওয়ার্ড', 'PIN / Password');
       document.getElementById('btn-auth-login-submit').textContent = t('লগইন করুন', 'Login Now');
-      document.getElementById('btn-auth-cloud-link').textContent = t('☁️ অন্য ডিভাইসের সাথে সিঙ্ক / ক্লাউড লিংক সেট করুন', '☁️ Sync with Another Device / Set Cloud Link');
-      document.getElementById('lbl-auth-cloud-desc').textContent = t('আপনার Firebase Realtime Database URL এবং Sync ID দিন যাতে সব ডিভাইসে একই পিন ও ডেটা চলে:', 'Enter your Firebase Realtime Database URL & Sync ID so all devices share the same PIN & live data:');
-      document.getElementById('btn-auth-cloud-save').textContent = t('সিঙ্ক করুন', 'Connect');
 
       document.getElementById('lbl-reg-name').textContent = t('কালেক্টরের পূর্ণ নাম', 'Collector Full Name');
       document.getElementById('reg-col-name').placeholder = t('যেমন: কামরুল হাসান', 'e.g., Kamrul Hasan');
@@ -1727,7 +1740,7 @@
 
       document.getElementById('lbl-set-title').textContent = t('অ্যাডমিন সেটিংস', 'Admin Settings');
       document.getElementById('lbl-cloud-sync-title').textContent = t('☁️ রিয়েল-টাইম ক্লাউড সিঙ্ক (সব ডিভাইসের জন্য)', '☁️ Real-time Cloud Sync (All Devices)');
-      document.getElementById('lbl-cloud-sync-hint').textContent = t('সব ডিভাইসে একই অ্যাডমিন পিন ও তাৎক্ষণিক লাইভ আপডেট পেতে আপনার Firebase Realtime Database URL এবং Sync ID বসিয়ে কানেক্ট করুন।', 'Connect your Firebase Realtime Database URL & Sync ID so all devices sync instantly and share your updated Admin PIN.');
+      document.getElementById('lbl-cloud-sync-hint').textContent = t('আপনার প্রজেক্ট (room-rent-and-expence) স্বয়ংক্রিয়ভাবে যুক্ত আছে। সব ডিভাইসে একই পিন ও তাৎক্ষণিক লাইভ আপডেট কাজ করবে।', 'Your project (room-rent-and-expence) is permanently linked. All devices share your PIN & live updates automatically.');
       document.getElementById('btn-set-cloud-connect').textContent = t('কানেক্ট ও সিঙ্ক', 'Connect & Sync');
       document.getElementById('lbl-col-approve-title').textContent = t('👥 কালেক্টর তালিকা ও অনুমোদন', '👥 Collector List & Approval');
       document.getElementById('lbl-hide-dep-title').textContent = t('কালেক্টরের কাছে ডিপোজিট গোপন', 'Hide Deposit from Collector');
@@ -1864,291 +1877,246 @@
       const container = document.getElementById('flats-container');
       const isCollectorLocked = appState.role === 'collector' && appState.hideDepositForCollector;
 
-      // সব ফ্ল্যাট সিলেক্ট থাকলে ফ্ল্যাট কার্ড দেখাবে (ডেস্কটপে ২ কলাম গ্রিড)
-      if (appState.selectedFlat === 'ALL') {
-        container.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">` + mData.flats.map(flat => {
-          let fExp = 0;
-          let fPaid = 0;
-          flat.rooms.forEach(r => {
-            fExp += Number(r.expectedRent) || 0;
-            fPaid += Number(r.paidRent) || 0;
-          });
+      const flatsToRender = appState.selectedFlat === 'ALL'
+        ? mData.flats
+        : mData.flats.filter(f => f.id === appState.selectedFlat);
 
-          const flatTitle = getFlatDisplayName(flat);
-          const roomBadge = appState.lang === 'en'
-            ? `${flat.rooms.length} Rooms`
-            : `${toBnNum(flat.rooms.length)} রুম`;
+      let hasNotice = false;
 
-          const headerRight = isCollectorLocked
-            ? `🔒 •••`
-            : `${toBnNum(fPaid)} / ${toBnNum(fExp)} AED`;
+      container.innerHTML = flatsToRender.map(flat => {
+        let paidRoomsCount = 0;
+        let flatCollected = 0;
+        let flatExpected = 0;
+
+        flat.rooms.forEach(r => {
+          const exp = Number(r.expectedRent) || 0;
+          const paid = Number(r.paidRent) || 0;
+          flatExpected += exp;
+          flatCollected += paid;
+          if (exp > 0 && paid >= exp) paidRoomsCount++;
+          if ((r.vacateNotice && r.vacateNotice.active) || (r.bookingNotice && r.bookingNotice.active)) hasNotice = true;
+        });
+
+        const roomsHtml = flat.rooms.map(room => {
+          const exp = Number(room.expectedRent) || 0;
+          const paid = Number(room.paidRent) || 0;
+          const curDue = Math.max(0, exp - paid);
+          const isExpanded = !!appState.expandedRooms[room.id];
+
+          let statusBadge = '';
+          if (exp === 0 && paid === 0) {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-[#eaede8] text-[#69756e] text-[11px] font-semibold">${t('খালি / সেট নেই', 'Vacant')}</span>`;
+          } else if (paid >= exp) {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-[#e4f1e9] text-[#1c5e3a] text-[11px] font-semibold">${t('পরিশোধিত', 'Paid')}</span>`;
+          } else if (paid > 0) {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-[#fcf2d6] text-[#a87914] text-[11px] font-semibold">${t('আংশিক', 'Partial')}</span>`;
+          } else {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-full bg-[#fdeaea] text-[#b83232] text-[11px] font-semibold">${t('বকেয়া', 'Due')}</span>`;
+          }
+
+          const noticePills = [];
+          if (room.vacateNotice && room.vacateNotice.active) {
+            noticePills.push(`<span class="px-2 py-0.5 rounded-full bg-[#fdeaea] text-[#b83232] text-[10px] font-bold">🚪 ${t('খালি হবে', 'Vacating')}</span>`);
+          }
+          if (room.bookingNotice && room.bookingNotice.active) {
+            noticePills.push(`<span class="px-2 py-0.5 rounded-full bg-[#fcf2d6] text-[#a87914] text-[10px] font-bold">📅 ${t('বুকড', 'Booked')}</span>`);
+          }
 
           return `
-            <div onclick="selectFlatTab('${flat.id}')" class="soft-card p-4 cursor-pointer active:scale-[0.99] transition-transform flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <h3 class="text-[18px] font-bold text-[#18221c]">${flatTitle}</h3>
-                <span class="px-2.5 py-0.5 rounded-full bg-[#eaede8] text-xs font-semibold text-[#5a665f]">${roomBadge}</span>
+            <div class="rounded-2xl border border-black/5 bg-[#fafbf9] p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div onclick="openRentModal('${flat.id}', '${room.id}')" class="flex-1 min-w-0 cursor-pointer">
+                  <div class="flex items-center flex-wrap gap-1.5">
+                    <span class="text-sm font-bold text-[#18221c]">${getRoomDisplayName(room)}</span>
+                    ${statusBadge}
+                    ${noticePills.join('')}
+                  </div>
+                  <div class="text-xs text-[#69756e] mt-0.5">
+                    ${isCollectorLocked
+                      ? `<span>🔒 ${t('গোপনীয়', 'Private')}</span>`
+                      : `<span>${t('ভাড়া:', 'Rent:')} <strong class="text-[#18221c]">${toBnNum(exp)}</strong></span> • <span>${t('জমা:', 'Paid:')} <strong class="text-[#1c5e3a]">${toBnNum(paid)}</strong></span>${curDue > 0 ? ` • <span class="text-[#b83232] font-bold">${t('বাকি:', 'Due:')} ${toBnNum(curDue)}</span>` : ''}`
+                    }
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="openRentModal('${flat.id}', '${room.id}')" class="pill-btn px-3 py-1.5 rounded-full bg-[#1c5e3a] text-white text-xs font-bold">
+                    + ${t('জমা', 'Pay')}
+                  </button>
+                  <button type="button" onclick="toggleRoomDetails('${room.id}')" class="w-7 h-7 rounded-full bg-[#eaede8] flex items-center justify-center text-xs font-bold text-[#4a5a50]">
+                    ${isExpanded ? '▴' : '▾'}
+                  </button>
+                </div>
               </div>
-              <div class="flex items-center gap-2">
-                <div class="text-sm font-bold text-[#2f3b34]">${headerRight}</div>
-                <span class="px-2.5 py-1 rounded-full bg-[#e4f1e9] text-[#1c5e3a] text-xs font-bold">
-                  ${t('রুম দেখুন ▸', 'Rooms ▸')}
-                </span>
-              </div>
+
+              ${isExpanded ? `
+                <div class="pt-2 border-t border-black/5 text-xs text-[#4a5a50] space-y-1">
+                  <div class="flex justify-between">
+                    <span>${t('ডিপোজিট:', 'Deposit:')}</span>
+                    <span class="font-bold">${isCollectorLocked ? '•••' : `${toBnNum(room.depositAmount || 0)} AED`}</span>
+                  </div>
+                  ${room.tenantPhone ? `<div class="flex justify-between"><span>${t('মোবাইল:', 'Mobile:')}</span><span class="font-semibold">${room.tenantPhone}</span></div>` : ''}
+                  ${room.tenantNote ? `<div class="flex justify-between"><span>${t('নোট:', 'Note:')}</span><span class="text-[#285ea8] font-semibold">${room.tenantNote}</span></div>` : ''}
+                  ${room.bookingNotice && room.bookingNotice.active ? `<div class="text-[#a87914] font-semibold">📅 ${t('বুকিং:', 'Booking:')} ${room.bookingNotice.name || ''} (${room.bookingNotice.moveInDate || ''})</div>` : ''}
+                  ${room.vacateNotice && room.vacateNotice.active ? `<div class="text-[#b83232] font-semibold">🚪 ${t('খালি হবে:', 'Vacating:')} ${room.vacateNotice.date || ''} ${room.vacateNotice.note ? '- ' + room.vacateNotice.note : ''}</div>` : ''}
+                </div>
+              ` : ''}
             </div>
           `;
-        }).join('') + `</div>`;
-        return;
-      }
-
-      // নির্দিষ্ট ফ্ল্যাটে গেলে ওই ফ্ল্যাটের সব রুমের তালিকা দেখাবে (ডেস্কটপে ২ কলাম গ্রিড)
-      const flat = mData.flats.find(f => f.id === appState.selectedFlat);
-      if (!flat) return;
-
-      let fExp = 0;
-      let fPaid = 0;
-      flat.rooms.forEach(r => {
-        fExp += Number(r.expectedRent) || 0;
-        fPaid += Number(r.paidRent) || 0;
-      });
-
-      const fMaint = mData.expenses
-        .filter(e => e.flatId === flat.id && (e.category === 'Maintenance' || e.category === 'Other'))
-        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
-
-      const flatTitle = getFlatDisplayName(flat);
-      const roomBadge = appState.lang === 'en'
-        ? `${flat.rooms.length} Rooms`
-        : `${toBnNum(flat.rooms.length)} রুম`;
-
-      const headerRight = isCollectorLocked
-        ? `🔒 •••`
-        : `${toBnNum(fPaid)} / ${toBnNum(fExp)} AED`;
-
-      const roomsHtml = flat.rooms.map(room => {
-        const exp = Number(room.expectedRent) || 0;
-        const paid = Number(room.paidRent) || 0;
-        const dep = Number(room.depositAmount) || 0;
-        const due = Math.max(0, exp - paid) + (Number(room.prevDue) || 0);
-        const isExpanded = !!appState.expandedRooms[room.id];
-
-        const roomTitle = getRoomDisplayName(room);
-        const hasVacate = room.vacateNotice && room.vacateNotice.active;
-        const hasBooking = room.bookingNotice && room.bookingNotice.active;
-
-        let subLineHtml = '';
-        if (isCollectorLocked) {
-          subLineHtml = `
-            <button type="button" onclick="toggleRoomDetails('${room.id}')" class="mt-1 inline-flex items-center gap-1 text-[13px] text-[#69756e]">
-              <span>🔒</span>
-              <span>${t('ভাড়া, জমা ও ডিপোজিট গোপন', 'Rent, paid & deposit hidden')}</span>
-              <span class="text-[#1c5e3a] font-semibold underline ml-0.5">${t('বিবরণ ▸', 'Details ▸')}</span>
-            </button>
-          `;
-        } else if (!isExpanded) {
-          subLineHtml = `
-            <button type="button" onclick="toggleRoomDetails('${room.id}')" class="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-[#1c5e3a]">
-              <span>${t('বিবরণ ▸', 'Details ▸')}</span>
-              ${due > 0 ? `<span class="ml-1.5 px-2 py-0.2 rounded-full bg-[#fcf2d6] text-[#a87914] text-[11px]">${t('বকেয়া:', 'Due:')} ${toBnNum(due)}</span>` : ''}
-              ${exp > 0 && due === 0 ? `<span class="ml-1.5 px-2 py-0.2 rounded-full bg-[#e4f1e9] text-[#1c5e3a] text-[11px]">${t('পরিশোধিত', 'Paid')}</span>` : ''}
-            </button>
-          `;
-        } else {
-          subLineHtml = `
-            <div onclick="toggleRoomDetails('${room.id}')" class="mt-1 text-[13px] text-[#5a665f] cursor-pointer">
-              ${t('ভাড়া', 'Rent')} <strong class="text-[#18221c]">${toBnNum(exp)}</strong> •
-              ${t('জমা', 'Paid')} <strong class="text-[#1c5e3a]">${toBnNum(paid)}</strong> •
-              ${t('ডিপোজিট', 'Deposit')} <strong class="text-[#285ea8]">${toBnNum(dep)}</strong>
-              ${room.tenantNote ? `<div class="text-[11px] text-[#69756e] mt-0.5">📝 ${room.tenantNote}</div>` : ''}
-            </div>
-          `;
-        }
+        }).join('');
 
         return `
-          <div class="py-3.5 px-1 lg:px-3 lg:rounded-2xl lg:bg-[#f9faf8] lg:border lg:border-black/[0.04] flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[16px] font-bold text-[#18221c]">${roomTitle}</span>
-                ${hasVacate ? `<span class="px-2 py-0.5 rounded-full bg-[#fdeaea] text-[#b83232] text-[10px] font-bold">🚪 ${t('খালি হবে', 'Vacating')}</span>` : ''}
-                ${hasBooking ? `<span class="px-2 py-0.5 rounded-full bg-[#fcf2d6] text-[#a87914] text-[10px] font-bold">📅 ${t('বুকড', 'Booked')}</span>` : ''}
+          <section class="soft-card p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 pb-1 border-b border-black/5">
+              <div>
+                <h3 class="text-base font-bold text-[#18221c]">${getFlatDisplayName(flat)}</h3>
+                <p class="text-xs text-[#69756e]">
+                  ${toBnNum(paidRoomsCount)}/${toBnNum(flat.rooms.length)} ${t('রুম পরিশোধিত', 'Rooms Paid')}
+                  ${!isCollectorLocked ? ` • ${t('আদায়:', 'Collected:')} <strong class="text-[#1c5e3a]">${toBnNum(flatCollected)}/${toBnNum(flatExpected)} AED</strong>` : ''}
+                </p>
               </div>
-              ${subLineHtml}
+              <button type="button" onclick="openExpenseModal('${flat.id}')" class="pill-btn px-3 py-1 rounded-full bg-[#fdeaea] text-[#b83232] text-xs font-semibold">
+                + ${t('খরচ', 'Expense')}
+              </button>
             </div>
-
-            <button type="button" onclick="openRentModal('${flat.id}', '${room.id}')" class="pill-btn shrink-0 px-4 py-1.5 rounded-full bg-[#e4f1e9] text-[#1c5e3a] text-[13px] font-bold">
-              + ${t('জমা', 'Pay')}
-            </button>
-          </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
+              ${roomsHtml}
+            </div>
+          </section>
         `;
       }).join('');
 
-      container.innerHTML = `
-        <div class="soft-card p-4">
-          <div class="flex items-center justify-between pb-2.5 border-b border-black/[0.05]">
-            <div class="flex items-center gap-2.5">
-              <h3 class="text-[18px] font-bold text-[#18221c]">${flatTitle}</h3>
-              <span class="px-2.5 py-0.5 rounded-full bg-[#eaede8] text-xs font-semibold text-[#5a665f]">${roomBadge}</span>
-            </div>
-            <div class="text-sm font-bold text-[#2f3b34]">${headerRight}</div>
-          </div>
-
-          <div class="divide-y divide-black/[0.04] lg:divide-y-0 lg:grid lg:grid-cols-2 lg:gap-2.5 lg:pt-2.5">
-            ${roomsHtml}
-          </div>
-
-          <div class="pt-3 mt-2 border-t border-black/[0.05] flex items-center justify-between gap-2">
-            <div class="text-[13px] text-[#5a665f]">
-              ${t('মেইনটেন্যান্স খরচ:', 'Maintenance Expense:')}
-              <span class="font-bold text-[#b83232] ml-1">${toBnNum(fMaint)} AED</span>
-            </div>
-            <button type="button" onclick="openExpenseModal('${flat.id}')" class="pill-btn px-3.5 py-1.5 rounded-full bg-[#fdeaea]/70 border border-[#f5c7c7] text-[#b83232] text-xs font-semibold">
-              + ${t('খরচ যোগ / দেখুন', 'Add / View Expense')}
-            </button>
-          </div>
-        </div>
-      `;
-    }
-
-    function updateNoticeDot() {
-      const mData = ensureCurrentMonth();
-      let count = 0;
-      mData.flats.forEach(f => {
-        f.rooms.forEach(r => {
-          if ((r.vacateNotice && r.vacateNotice.active) || (r.bookingNotice && r.bookingNotice.active)) {
-            count++;
-          }
-        });
-      });
-      const dot = document.getElementById('notif-dot');
-      if (count > 0) dot.classList.remove('hidden');
-      else dot.classList.add('hidden');
+      const notifDot = document.getElementById('notif-dot');
+      if (notifDot) {
+        notifDot.classList.toggle('hidden', !hasNotice);
+      }
     }
 
     function renderAll() {
+      const authGate = document.getElementById('auth-gate');
+      const appShell = document.getElementById('app-shell');
+
       applyLanguageTexts();
-      const gate = document.getElementById('auth-gate');
-      const shell = document.getElementById('app-shell');
 
       if (!appState.isAuthenticated) {
-        gate.classList.remove('hidden');
-        shell.classList.add('hidden');
+        authGate.classList.remove('hidden');
+        appShell.classList.add('hidden');
         onAuthRoleChange();
         return;
       }
 
-      gate.classList.add('hidden');
-      shell.classList.remove('hidden');
+      authGate.classList.add('hidden');
+      appShell.classList.remove('hidden');
+
       renderFlatTabs();
       renderKPIs();
       renderFlatsAndRooms();
-      updateNoticeDot();
     }
 
-    // ================= মোডাল লজিকসমূহ =================
+    // ================= মোডাল ও রুম এন্ট্রি ফাংশনসমূহ =================
     let activeModalFlatId = null;
     let activeModalRoomId = null;
 
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-      const refMenu = document.getElementById('ref-popup-menu');
-      if (refMenu) refMenu.classList.add('hidden');
-    }
-
     function todayISO() {
-      return new Date().toISOString().split('T')[0];
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function isEntryLocked(lastEntryAt) {
-      if (!lastEntryAt || appState.role === 'admin') return false;
-      const diffMins = (Date.now() - lastEntryAt) / 60000;
-      return diffMins > 30;
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function isEntryLocked(createdAt) {
+      if (appState.role === 'admin') return false;
+      if (!createdAt) return false;
+      return (Date.now() - Number(createdAt)) > 24 * 60 * 60 * 1000;
     }
 
     function verifyAdminOverride() {
-      const pin = prompt(t('৩০ মিনিট পার হয়ে গেছে। এডিট করতে অ্যাডমিন পিন দিন:', '30 mins passed. Enter Admin PIN to edit:'));
-      return isAdminPinValid(pin);
+      const raw = prompt(t('২৪ ঘণ্টা পার হয়ে গেছে। পরিবর্তন করতে অ্যাডমিন পিন দিন:', '24 hours passed. Enter Admin PIN to edit:'));
+      if (raw === null) return false;
+      if (isAdminPinValid(raw)) return true;
+      alert(t('ভুল অ্যাডমিন পিন!', 'Incorrect Admin PIN!'));
+      return false;
     }
 
     function openRefPopup() {
-      const menu = document.getElementById('ref-popup-menu');
-      menu.classList.remove('hidden');
+      const inp = document.getElementById('inp-tenant-note');
+      if (!inp.readOnly) return;
+      document.getElementById('ref-popup-menu').classList.remove('hidden');
     }
 
-    function selectRefOption(type) {
+    function selectRefOption(opt) {
       const inp = document.getElementById('inp-tenant-note');
-      const menu = document.getElementById('ref-popup-menu');
-      menu.classList.add('hidden');
-
-      if (type === 'Cash') {
-        inp.readOnly = true;
-        inp.value = 'Cash';
-      } else if (type === 'Bank') {
-        inp.readOnly = true;
-        inp.value = 'Bank';
-      } else {
+      document.getElementById('ref-popup-menu').classList.add('hidden');
+      if (opt === 'Other') {
         inp.readOnly = false;
         inp.value = '';
-        inp.placeholder = t('নোট লিখুন...', 'Type note...');
+        inp.placeholder = t('নোট লিখুন...', 'Type custom note...');
         inp.focus();
+      } else {
+        inp.readOnly = true;
+        inp.value = opt;
       }
     }
 
     function toggleNoticeWindows() {
-      const vacChecked = document.getElementById('chk-vacate-notice').checked;
-      const bookChecked = document.getElementById('chk-booking-notice').checked;
-      document.getElementById('vacate-notice-window').classList.toggle('hidden', !vacChecked);
-      document.getElementById('booking-notice-window').classList.toggle('hidden', !bookChecked);
-      if (vacChecked) {
-        const depVal = Number(document.getElementById('inp-deposit-amount').value) || 0;
-        document.getElementById('val-vac-dep-amount').textContent = `${toBnNum(depVal)} AED`;
-      }
+      const vChecked = document.getElementById('chk-vacate-notice').checked;
+      const bChecked = document.getElementById('chk-booking-notice').checked;
+      document.getElementById('vacate-notice-window').classList.toggle('hidden', !vChecked);
+      document.getElementById('booking-notice-window').classList.toggle('hidden', !bChecked);
     }
 
     function clearVacateNotice() {
       document.getElementById('chk-vacate-notice').checked = false;
-      document.getElementById('inp-vacate-note').value = '';
       toggleNoticeWindows();
     }
 
     function clearBookingNotice() {
       document.getElementById('chk-booking-notice').checked = false;
-      document.getElementById('inp-book-name').value = '';
-      document.getElementById('inp-book-phone').value = '';
-      document.getElementById('inp-book-rent').value = '';
-      document.getElementById('inp-book-advance').value = '';
       toggleNoticeWindows();
     }
 
-    window.openRentModal = function(flatId, roomId) {
+    function openRentModal(flatId, roomId) {
       activeModalFlatId = flatId;
       activeModalRoomId = roomId;
-
       const mData = ensureCurrentMonth();
       const flat = mData.flats.find(f => f.id === flatId);
-      const room = flat.rooms.find(r => r.id === roomId);
-
-      document.getElementById('rent-modal-title').textContent = `${getFlatDisplayName(flat)} — ${getRoomDisplayName(room)}`;
-      document.getElementById('rent-modal-sub').textContent = formatMonthTitle();
+      const room = flat ? flat.rooms.find(r => r.id === roomId) : null;
+      if (!flat || !room) return;
 
       const exp = Number(room.expectedRent) || 0;
       const paid = Number(room.paidRent) || 0;
       const curDue = Math.max(0, exp - paid);
+      const isCollectorLocked = appState.role === 'collector' && appState.hideDepositForCollector;
 
-      document.getElementById('m-sum-expected').textContent = `${toBnNum(exp)} AED`;
-      document.getElementById('m-sum-paid').textContent = `${toBnNum(paid)} AED`;
-      document.getElementById('m-sum-due').textContent = `${toBnNum(curDue)} AED`;
+      document.getElementById('rent-modal-title').textContent = `${getFlatDisplayName(flat)} — ${getRoomDisplayName(room)}`;
+      document.getElementById('rent-modal-sub').textContent = formatMonthTitle();
 
-      document.getElementById('inp-expected-rent').value = exp || '';
-      document.getElementById('inp-pay-amount').value = curDue > 0 ? curDue : '';
+      document.getElementById('m-sum-expected').textContent = isCollectorLocked ? '•••' : `${toBnNum(exp)} AED`;
+      document.getElementById('m-sum-paid').textContent = isCollectorLocked ? '•••' : `${toBnNum(paid)} AED`;
+      document.getElementById('m-sum-due').textContent = isCollectorLocked ? '•••' : `${toBnNum(curDue)} AED`;
+
+      const expInp = document.getElementById('inp-expected-rent');
+      const depInp = document.getElementById('inp-deposit-amount');
+      expInp.value = isCollectorLocked ? '' : (exp || '');
+      expInp.disabled = isCollectorLocked;
+      expInp.placeholder = isCollectorLocked ? '🔒' : '0';
+
+      document.getElementById('inp-pay-amount').value = (!isCollectorLocked && curDue > 0) ? curDue : '';
       const depVal = Number(room.depositAmount) || 0;
-      document.getElementById('inp-deposit-amount').value = depVal || '';
+      depInp.value = isCollectorLocked ? '' : (depVal || '');
+      depInp.disabled = isCollectorLocked;
+      depInp.placeholder = isCollectorLocked ? '🔒' : '0';
+
       const depBox = document.getElementById('deposit-settle-box');
-      if (depVal > 0) {
+      if (depVal > 0 && !isCollectorLocked) {
         depBox.classList.remove('hidden');
         document.getElementById('val-dep-avail').textContent = `${toBnNum(depVal)} AED`;
       } else {
         depBox.classList.add('hidden');
       }
+
       document.getElementById('inp-pay-date').value = todayISO();
       document.getElementById('inp-tenant-phone').value = room.tenantPhone || '';
       document.getElementById('inp-tenant-note').value = room.tenantNote || '';
@@ -2158,7 +2126,7 @@
       const vData = room.vacateNotice;
       const hasV = !!(vData && vData.active);
       document.getElementById('chk-vacate-notice').checked = hasV;
-      document.getElementById('val-vac-dep-amount').textContent = `${toBnNum(depVal)} AED`;
+      document.getElementById('val-vac-dep-amount').textContent = isCollectorLocked ? '•••' : `${toBnNum(depVal)} AED`;
       document.getElementById('inp-vacate-date').value = hasV ? (vData.date || todayISO()) : todayISO();
       document.getElementById('inp-vacate-note').value = hasV ? (vData.note || '') : '';
 
@@ -2175,9 +2143,9 @@
       toggleNoticeWindows();
       renderModalPayments(room);
       document.getElementById('rent-modal').classList.remove('hidden');
-    };
+    }
 
-    window.settleDeposit = function(mode) {
+    function settleDeposit(mode) {
       const mObj = ensureCurrentMonth();
       const flat = mObj.flats.find(f => f.id === activeModalFlatId);
       const room = flat ? flat.rooms.find(r => r.id === activeModalRoomId) : null;
@@ -2228,7 +2196,7 @@
       saveState();
       renderAll();
       openRentModal(activeModalFlatId, activeModalRoomId);
-    };
+    }
 
     function renderModalPayments(room) {
       const box = document.getElementById('modal-payment-history');
@@ -2273,9 +2241,14 @@
       const bookAdv = hasBooking ? (Number(document.getElementById('inp-book-advance').value) || 0) : 0;
       const addBookToDep = hasBooking && document.getElementById('chk-book-add-deposit').checked;
       const extraBookDep = (addBookToDep && bookAdv > prevBookAdv) ? (bookAdv - prevBookAdv) : 0;
+      const isCollectorLocked = appState.role === 'collector' && appState.hideDepositForCollector;
 
-      room.expectedRent = (hasBooking && bookRent > 0) ? bookRent : newExp;
-      room.depositAmount = newDep + extraBookDep;
+      if (!isCollectorLocked) {
+        room.expectedRent = (hasBooking && bookRent > 0) ? bookRent : newExp;
+        room.depositAmount = newDep + extraBookDep;
+      } else {
+        room.depositAmount = (Number(room.depositAmount) || 0) + extraBookDep;
+      }
       room.tenantPhone = phone;
       room.tenantNote = note;
 
@@ -2854,7 +2827,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       let grandVacated = 0;
 
       const monthlyRowsHtml = crSelectedMonthKeys.map(mKey => {
-        const mObj = appState.months[mKey] || buildDefaultMonthData(mKey, appState.flatDefs);
+        const mObj = normalizeMonthObj(mKey, appState.months[mKey]);
         let mCol = 0;
         let mMaint = 0;
         let mHanded = 0;
@@ -3171,7 +3144,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       });
 
       selectedKeys.forEach(mKey => {
-        const mObj = appState.months[mKey] || buildDefaultMonthData(mKey, appState.flatDefs);
+        const mObj = normalizeMonthObj(mKey, appState.months[mKey]);
         const st = calculateStatsForMonth(mKey);
         const mNet = st.totalCollected - st.totalExpense;
 
@@ -3745,8 +3718,8 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     // ================= অ্যাডমিন সেটিংস, ফ্ল্যাট যোগ/বাদ ও কালেক্টর অনুমোদন =================
     function openAdminSettings() {
-      document.getElementById('inp-set-fb-url').value = cloudConfig.firebaseUrl || '';
-      document.getElementById('inp-set-room-id').value = cloudConfig.roomId || 'rre_main_ledger';
+      document.getElementById('inp-set-fb-url').value = cloudConfig.firebaseUrl || DEFAULT_FIREBASE_URL;
+      document.getElementById('inp-set-room-id').value = cloudConfig.roomId || DEFAULT_SYNC_ROOM;
       document.getElementById('chk-hide-deposit').checked = !!appState.hideDepositForCollector;
       renderAdminCollectorsControl();
       renderAdminFlatsControl();
@@ -4021,8 +3994,27 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       }
     });
 
-    loadState();
-    renderAll();
+    function initAppSafely() {
+      try {
+        loadState();
+        renderAll();
+      } catch (err) {
+        console.error('Init error:', err);
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          loadState();
+          renderAll();
+        } catch (e2) {
+          console.error('Recovery failed:', e2);
+        }
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initAppSafely);
+    } else {
+      initAppSafely();
+    }
   </script>
 </body>
 </html>
