@@ -107,6 +107,27 @@
         background: #ffffff !important;
         font-size: 14px !important;
       }
+      #report-body > div {
+        background-color: #f8fafc !important;
+        background-image: none !important;
+      }
+      #report-body .rep-dark-header {
+        background-color: #0f172a !important;
+        background-image: none !important;
+        color: #ffffff !important;
+      }
+      #report-body .rep-net-card {
+        background-color: #1e3a8a !important;
+        background-image: none !important;
+        color: #ffffff !important;
+      }
+      #report-body thead tr,
+      #report-body thead th {
+        background-color: #0f172a !important;
+        background-image: none !important;
+        color: #ffffff !important;
+        border-bottom: 1.5px solid #0f172a !important;
+      }
       #report-body h2 {
         font-size: 20px !important;
       }
@@ -134,9 +155,9 @@
 </head>
 <body class="pb-24">
 
-  <!-- ================= লগইন ও কালেক্টর নিবন্ধন গেট স্ক্রিন ================= -->
-  <div id="auth-gate" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-[#eef3ef] via-[#f5f6f2] to-[#e6efe9] overflow-y-auto flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-black/5 space-y-5">
+  <!-- ================= লগইন ও কালেক্টর নিবন্ধন স্ক্রিন ================= -->
+  <div id="auth-gate" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#f5f6f2] via-[#eef3ef] to-[#e4f1e9]">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-xl border border-black/5 space-y-5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-12 h-12 rounded-2xl bg-[#1658a8] flex flex-col items-center justify-center text-white shadow-sm">
@@ -145,68 +166,84 @@
           </div>
           <div>
             <h1 class="text-xl font-extrabold text-[#18221c]">RRE হিসাব</h1>
-            <p id="lbl-auth-subtitle" class="text-xs text-[#69756e]">রুম ভাড়া ও খরচ ব্যবস্থাপনা</p>
+            <p id="auth-sub" class="text-xs text-[#69756e]">রুম ভাড়া ও খরচ ব্যবস্থাপনা</p>
           </div>
         </div>
-        <button type="button" onclick="toggleLang()" id="btn-auth-lang" class="pill-btn px-3.5 py-1.5 rounded-full bg-[#eaede8] text-xs font-bold text-[#26322b]">EN</button>
+        <button type="button" onclick="toggleLang()" id="btn-auth-lang" class="pill-btn px-3.5 py-1.5 rounded-full bg-[#eaede8] text-xs font-bold text-[#26322b]">
+          EN
+        </button>
       </div>
 
       <!-- ট্যাব: লগইন / কালেক্টর নিবন্ধন -->
       <div class="grid grid-cols-2 gap-1.5 bg-[#eaede8] p-1 rounded-2xl">
-        <button type="button" id="tab-auth-login" onclick="switchAuthTab('login')" class="py-2 rounded-xl bg-[#1c5e3a] text-white text-xs font-bold shadow-xs">লগইন (Login)</button>
-        <button type="button" id="tab-auth-reg" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-[#4a5a50] text-xs font-bold">কালেক্টর নিবন্ধন</button>
+        <button type="button" id="tab-auth-login" onclick="switchAuthTab('login')" class="py-2 rounded-xl bg-[#1c5e3a] text-white text-xs font-bold shadow-xs">
+          🔐 লগইন (Login)
+        </button>
+        <button type="button" id="tab-auth-register" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-[#4a5a50] text-xs font-bold">
+          📝 কালেক্টর নিবন্ধন
+        </button>
       </div>
 
-      <!-- লগইন ফর্ম -->
-      <form id="form-auth-login" onsubmit="handleAuthLogin(event)" class="space-y-3.5">
+      <!-- ফর্ম ১: লগইন -->
+      <form id="form-auth-login" onsubmit="handleAppLogin(event)" class="space-y-3.5">
         <div>
           <label id="lbl-auth-role" class="block text-xs font-bold text-[#4a5a50] mb-1">ভূমিকা নির্বাচন করুন</label>
-          <select id="inp-auth-role" onchange="toggleAuthRoleSelect()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f6f2] border border-black/10 text-sm font-bold">
+          <select id="inp-auth-role" onchange="onAuthRoleChange()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f6f2] border border-black/10 text-sm font-bold text-[#18221c]">
             <option value="admin">👑 অ্যাডমিন (Admin)</option>
             <option value="collector">👤 কালেক্টর (Collector)</option>
           </select>
         </div>
 
-        <div id="box-auth-collector" class="hidden">
-          <label id="lbl-auth-col-pick" class="block text-xs font-bold text-[#4a5a50] mb-1">কালেক্টর নির্বাচন করুন</label>
-          <select id="inp-auth-col-id" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f6f2] border border-black/10 text-sm font-semibold"></select>
+        <div id="auth-collector-select-wrap" class="hidden">
+          <label id="lbl-auth-col-pick" class="block text-xs font-bold text-[#4a5a50] mb-1">অনুমোদিত কালেক্টর বাছুন</label>
+          <select id="inp-auth-collector" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f6f2] border border-black/10 text-sm font-bold text-[#18221c]"></select>
         </div>
 
         <div>
           <label id="lbl-auth-pin" class="block text-xs font-bold text-[#4a5a50] mb-1">পিন / পাসওয়ার্ড</label>
-          <input type="password" id="inp-auth-pin" required placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f6f2] border border-black/10 text-sm font-bold tracking-widest" />
+          <input type="password" id="inp-auth-pin" required maxlength="8" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f6f2] border border-black/10 text-center text-lg font-bold tracking-widest" />
+          <p id="auth-pin-hint" class="text-[11px] text-[#69756e] mt-1">অ্যাডমিন ডিফল্ট পিন: 1234</p>
         </div>
 
-        <p id="auth-login-error" class="hidden text-xs font-bold text-[#b83232] bg-[#fdeaea] px-3.5 py-2 rounded-xl"></p>
+        <div id="auth-login-msg" class="hidden p-2.5 rounded-xl text-xs font-bold text-center"></div>
 
-        <button type="submit" id="btn-auth-login-submit" class="w-full py-3 rounded-2xl bg-[#1c5e3a] text-white font-bold text-sm shadow">লগইন করুন</button>
+        <button type="submit" id="btn-auth-login-submit" class="w-full py-3 rounded-2xl bg-[#1c5e3a] text-white font-bold text-sm shadow">
+          প্রবেশ করুন (Login)
+        </button>
       </form>
 
-      <!-- কালেক্টর নিবন্ধন ফর্ম -->
-      <form id="form-auth-register" onsubmit="handleCollectorRegister(event)" class="hidden space-y-3.5">
+      <!-- ফর্ম ২: নতুন কালেক্টর নিবন্ধন -->
+      <form id="form-auth-register" onsubmit="handleCollectorRegister(event)" class="hidden space-y-3">
         <div>
           <label id="lbl-reg-name" class="block text-xs font-bold text-[#4a5a50] mb-1">কালেক্টরের পূর্ণ নাম</label>
-          <input type="text" id="inp-reg-name" required placeholder="যেমন: কামরুল হাসান" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f6f2] border border-black/10 text-sm" />
+          <input type="text" id="inp-reg-name" required placeholder="যেমন: কামরুল হাসান" class="w-full px-3.5 py-2 rounded-xl bg-[#f5f6f2] border border-black/10 text-sm font-semibold" />
         </div>
         <div>
           <label id="lbl-reg-phone" class="block text-xs font-bold text-[#4a5a50] mb-1">মোবাইল নম্বর</label>
-          <input type="tel" id="inp-reg-phone" required placeholder="050-XXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f6f2] border border-black/10 text-sm" />
+          <input type="tel" id="inp-reg-phone" required placeholder="050-XXXXXXX" class="w-full px-3.5 py-2 rounded-xl bg-[#f5f6f2] border border-black/10 text-sm font-semibold" />
         </div>
         <div>
           <label id="lbl-reg-pin" class="block text-xs font-bold text-[#4a5a50] mb-1">নতুন পিন সেট করুন (কমপক্ষে ৪ সংখ্যা)</label>
-          <input type="password" id="inp-reg-pin" required minlength="4" maxlength="8" placeholder="1234" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f6f2] border border-black/10 text-sm font-bold" />
+          <input type="password" id="inp-reg-pin" required minlength="4" maxlength="8" placeholder="1234" class="w-full px-3.5 py-2 rounded-xl bg-[#f5f6f2] border border-black/10 text-sm font-bold tracking-widest" />
         </div>
-        <p id="auth-reg-msg" class="hidden text-xs font-bold px-3.5 py-2.5 rounded-xl"></p>
-        <button type="submit" id="btn-reg-submit" class="w-full py-3 rounded-2xl bg-[#285ea8] text-white font-bold text-sm shadow">নিবন্ধন আবেদন পাঠান</button>
+
+        <div id="auth-reg-msg" class="hidden p-2.5 rounded-xl text-xs font-bold text-center"></div>
+
+        <button type="submit" id="btn-reg-submit" class="w-full py-3 rounded-2xl bg-[#285ea8] text-white font-bold text-sm shadow">
+          নিবন্ধন আবেদন পাঠান
+        </button>
+        <p id="lbl-reg-note" class="text-[11px] text-center text-[#69756e]">
+          নিবন্ধনের পর অ্যাডমিন অনুমোদন দিলেই আপনি লগইন করতে পারবেন।
+        </p>
       </form>
     </div>
   </div>
 
-  <!-- ================= প্রধান কন্টেইনার (মোবাইল + মডার্ন ডেস্কটপ রেসপন্সিভ) ================= -->
-  <div id="app-shell" class="max-w-md lg:max-w-6xl mx-auto px-3.5 lg:px-6 pt-3 lg:pt-5 space-y-2.5 lg:space-y-4">
+  <!-- ================= প্রধান ড্যাশবোর্ড কন্টেইনার ================= -->
+  <div id="app-shell" class="max-w-md lg:max-w-5xl mx-auto px-3.5 lg:px-6 pt-3 lg:pt-5 space-y-2.5 lg:space-y-4">
 
     <!-- টপ বার: লোগো, স্ট্যাটাস এবং মাস পরিবর্তন -->
-    <header class="flex items-center justify-between gap-2 pt-0.5 lg:bg-white lg:px-5 lg:py-3.5 lg:rounded-3xl lg:shadow-xs lg:border lg:border-black/[0.04]">
+    <header class="flex flex-wrap items-center justify-between gap-2 pt-0.5 lg:bg-white lg:px-5 lg:py-3.5 lg:rounded-3xl lg:shadow-xs lg:border lg:border-black/5">
       <div class="flex items-center gap-2.5">
         <div class="w-11 h-11 rounded-2xl bg-[#1658a8] flex flex-col items-center justify-center text-white shadow-sm shrink-0">
           <span class="text-base leading-none">🏠</span>
@@ -226,14 +263,15 @@
       <!-- মাস নেভিগেশন পিল -->
       <div class="flex items-center bg-[#eaede8] rounded-full px-2.5 py-1.5 gap-3">
         <button onclick="changeMonth(-1)" class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-black/5 text-sm font-bold text-[#2f3b34]" aria-label="Previous Month">‹</button>
-        <span id="current-month-label" class="text-[14px] font-semibold text-[#18221c] min-w-[92px] text-center">ডিসেম্বর ২০২৬</span>
+        <span id="current-month-label" class="text-[14px] font-semibold text-[#18221c] min-w-[96px] text-center">ডিসেম্বর ২০২৬</span>
         <button onclick="changeMonth(1)" class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-black/5 text-sm font-bold text-[#2f3b34]" aria-label="Next Month">›</button>
       </div>
     </header>
 
-    <!-- দ্বিতীয় সারি: কালেক্টর / অ্যাডমিন টগল, ভাষা, নোটিফিকেশন, সেটিংস ও লগআউট -->
-    <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
-      <div class="flex items-center gap-2 flex-wrap">
+    <!-- দ্বিতীয় ও তৃতীয় সারি: ডেস্কটপে পাশাপাশি ও মোবাইলে কমপ্যাক্ট -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+      <!-- কালেক্টর / অ্যাডমিন টগল, ভাষা, নোটিশ, সেটিংস ও লগআউট -->
+      <div class="flex items-center flex-wrap gap-2 pt-0.5">
         <div class="inline-flex items-center bg-[#eaede8] p-1 rounded-full">
           <button id="btn-role-collector" onclick="switchRole('collector')" class="pill-btn px-3.5 py-1 rounded-full text-xs font-semibold bg-[#1c5e3a] text-white shadow-xs">
             কালেক্টর
@@ -253,28 +291,26 @@
           </svg>
           <span id="notif-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#d63636]"></span>
         </button>
-      </div>
 
-      <div class="flex items-center gap-2">
-        <button id="btn-admin-gear" onclick="openAdminSettings()" class="hidden pill-btn relative px-3 py-1.5 rounded-full bg-[#eaede8] text-xs font-semibold text-[#18221c] items-center gap-1.5">
+        <button id="btn-admin-gear" onclick="openAdminSettings()" class="hidden pill-btn px-3 py-1.5 rounded-full bg-[#eaede8] text-xs font-semibold text-[#18221c] items-center gap-1">
           ⚙️ <span id="lbl-settings">সেটিংস</span>
-          <span id="pending-col-badge" class="hidden px-1.5 py-0.2 rounded-full bg-[#b83232] text-white text-[10px] font-bold">0</span>
+          <span id="pending-col-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-[#d63636] text-white text-[10px] font-bold">0</span>
         </button>
 
-        <button id="btn-logout" onclick="logoutUser()" class="pill-btn px-3 py-1.5 rounded-full bg-[#fdeaea] text-[#b83232] text-xs font-bold flex items-center gap-1">
-          <span>🚪</span> <span id="lbl-logout">লগআউট</span>
+        <button id="btn-logout" onclick="logoutApp()" class="pill-btn ml-auto lg:ml-0 px-3 py-1.5 rounded-full bg-[#fdeaea] text-[#b83232] text-xs font-bold flex items-center gap-1">
+          🚪 <span id="lbl-logout">লগআউট</span>
         </button>
       </div>
-    </div>
 
-    <!-- তৃতীয় সারি: কালেক্টর হিসাব ও মাসিক রিপোর্ট -->
-    <div class="flex items-center gap-2.5 flex-wrap">
-      <button onclick="openCollectorModal()" class="pill-btn px-4 py-1.5 rounded-full bg-[#eef4fb] border border-[#c8dbf8] text-[#285ea8] text-[13px] font-semibold">
-        <span id="lbl-collector-ledger">কালেক্টর হিসাব</span>
-      </button>
-      <button onclick="openReportModal()" class="pill-btn px-4 py-1.5 rounded-full bg-[#e6f2eb] border border-[#c5e2d1] text-[#1c5e3a] text-[13px] font-semibold">
-        <span id="lbl-monthly-report">মাসিক রিপোর্ট</span>
-      </button>
+      <!-- কালেক্টর হিসাব ও মাসিক রিপোর্ট -->
+      <div class="flex items-center gap-2.5">
+        <button onclick="openCollectorModal()" class="pill-btn px-4 py-1.5 rounded-full bg-[#eef4fb] border border-[#c8dbf8] text-[#285ea8] text-[13px] font-semibold">
+          <span id="lbl-collector-ledger">কালেক্টর হিসাব</span>
+        </button>
+        <button onclick="openReportModal()" class="pill-btn px-4 py-1.5 rounded-full bg-[#e6f2eb] border border-[#c5e2d1] text-[#1c5e3a] text-[13px] font-semibold">
+          <span id="lbl-monthly-report">মাসিক রিপোর্ট</span>
+        </button>
+      </div>
     </div>
 
     <!-- চতুর্থ সারি: ফ্ল্যাট ফিল্টার পিলস -->
@@ -282,32 +318,32 @@
       <!-- জাভাস্ক্রিপ্ট দিয়ে রেন্ডার হবে -->
     </div>
 
-    <!-- KPI কার্ডসমূহ (মোবাইলে স্ট্যাকড, ডেস্কটপে ৩ কলাম পাশাপাশি) -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-1.5 lg:gap-4">
+    <!-- কমপ্যাক্ট ৩টি KPI কার্ড (মোবাইলে স্ট্যাকড, ডেস্কটপে ৩ কলাম) -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-1.5 lg:gap-3">
       <!-- কার্ড ১: মোট আদায় -->
-      <div class="soft-card px-4 py-2 lg:p-4 flex items-center justify-between">
-        <div class="text-[13px] lg:text-sm font-semibold text-[#18221c]" id="lbl-total-collected">মোট আদায়</div>
+      <div class="soft-card px-4 py-2 lg:py-3.5 flex items-center justify-between">
+        <div class="text-[13px] font-semibold text-[#18221c]" id="lbl-total-collected">মোট আদায়</div>
         <div class="flex items-baseline gap-1">
-          <span id="kpi-collected-val" class="text-[16px] lg:text-xl font-bold text-[#1c5e3a]">০</span>
+          <span id="kpi-collected-val" class="text-[16px] lg:text-[20px] font-bold text-[#1c5e3a]">০</span>
           <span class="text-[11px] font-semibold text-[#69756e]">AED</span>
         </div>
-        <div class="text-right text-[11px] lg:text-xs text-[#69756e]">
+        <div class="text-right text-[11px] text-[#69756e]">
           <span id="lbl-expected">নির্ধারিত:</span>
           <span id="kpi-expected-val" class="font-bold text-[#18221c] ml-0.5">০</span>
         </div>
       </div>
 
       <!-- কার্ড ২: মোট খরচ -->
-      <div class="soft-card px-4 py-2 lg:p-4">
+      <div class="soft-card px-4 py-2 lg:py-3.5">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <span class="text-[13px] lg:text-sm font-semibold text-[#18221c]" id="lbl-total-expense">মোট খরচ</span>
+            <span class="text-[13px] font-semibold text-[#18221c]" id="lbl-total-expense">মোট খরচ</span>
             <button onclick="toggleExpenseBreakdown()" class="pill-btn px-2.5 py-0.5 rounded-full bg-[#fdeaea] text-[#b83232] text-[11px] font-semibold">
               <span id="lbl-exp-details">বিস্তারিত ▾</span>
             </button>
           </div>
           <div class="flex items-baseline gap-1">
-            <span id="kpi-expense-val" class="text-[16px] lg:text-xl font-bold text-[#b83232]">০</span>
+            <span id="kpi-expense-val" class="text-[16px] lg:text-[20px] font-bold text-[#b83232]">০</span>
             <span class="text-[11px] font-semibold text-[#69756e]">AED</span>
           </div>
           <div class="text-right text-[11px] text-[#69756e] truncate max-w-[115px]">
@@ -321,15 +357,15 @@
       </div>
 
       <!-- কার্ড ৩: মোট বকেয়া -->
-      <div class="soft-card px-4 py-2 lg:p-4 flex items-center justify-between">
+      <div class="soft-card px-4 py-2 lg:py-3.5 flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <span class="text-[13px] lg:text-sm font-semibold text-[#18221c]" id="lbl-total-due">মোট বকেয়া</span>
+          <span class="text-[13px] font-semibold text-[#18221c]" id="lbl-total-due">মোট বকেয়া</span>
           <button onclick="openDueListModal()" class="pill-btn px-2.5 py-0.5 rounded-full bg-[#fcf2d6] text-[#a87914] text-[11px] font-semibold">
             <span id="lbl-due-list">তালিকা ▸</span>
           </button>
         </div>
         <div class="flex items-baseline gap-1">
-          <span id="kpi-due-val" class="text-[16px] lg:text-xl font-bold text-[#a87914]">০</span>
+          <span id="kpi-due-val" class="text-[16px] lg:text-[20px] font-bold text-[#a87914]">০</span>
           <span class="text-[11px] font-semibold text-[#69756e]">AED</span>
         </div>
         <div class="text-right text-[11px] leading-tight">
@@ -341,7 +377,7 @@
 
     <!-- সেকশন হেডার: রুম ভাড়া আদায় + (শুধুমাত্র অ্যাডমিন মোডে বিল ও খরচ, আগের মাস) -->
     <div class="flex items-center justify-between gap-2 pt-1">
-      <h2 id="lbl-room-rent-heading" class="text-[17px] lg:text-lg font-bold text-[#18221c]">রুম ভাড়া আদায়</h2>
+      <h2 id="lbl-room-rent-heading" class="text-[17px] lg:text-[19px] font-bold text-[#18221c]">রুম ভাড়া আদায়</h2>
       <div id="admin-section-actions" class="hidden items-center gap-2">
         <button onclick="openExpenseModal()" class="pill-btn px-3 py-1.5 rounded-full bg-[#fdeaea] border border-[#f5c7c7] text-[#b83232] text-xs font-semibold flex items-center gap-1">
           <span>🧾</span> <span id="lbl-bills-exp">বিল ও খরচ</span>
@@ -352,8 +388,8 @@
       </div>
     </div>
 
-    <!-- ফ্ল্যাট / রুম তালিকা কন্টেইনার (ডেস্কটপে ২ কলাম গ্রিড) -->
-    <main id="flats-container" class="grid grid-cols-1 lg:grid-cols-2 gap-3 lg:gap-4 pb-6">
+    <!-- ফ্ল্যাট / রুম তালিকা কন্টেইনার -->
+    <main id="flats-container" class="space-y-3 pb-6">
       <!-- জাভাস্ক্রিপ্ট দিয়ে রেন্ডার হবে -->
     </main>
 
@@ -363,7 +399,7 @@
 
   <!-- ১. রুম ভাড়া জমা ও বিবরণ মোডাল -->
   <div id="rent-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md lg:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl space-y-3.5">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between border-b border-black/5 pb-2.5">
         <div>
           <h3 id="rent-modal-title" class="text-lg font-bold text-[#18221c]">ফ্ল্যাট ১০৬ — রুম ১</h3>
@@ -440,7 +476,6 @@
           <div class="relative">
             <label id="lbl-inp-note" class="block text-xs font-bold text-[#4a5a50] mb-1">নোট / রেফারেন্স</label>
             <input type="text" id="inp-tenant-note" readonly onfocus="openRefPopup()" onclick="openRefPopup()" placeholder="ক্যাশ / ব্যাংক / আদার" class="w-full px-3 py-2 rounded-xl bg-[#f5f7f5] border border-black/10 text-sm cursor-pointer" />
-            <!-- ইনপুটের ভেতরে টাচ করলে পপ-আপ মেনু -->
             <div id="ref-popup-menu" class="hidden absolute right-0 left-0 top-full mt-1 z-30 bg-white rounded-2xl shadow-xl border border-black/10 p-1.5 space-y-1">
               <button type="button" id="btn-ref-cash" onclick="selectRefOption('Cash')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#e4f1e9] text-xs font-bold text-[#1c5e3a] flex items-center gap-2">
                 💵 ক্যাশ (Cash)
@@ -546,7 +581,7 @@
 
   <!-- ২. বিল ও মেইনটেন্যান্স খরচ মোডাল -->
   <div id="expense-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md lg:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl space-y-3.5">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between border-b border-black/5 pb-2.5">
         <h3 id="expense-modal-title" class="text-lg font-bold text-[#18221c]">বিল ও মেইনটেন্যান্স খরচ</h3>
         <button onclick="closeModal('expense-modal')" class="w-8 h-8 rounded-full bg-[#eaede8] flex items-center justify-center font-bold">✕</button>
@@ -603,7 +638,7 @@
 
   <!-- ৪. কালেক্টর হিসাব (হ্যান্ডওভার ও লেজার) মোডাল -->
   <div id="collector-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md lg:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl space-y-3.5">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between border-b border-black/5 pb-2.5">
         <h3 id="lbl-col-modal-title" class="text-lg font-bold text-[#285ea8]">কালেক্টর হিসাব ও ক্যাশ জমা</h3>
         <button onclick="closeModal('collector-modal')" class="w-8 h-8 rounded-full bg-[#eaede8] flex items-center justify-center font-bold">✕</button>
@@ -626,15 +661,15 @@
 
   <!-- ৫. মাসিক রিপোর্ট ও পার্টনারশিপ হিসাব মোডাল -->
   <div id="report-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div id="report-print-area" class="bg-white w-full max-w-4xl rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl space-y-3.5">
+    <div id="report-print-area" class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl space-y-3.5">
       <div class="flex items-center justify-between border-b border-black/10 pb-2.5 no-print">
         <div>
           <h3 id="lbl-rep-title" class="text-base font-bold text-[#18221c]">মাসিক আয়-ব্যয় ও রুম ভাড়া হিসাব বিবরণী</h3>
           <p id="report-month-sub" class="text-xs text-[#69756e]">ডিসেম্বর ২০২৬</p>
         </div>
         <div class="flex items-center gap-1.5">
-          <button onclick="exportReportCSV()" class="px-3 py-1 rounded-full bg-[#eef4fb] text-[#285ea8] text-xs font-bold">CSV</button>
-          <button onclick="window.print()" class="px-3 py-1 rounded-full bg-[#e4f1e9] text-[#1c5e3a] text-xs font-bold" id="btn-print-rep">প্রিন্ট / PDF</button>
+          <button onclick="exportReportCSV()" class="px-2.5 py-1 rounded-full bg-[#eef4fb] text-[#285ea8] text-xs font-bold">CSV</button>
+          <button onclick="window.print()" class="px-2.5 py-1 rounded-full bg-[#e4f1e9] text-[#1c5e3a] text-xs font-bold" id="btn-print-rep">প্রিন্ট / PDF</button>
           <button onclick="closeModal('report-modal')" class="w-8 h-8 rounded-full bg-[#eaede8] flex items-center justify-center font-bold">✕</button>
         </div>
       </div>
@@ -656,17 +691,17 @@
 
   <!-- ৭. অ্যাডমিন সেটিংস, কালেক্টর অনুমোদন ও পিন মোডাল -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md lg:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-black/5 pb-2.5">
         <h3 id="lbl-set-title" class="text-lg font-bold text-[#18221c]">অ্যাডমিন সেটিংস</h3>
         <button onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-full bg-[#eaede8] flex items-center justify-center font-bold">✕</button>
       </div>
 
-      <!-- কালেক্টর তালিকা ও অনুমোদন (নতুন নিবন্ধন এখানে আসবে) -->
-      <div class="p-3 rounded-2xl bg-[#eef4fb]/70 border border-[#c8dbf8] space-y-2">
+      <!-- কালেক্টর নিবন্ধন অনুমোদন ও তালিকা -->
+      <div class="p-3 rounded-2xl bg-[#eef4fb] border border-[#c8dbf8] space-y-2">
         <div class="flex items-center justify-between">
-          <div id="lbl-col-approval-title" class="text-xs font-bold text-[#285ea8]">👥 কালেক্টর তালিকা ও অনুমোদন</div>
-          <span id="lbl-col-approval-sub" class="text-[10px] text-[#69756e]">অনুমোদন দিলে লগইন করতে পারবে</span>
+          <span id="lbl-col-mgmt-title" class="text-xs font-bold text-[#285ea8]">👥 কালেক্টর নিবন্ধন ও অনুমোদন</span>
+          <span id="lbl-col-count-tag" class="text-[11px] font-bold text-[#285ea8]"></span>
         </div>
         <div id="admin-collectors-list" class="space-y-1.5"></div>
       </div>
@@ -699,7 +734,7 @@
 
       <!-- অ্যাডমিন পিন পরিবর্তন -->
       <div class="p-3 rounded-2xl bg-[#f5f6f2] space-y-2">
-        <label id="lbl-pin-change" class="block text-xs font-bold text-[#4a5a50]">অ্যাডমিন পিন পরিবর্তন (বর্তমান: ১২৩৪)</label>
+        <label id="lbl-pin-change" class="block text-xs font-bold text-[#4a5a50]">অ্যাডমিন পিন পরিবর্তন (বর্তমান: 1234)</label>
         <div class="flex gap-2">
           <input type="password" id="inp-new-pin" maxlength="8" placeholder="নতুন পিন" class="flex-1 px-3 py-2 rounded-xl bg-white border border-black/10 text-sm" />
           <button type="button" onclick="updateAdminPin()" id="btn-save-pin" class="px-4 py-2 rounded-xl bg-[#1c5e3a] text-white text-xs font-bold">সেভ</button>
@@ -813,15 +848,15 @@
 
     let appState = {
       lang: 'bn',
-      role: 'collector',
       isLoggedIn: true,
+      role: 'collector',
       adminPin: '1234',
       hideDepositForCollector: false,
       activeCollector: 'Collector 1',
       collectors: ['Collector 1', 'Collector 2'],
-      registeredCollectors: [
-        { id: 'rc_1', name: 'Collector 1', phone: '050-0000001', pin: '1234', status: 'approved' },
-        { id: 'rc_2', name: 'Collector 2', phone: '050-0000002', pin: '1234', status: 'approved' }
+      collectorAccounts: [
+        { id: 'col_1', name: 'Collector 1', phone: '050-0000001', pin: '1111', status: 'approved' },
+        { id: 'col_2', name: 'Collector 2', phone: '050-0000002', pin: '2222', status: 'approved' }
       ],
       partners: [
         { id: 'p1', name: 'পার্টনার ১ (Partner 1)', share: 50 },
@@ -829,12 +864,19 @@
       ],
       flatDefs: JSON.parse(JSON.stringify(DEFAULT_FLATS_META)),
       currentYear: 2026,
-      currentMonth: 11, // 0-indexed -> 11 = ডিসেম্বর ২০২৬
+      currentMonth: 11,
       selectedFlat: 'ALL',
       expenseExpanded: false,
       expandedRooms: {},
       months: {}
     };
+
+    function syncCollectorNamesList() {
+      const approved = (appState.collectorAccounts || [])
+        .filter(c => c.status === 'approved')
+        .map(c => c.name);
+      appState.collectors = approved.length > 0 ? approved : ['Collector 1'];
+    }
 
     function loadState() {
       try {
@@ -843,6 +885,13 @@
           const parsed = JSON.parse(raw);
           appState = { ...appState, ...parsed };
         }
+        if (!Array.isArray(appState.collectorAccounts) || appState.collectorAccounts.length === 0) {
+          appState.collectorAccounts = [
+            { id: 'col_1', name: 'Collector 1', phone: '050-0000001', pin: '1111', status: 'approved' },
+            { id: 'col_2', name: 'Collector 2', phone: '050-0000002', pin: '2222', status: 'approved' }
+          ];
+        }
+        syncCollectorNamesList();
         if (!Array.isArray(appState.partners) || appState.partners.length === 0) {
           appState.partners = [
             { id: 'p1', name: 'পার্টনার ১ (Partner 1)', share: 50 },
@@ -851,15 +900,6 @@
         }
         if (!Array.isArray(appState.flatDefs) || appState.flatDefs.length === 0) {
           appState.flatDefs = JSON.parse(JSON.stringify(DEFAULT_FLATS_META));
-        }
-        if (!Array.isArray(appState.registeredCollectors) || appState.registeredCollectors.length === 0) {
-          appState.registeredCollectors = (appState.collectors || ['Collector 1']).map((name, idx) => ({
-            id: 'rc_' + (idx + 1),
-            name,
-            phone: '050-000000' + (idx + 1),
-            pin: '1234',
-            status: 'approved'
-          }));
         }
       } catch (e) {
         console.error('State load error:', e);
@@ -896,104 +936,110 @@
     }
 
     // ================= লগইন, লগআউট ও কালেক্টর নিবন্ধন =================
-    function renderAuthGate() {
+    function updateAuthView() {
       const gate = document.getElementById('auth-gate');
       const shell = document.getElementById('app-shell');
-      if (appState.isLoggedIn === false) {
+      if (!appState.isLoggedIn) {
         gate.classList.remove('hidden');
         shell.classList.add('hidden');
-        populateAuthCollectorSelect();
+        populateAuthCollectors();
+        onAuthRoleChange();
       } else {
         gate.classList.add('hidden');
         shell.classList.remove('hidden');
       }
     }
 
-    function populateAuthCollectorSelect() {
-      const sel = document.getElementById('inp-auth-col-id');
-      if (!sel) return;
-      const list = appState.registeredCollectors || [];
-      if (list.length === 0) {
-        sel.innerHTML = `<option value="">${t('কোনো কালেক্টর নিবন্ধিত নেই', 'No collector registered')}</option>`;
-      } else {
-        sel.innerHTML = list.map(c => {
-          const statusTag = c.status === 'pending' ? ` (${t('অনুমোদন বাকি', 'Pending')})` : '';
-          return `<option value="${c.id}">${c.name}${statusTag}</option>`;
-        }).join('');
-      }
-    }
-
     function switchAuthTab(tab) {
       const loginForm = document.getElementById('form-auth-login');
       const regForm = document.getElementById('form-auth-register');
-      const tabLogin = document.getElementById('tab-auth-login');
-      const tabReg = document.getElementById('tab-auth-reg');
-      document.getElementById('auth-login-error').classList.add('hidden');
+      const btnLogin = document.getElementById('tab-auth-login');
+      const btnReg = document.getElementById('tab-auth-register');
+
+      document.getElementById('auth-login-msg').classList.add('hidden');
       document.getElementById('auth-reg-msg').classList.add('hidden');
 
       if (tab === 'login') {
         loginForm.classList.remove('hidden');
         regForm.classList.add('hidden');
-        tabLogin.className = 'py-2 rounded-xl bg-[#1c5e3a] text-white text-xs font-bold shadow-xs';
-        tabReg.className = 'py-2 rounded-xl text-[#4a5a50] text-xs font-bold';
-        populateAuthCollectorSelect();
+        btnLogin.className = 'py-2 rounded-xl bg-[#1c5e3a] text-white text-xs font-bold shadow-xs';
+        btnReg.className = 'py-2 rounded-xl text-[#4a5a50] text-xs font-bold';
       } else {
         loginForm.classList.add('hidden');
         regForm.classList.remove('hidden');
-        tabReg.className = 'py-2 rounded-xl bg-[#285ea8] text-white text-xs font-bold shadow-xs';
-        tabLogin.className = 'py-2 rounded-xl text-[#4a5a50] text-xs font-bold';
+        btnReg.className = 'py-2 rounded-xl bg-[#285ea8] text-white text-xs font-bold shadow-xs';
+        btnLogin.className = 'py-2 rounded-xl text-[#4a5a50] text-xs font-bold';
       }
     }
 
-    function toggleAuthRoleSelect() {
-      const role = document.getElementById('inp-auth-role').value;
-      const box = document.getElementById('box-auth-collector');
-      box.classList.toggle('hidden', role !== 'collector');
-      if (role === 'collector') populateAuthCollectorSelect();
+    function populateAuthCollectors() {
+      const sel = document.getElementById('inp-auth-collector');
+      const approved = (appState.collectorAccounts || []).filter(c => c.status === 'approved');
+      if (approved.length === 0) {
+        sel.innerHTML = `<option value="">${t('কোনো অনুমোদিত কালেক্টর নেই', 'No approved collectors')}</option>`;
+      } else {
+        sel.innerHTML = approved.map(c => `<option value="${c.id}">${c.name} (${c.phone})</option>`).join('');
+      }
     }
 
-    function handleAuthLogin(e) {
+    function onAuthRoleChange() {
+      const role = document.getElementById('inp-auth-role').value;
+      const colWrap = document.getElementById('auth-collector-select-wrap');
+      const hint = document.getElementById('auth-pin-hint');
+      if (role === 'collector') {
+        colWrap.classList.remove('hidden');
+        hint.textContent = t('নিবন্ধনের সময় সেট করা পিন দিন (ডিফল্ট: 1111)', 'Enter your registered PIN (Default: 1111)');
+      } else {
+        colWrap.classList.add('hidden');
+        hint.textContent = t('অ্যাডমিন ডিফল্ট পিন: 1234', 'Admin Default PIN: 1234');
+      }
+    }
+
+    function handleAppLogin(e) {
       e.preventDefault();
       const role = document.getElementById('inp-auth-role').value;
       const pin = document.getElementById('inp-auth-pin').value.trim();
-      const errBox = document.getElementById('auth-login-error');
-      errBox.classList.add('hidden');
+      const msgBox = document.getElementById('auth-login-msg');
 
       if (role === 'admin') {
-        if (pin !== appState.adminPin) {
-          errBox.textContent = t('❌ ভুল অ্যাডমিন পিন! সঠিক পিন দিন।', '❌ Wrong Admin PIN!');
-          errBox.classList.remove('hidden');
-          return;
+        if (pin === appState.adminPin) {
+          appState.isLoggedIn = true;
+          appState.role = 'admin';
+          document.getElementById('inp-auth-pin').value = '';
+          msgBox.classList.add('hidden');
+          saveState();
+          renderAll();
+        } else {
+          msgBox.textContent = t('অ্যাডমিন পিন সঠিক নয়!', 'Incorrect Admin PIN!');
+          msgBox.className = 'p-2.5 rounded-xl bg-[#fdeaea] text-[#b83232] text-xs font-bold text-center';
         }
-        appState.role = 'admin';
-        appState.isLoggedIn = true;
-      } else {
-        const colId = document.getElementById('inp-auth-col-id').value;
-        const col = (appState.registeredCollectors || []).find(c => c.id === colId);
-        if (!col) {
-          errBox.textContent = t('❌ কালেক্টর নির্বাচন করুন বা আগে নিবন্ধন করুন।', '❌ Select or register a collector first.');
-          errBox.classList.remove('hidden');
-          return;
-        }
-        if (col.status !== 'approved') {
-          errBox.textContent = t('⏳ আপনার নিবন্ধন এখনো অ্যাডমিন অনুমোদন করেননি। অনুমোদনের পর লগইন করতে পারবেন।', '⏳ Your registration is pending Admin approval.');
-          errBox.classList.remove('hidden');
-          return;
-        }
-        if (pin !== col.pin) {
-          errBox.textContent = t('❌ ভুল পিন! সঠিক কালেক্টর পিন দিন।', '❌ Wrong Collector PIN!');
-          errBox.classList.remove('hidden');
-          return;
-        }
-        appState.role = 'collector';
-        appState.activeCollector = col.name;
-        appState.isLoggedIn = true;
+        return;
       }
 
-      document.getElementById('inp-auth-pin').value = '';
-      saveState();
-      renderAuthGate();
-      renderAll();
+      const colId = document.getElementById('inp-auth-collector').value;
+      const account = (appState.collectorAccounts || []).find(c => c.id === colId);
+      if (!account) {
+        msgBox.textContent = t('কোনো অনুমোদিত কালেক্টর পাওয়া যায়নি!', 'No approved collector selected!');
+        msgBox.className = 'p-2.5 rounded-xl bg-[#fdeaea] text-[#b83232] text-xs font-bold text-center';
+        return;
+      }
+      if (account.status !== 'approved') {
+        msgBox.textContent = t('আপনার অ্যাকাউন্টটি এখনো অ্যাডমিন অনুমোদন দেননি।', 'Your account is pending Admin approval.');
+        msgBox.className = 'p-2.5 rounded-xl bg-[#fcf2d6] text-[#a87914] text-xs font-bold text-center';
+        return;
+      }
+      if (pin === account.pin) {
+        appState.isLoggedIn = true;
+        appState.role = 'collector';
+        appState.activeCollector = account.name;
+        document.getElementById('inp-auth-pin').value = '';
+        msgBox.classList.add('hidden');
+        saveState();
+        renderAll();
+      } else {
+        msgBox.textContent = t('কালেক্টর পিন সঠিক নয়!', 'Incorrect Collector PIN!');
+        msgBox.className = 'p-2.5 rounded-xl bg-[#fdeaea] text-[#b83232] text-xs font-bold text-center';
+      }
     }
 
     function handleCollectorRegister(e) {
@@ -1005,43 +1051,31 @@
 
       if (!name || !phone || pin.length < 4) return;
 
-      const exists = (appState.registeredCollectors || []).some(
-        c => c.name.toLowerCase() === name.toLowerCase() || c.phone === phone
-      );
-      if (exists) {
-        msgBox.className = 'text-xs font-bold px-3.5 py-2.5 rounded-xl bg-[#fdeaea] text-[#b83232]';
-        msgBox.textContent = t('⚠️ এই নাম বা মোবাইল নম্বর ইতিমধ্যে নিবন্ধিত আছে।', '⚠️ Name or mobile already registered.');
-        msgBox.classList.remove('hidden');
-        return;
-      }
-
-      appState.registeredCollectors = appState.registeredCollectors || [];
-      appState.registeredCollectors.push({
-        id: 'rc_' + Date.now(),
+      appState.collectorAccounts.push({
+        id: 'col_' + Date.now(),
         name,
         phone,
         pin,
         status: 'pending',
         createdAt: todayISO()
       });
-
       saveState();
+
       document.getElementById('inp-reg-name').value = '';
       document.getElementById('inp-reg-phone').value = '';
       document.getElementById('inp-reg-pin').value = '';
 
-      msgBox.className = 'text-xs font-bold px-3.5 py-2.5 rounded-xl bg-[#e4f1e9] text-[#1c5e3a]';
       msgBox.textContent = t(
-        '✅ নিবন্ধন আবেদন অ্যাডমিন প্যানেলে পাঠানো হয়েছে! অ্যাডমিন অনুমোদন দিলেই আপনি লগইন করতে পারবেন।',
-        '✅ Registration sent to Admin panel! You can login once Admin approves.'
+        '✅ নিবন্ধন আবেদন সফলভাবে পাঠানো হয়েছে! অ্যাডমিন প্যানেল থেকে অনুমোদন দিলেই লগইন করতে পারবেন।',
+        '✅ Registration submitted! You can login once Admin approves your request.'
       );
-      msgBox.classList.remove('hidden');
+      msgBox.className = 'p-2.5 rounded-xl bg-[#e4f1e9] text-[#1c5e3a] text-xs font-bold text-center';
     }
 
-    function logoutUser() {
+    function logoutApp() {
       appState.isLoggedIn = false;
       saveState();
-      renderAuthGate();
+      renderAll();
     }
 
     // ================= নেভিগেশন ও রোল সুইচ =================
@@ -1182,7 +1216,7 @@
       document.getElementById('current-month-label').textContent = formatMonthTitle();
       document.getElementById('header-role-sub').textContent = appState.role === 'admin'
         ? t('অ্যাডমিন', 'Admin')
-        : `${t('কালেক্টর', 'Collector')} (${appState.activeCollector || 'Collector 1'})`;
+        : `${t('কালেক্টর:', 'Collector:')} ${appState.activeCollector || 'Collector'}`;
 
       const btnCol = document.getElementById('btn-role-collector');
       const btnAdm = document.getElementById('btn-role-admin');
@@ -1204,18 +1238,20 @@
       document.getElementById('lbl-collector-ledger').textContent = t('কালেক্টর হিসাব', 'Collector Ledger');
       document.getElementById('lbl-monthly-report').textContent = t('মাসিক রিপোর্ট', 'Monthly Report');
 
-      // লগইন / নিবন্ধন স্ক্রিন অনুবাদ
-      document.getElementById('lbl-auth-subtitle').textContent = t('রুম ভাড়া ও খরচ ব্যবস্থাপনা', 'Room Rent & Expense Management');
-      document.getElementById('tab-auth-login').textContent = t('লগইন (Login)', 'Login');
-      document.getElementById('tab-auth-reg').textContent = t('কালেক্টর নিবন্ধন', 'Collector Registration');
+      // লগইন ও নিবন্ধন স্ক্রিন অনুবাদ
+      document.getElementById('auth-sub').textContent = t('রুম ভাড়া ও খরচ ব্যবস্থাপনা', 'Room Rent & Expense Management');
+      document.getElementById('tab-auth-login').textContent = t('🔐 লগইন (Login)', '🔐 Login');
+      document.getElementById('tab-auth-register').textContent = t('📝 কালেক্টর নিবন্ধন', '📝 Collector Register');
       document.getElementById('lbl-auth-role').textContent = t('ভূমিকা নির্বাচন করুন', 'Select Role');
-      document.getElementById('lbl-auth-col-pick').textContent = t('কালেক্টর নির্বাচন করুন', 'Select Collector');
+      document.getElementById('lbl-auth-col-pick').textContent = t('অনুমোদিত কালেক্টর বাছুন', 'Select Approved Collector');
       document.getElementById('lbl-auth-pin').textContent = t('পিন / পাসওয়ার্ড', 'PIN / Password');
-      document.getElementById('btn-auth-login-submit').textContent = t('লগইন করুন', 'Login');
+      document.getElementById('btn-auth-login-submit').textContent = t('প্রবেশ করুন (Login)', 'Login Now');
       document.getElementById('lbl-reg-name').textContent = t('কালেক্টরের পূর্ণ নাম', 'Collector Full Name');
+      document.getElementById('inp-reg-name').placeholder = t('যেমন: কামরুল হাসান', 'e.g., Kamrul Hasan');
       document.getElementById('lbl-reg-phone').textContent = t('মোবাইল নম্বর', 'Mobile Number');
       document.getElementById('lbl-reg-pin').textContent = t('নতুন পিন সেট করুন (কমপক্ষে ৪ সংখ্যা)', 'Set New PIN (Min 4 digits)');
       document.getElementById('btn-reg-submit').textContent = t('নিবন্ধন আবেদন পাঠান', 'Submit Registration');
+      document.getElementById('lbl-reg-note').textContent = t('নিবন্ধনের পর অ্যাডমিন অনুমোদন দিলেই আপনি লগইন করতে পারবেন।', 'After registration, you can login once Admin approves.');
 
       document.getElementById('lbl-total-collected').textContent = t('মোট আদায়', 'Total Collected');
       document.getElementById('lbl-expected').textContent = t('নির্ধারিত:', 'Target:');
@@ -1291,13 +1327,12 @@
       document.getElementById('inp-ho-amount').placeholder = t('পরিমাণ (AED)', 'Amount (AED)');
       document.getElementById('btn-save-handover').textContent = t('হস্তান্তর নিশ্চিত করুন', 'Confirm Handover');
 
-      document.getElementById('lbl-rep-title').textContent = t('মাসিক আয়-ব্যয় ও রুম ভাড়া হিসাব বিবরণী', 'Monthly Income-Expense & Room Rent Statement');
+      document.getElementById('lbl-rep-title').textContent = t('মাসিক আয়-ব্যয় ও রুম ভাড়া হিসাব বিবরণী', 'Monthly Income & Expense Statement');
       document.getElementById('btn-print-rep').textContent = t('প্রিন্ট / PDF', 'Print / PDF');
       document.getElementById('lbl-notice-title').textContent = t('রুম বুকিং ও খালি হওয়ার নোটিশ', 'Booking & Vacate Notices');
 
       document.getElementById('lbl-set-title').textContent = t('অ্যাডমিন সেটিংস', 'Admin Settings');
-      document.getElementById('lbl-col-approval-title').textContent = t('👥 কালেক্টর তালিকা ও অনুমোদন', '👥 Collector List & Approval');
-      document.getElementById('lbl-col-approval-sub').textContent = t('অনুমোদন দিলে লগইন করতে পারবে', 'Approved collectors can login');
+      document.getElementById('lbl-col-mgmt-title').textContent = t('👥 কালেক্টর নিবন্ধন ও অনুমোদন', '👥 Collector Registration & Approval');
       document.getElementById('lbl-hide-dep-title').textContent = t('কালেক্টরের কাছে ডিপোজিট গোপন', 'Hide Deposit from Collector');
       document.getElementById('lbl-hide-dep-sub').textContent = t('চালু থাকলে কালেক্টর মোডে ভাড়া ও ডিপোজিট লক থাকবে', 'When enabled, rent & deposit are locked in Collector mode');
       document.getElementById('lbl-manage-flats').textContent = t('ফ্ল্যাট ও রুম সংখ্যা নিয়ন্ত্রণ', 'Manage Flats & Room Count');
@@ -1314,24 +1349,23 @@
       document.getElementById('btn-pin-cancel').textContent = t('বাতিল', 'Cancel');
       document.getElementById('btn-pin-submit').textContent = t('প্রবেশ করুন', 'Login');
 
-      // পেন্ডিং কালেক্টর ব্যাজ
-      const pendingCount = (appState.registeredCollectors || []).filter(c => c.status === 'pending').length;
-      const badge = document.getElementById('pending-col-badge');
-      if (pendingCount > 0) {
-        badge.textContent = toBnNum(pendingCount);
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-
-      // অ্যাডমিন সেটিংস গিয়ার বাটন এবং সেকশন অ্যাকশন বাটন
+      // অ্যাডমিন সেটিংস গিয়ার বাটন, পেন্ডিং ব্যাজ এবং সেকশন অ্যাকশন বাটন
       const gearBtn = document.getElementById('btn-admin-gear');
       const secActions = document.getElementById('admin-section-actions');
+      const pendingCount = (appState.collectorAccounts || []).filter(c => c.status === 'pending').length;
+      const badge = document.getElementById('pending-col-badge');
+
       if (appState.role === 'admin') {
         gearBtn.classList.remove('hidden');
         gearBtn.classList.add('inline-flex');
         secActions.classList.remove('hidden');
         secActions.classList.add('flex');
+        if (pendingCount > 0) {
+          badge.textContent = toBnNum(pendingCount);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
       } else {
         gearBtn.classList.add('hidden');
         gearBtn.classList.remove('inline-flex');
@@ -1406,6 +1440,7 @@
 
       // সব ফ্ল্যাট সিলেক্ট থাকলে ফ্ল্যাট কার্ড দেখাবে (ডেস্কটপে ২ কলাম গ্রিড)
       if (appState.selectedFlat === 'ALL') {
+        container.className = 'grid grid-cols-1 lg:grid-cols-2 gap-3 pb-6';
         container.innerHTML = mData.flats.map(flat => {
           let fExp = 0;
           let fPaid = 0;
@@ -1441,7 +1476,8 @@
         return;
       }
 
-      // নির্দিষ্ট ফ্ল্যাটে গেলে ওই ফ্ল্যাটের সব রুমের তালিকা দেখাবে (ডেস্কটপে ২ কলাম রুম গ্রিড)
+      // নির্দিষ্ট ফ্ল্যাটে গেলে ওই ফ্ল্যাটের সব রুমের তালিকা দেখাবে (ডেস্কটপে ২ কলাম গ্রিড)
+      container.className = 'space-y-3 pb-6';
       const flat = mData.flats.find(f => f.id === appState.selectedFlat);
       if (!flat) return;
 
@@ -1505,7 +1541,7 @@
         }
 
         return `
-          <div class="py-3.5 lg:px-3 lg:rounded-2xl lg:bg-[#f9faf8] lg:border lg:border-black/[0.04] border-b border-black/[0.045] lg:border-b flex items-center justify-between gap-2">
+          <div class="py-3.5 lg:p-3.5 lg:rounded-2xl lg:bg-[#f8f9f7] lg:border lg:border-black/5 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[16px] font-bold text-[#18221c]">${roomTitle}</span>
@@ -1523,7 +1559,7 @@
       }).join('');
 
       container.innerHTML = `
-        <div class="soft-card p-4 lg:p-5 lg:col-span-2">
+        <div class="soft-card p-4 lg:p-5">
           <div class="flex items-center justify-between pb-2.5 border-b border-black/[0.05]">
             <div class="flex items-center gap-2.5">
               <h3 class="text-[18px] font-bold text-[#18221c]">${flatTitle}</h3>
@@ -1565,6 +1601,7 @@
     }
 
     function renderAll() {
+      updateAuthView();
       applyLanguageTexts();
       renderFlatTabs();
       renderKPIs();
@@ -2117,11 +2154,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       `;
 
       const sel = document.getElementById('inp-ho-collector');
-      const approvedNames = (appState.registeredCollectors || [])
-        .filter(c => c.status === 'approved')
-        .map(c => c.name);
-      const colNames = approvedNames.length > 0 ? approvedNames : appState.collectors;
-      sel.innerHTML = colNames.map(c => `<option value="${c}">${c}</option>`).join('');
+      sel.innerHTML = appState.collectors.map(c => `<option value="${c}">${c}</option>`).join('');
 
       const hist = document.getElementById('handover-history-list');
       hist.innerHTML = mData.handovers.length === 0
@@ -2248,7 +2281,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
       document.getElementById('report-body').innerHTML = `
         <div class="rounded-2xl bg-gradient-to-br from-[#f8fafc] via-[#f1f5f9] to-[#eef2ff] border border-slate-200/90 p-3.5 sm:p-4 space-y-4 shadow-inner">
-          <div class="rounded-2xl bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#134e4a] text-white p-4 shadow-sm flex flex-wrap items-start justify-between gap-2">
+          <div class="rep-dark-header rounded-2xl bg-[#0f172a] bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#134e4a] text-white p-4 shadow-sm flex flex-wrap items-start justify-between gap-2">
             <div>
               <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-emerald-200 text-[10px] font-extrabold tracking-widest uppercase">
                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> OFFICIAL MONTHLY STATEMENT
@@ -2259,36 +2292,38 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
                 ${t('প্রস্তুতকারক:', 'Prepared By:')} <strong class="text-emerald-200">${preparer}</strong>
               </div>
             </div>
-            <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-bold backdrop-blur-xs">${scopeLabel}</span>
+            <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-white text-xs font-bold">${scopeLabel}</span>
           </div>
 
+          <!-- ৪টি মডার্ন সারাংশ কার্ড -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="p-3 rounded-2xl bg-white/95 border border-slate-200/80 shadow-xs">
+            <div class="p-3 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
               <div class="text-[11px] text-slate-500 font-semibold">${t('মোট নির্ধারিত ভাড়া', 'Total Target Rent')}</div>
               <div class="text-base font-extrabold text-slate-900 mt-1">${toBnNum(stats.totalExpected)} AED</div>
               <div class="text-[11px] text-emerald-700 font-bold mt-1">${t('আদায়ের হার:', 'Collection Rate:')} ${toBnNum(collectionRate)}%</div>
             </div>
 
-            <div class="p-3 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50/80 border border-emerald-200/80 shadow-xs">
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/80 shadow-xs">
               <div class="text-[11px] text-emerald-800 font-semibold">${t('সর্বমোট আয়', 'Total Income')}</div>
               <div class="text-base font-extrabold text-emerald-700 mt-1">${toBnNum(stats.totalCollected)} AED</div>
               <div class="text-[11px] text-amber-700 font-bold mt-1">${t('চলতি বাকি:', 'Current Due:')} ${toBnNum(stats.totalDue)} AED</div>
             </div>
 
-            <div class="p-3 rounded-2xl bg-gradient-to-br from-rose-50 to-orange-50/70 border border-rose-200/80 shadow-xs">
+            <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200/80 shadow-xs">
               <div class="text-[11px] text-rose-800 font-semibold">${t('সর্বমোট চূড়ান্ত ব্যয়', 'Total Final Expense')}</div>
               <div class="text-base font-extrabold text-rose-700 mt-1">${toBnNum(stats.totalExpense)} AED</div>
               <div class="text-[10px] text-slate-600 mt-1">${t('DEWA, ইন্টারনেট, মেইনটে. ও মূল ভাড়া', 'DEWA, Internet, Maint. & Main Rent')}</div>
             </div>
 
-            <div class="p-3 rounded-2xl bg-gradient-to-br from-[#0f172a] to-[#1e3a8a] text-white shadow-xs">
+            <div class="rep-net-card p-3 rounded-2xl bg-[#1e3a8a] text-white shadow-xs">
               <div class="text-[11px] text-sky-100 font-semibold">${t('চূড়ান্ত নিট লাভ / ক্ষতি', 'Final Net Profit / Loss')}</div>
               <div class="text-base font-extrabold mt-1 ${netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${toBnNum(netProfit)} AED</div>
-              <div class="text-[10px] text-slate-300 mt-1">${t('আয় − মোট ব্যয়', 'Income − Total Expense')}</div>
+              <div class="text-[10px] text-slate-200 mt-1">${t('আয় − মোট ব্যয়', 'Income − Total Expense')}</div>
             </div>
           </div>
 
-          <div class="bg-white/95 rounded-2xl p-3 border border-slate-200/80 shadow-xs space-y-2">
+          <!-- ১. ফ্ল্যাট অনুযায়ী আয় ও ব্যয়ের পূর্ণাঙ্গ হিসাব -->
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs space-y-2">
             <div class="flex items-center justify-between">
               <h4 class="text-xs font-extrabold text-slate-900">${t('১. ফ্ল্যাট অনুযায়ী আয় ও ব্যয়ের পূর্ণাঙ্গ হিসাব', '1. Complete Flat-wise Income & Expense Account')}</h4>
               <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[11px] font-bold text-slate-600">${formatMonthTitle()}</span>
@@ -2296,24 +2331,24 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
               <table class="w-full text-[11px] border-collapse">
                 <thead>
-                  <tr class="bg-gradient-to-r from-[#0f172a] to-[#1e293b] text-white">
-                    <th class="py-2 px-2 text-left">${t('ফ্ল্যাট', 'Flat')}</th>
-                    <th class="py-2 px-1.5 text-center">${t('রুম', 'Room')}</th>
-                    <th class="py-2 px-1.5 text-right">${t('নির্ধারিত', 'Target')}</th>
-                    <th class="py-2 px-1.5 text-right">${t('আদায়', 'Paid')}</th>
-                    <th class="py-2 px-1.5 text-right">${t('বাকি', 'Due')}</th>
-                    <th class="py-2 px-1.5 text-right">${t('ডিপোজিট', 'Deposit')}</th>
-                    <th class="py-2 px-1.5 text-right">DEWA</th>
-                    <th class="py-2 px-1.5 text-right">${t('মেইনটে.', 'Maint.')}</th>
-                    <th class="py-2 px-1.5 text-right">${t('মূল ভাড়া', 'Main Rent')}</th>
-                    <th class="py-2 px-2 text-right">${t('নিট লাভ', 'Net Profit')}</th>
+                  <tr class="bg-[#0f172a] text-white">
+                    <th class="py-2 px-2 text-left bg-[#0f172a] text-white">${t('ফ্ল্যাট', 'Flat')}</th>
+                    <th class="py-2 px-1.5 text-center bg-[#0f172a] text-white">${t('রুম', 'Room')}</th>
+                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">${t('নির্ধারিত', 'Target')}</th>
+                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">${t('আদায়', 'Paid')}</th>
+                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">${t('বাকি', 'Due')}</th>
+                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">${t('ডিপোজিট', 'Deposit')}</th>
+                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">DEWA</th>
+                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">${t('মেইনটে.', 'Maint.')}</th>
+                    <th class="py-2 px-1.5 text-right bg-[#0f172a] text-white">${t('মূল ভাড়া', 'Main Rent')}</th>
+                    <th class="py-2 px-2 text-right bg-[#0f172a] text-white">${t('নিট লাভ', 'Net Profit')}</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                   ${flatTableRows}
                 </tbody>
                 <tfoot>
-                  <tr class="bg-slate-100/90 font-extrabold border-t-2 border-slate-800 text-slate-900">
+                  <tr class="bg-slate-100 font-extrabold border-t-2 border-slate-800 text-slate-900">
                     <td class="py-2 px-2 whitespace-nowrap">${t('সর্বমোট', 'Total')} (${toBnNum(targetFlats.length)} ${t('ফ্ল্যাট', 'Flats')})</td>
                     <td class="py-2 px-1.5 text-center">${toBnNum(sumRooms)}</td>
                     <td class="py-2 px-1.5 text-right">${toBnNum(sumExp)}</td>
@@ -2334,7 +2369,8 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
             </div>
           </div>
 
-          <div class="bg-white/95 rounded-2xl p-3 border border-slate-200/80 shadow-xs space-y-2">
+          <!-- ২. ব্যয়ের খাতওয়ারি ও মেইনটেন্যান্স বিবরণ -->
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs space-y-2">
             <div class="flex items-center justify-between">
               <h4 class="text-xs font-extrabold text-slate-900">${t('২. ব্যয়ের খাতওয়ারি ও মেইনটেন্যান্স বিবরণ', '2. Category-wise Expense & Maintenance Details')}</h4>
               <span class="px-2.5 py-0.5 rounded-full bg-rose-50 text-xs font-bold text-rose-700">${t('মোট ব্যয়:', 'Total Expense:')} ${toBnNum(stats.totalExpense)} AED</span>
@@ -2357,7 +2393,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
                 <div class="font-extrabold text-slate-900 mt-0.5">${toBnNum(stats.flatRentExpense)} AED</div>
               </div>
             </div>
-            <div class="p-2.5 rounded-xl bg-slate-50/80 border border-slate-200/70 text-xs text-slate-700">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-700">
               ${maintDetailsList.length === 0
                 ? t('এই মাসে কোনো অতিরিক্ত মেইনটেন্যান্স খরচ নেই।', 'No additional maintenance expenses this month.')
                 : maintDetailsList.map(m => `<div class="flex justify-between py-0.5 border-b border-slate-200/60 last:border-b-0"><span>• ${m.desc} (${m.date})</span><strong class="text-slate-900">${toBnNum(m.amount)} AED</strong></div>`).join('')
@@ -2365,17 +2401,18 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
             </div>
           </div>
 
-          <div class="bg-white/95 rounded-2xl p-3 border border-slate-200/80 shadow-xs space-y-2">
+          <!-- ৩. মাসিক তুলনামূলক সারসংক্ষেপ (১ মাসের রিপোর্ট) -->
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs space-y-2">
             <h4 class="text-xs font-extrabold text-slate-900">${t('৩. মাসিক তুলনামূলক সারসংক্ষেপ (১ মাসের রিপোর্ট)', '3. Monthly Comparative Summary (1 Month Report)')}</h4>
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
               <table class="w-full text-xs border-collapse">
                 <thead>
-                  <tr class="bg-indigo-50/90 text-indigo-950 border-b border-indigo-100">
-                    <th class="py-2 px-3 text-left">${t('মাস', 'Month')}</th>
-                    <th class="py-2 px-2 text-right">${t('নির্ধারিত', 'Target')}</th>
-                    <th class="py-2 px-2 text-right">${t('মোট আয়', 'Total Income')}</th>
-                    <th class="py-2 px-2 text-right">${t('মোট ব্যয়', 'Total Expense')}</th>
-                    <th class="py-2 px-3 text-right">${t('নিট লাভ', 'Net Profit')}</th>
+                  <tr class="bg-[#0f172a] text-white">
+                    <th class="py-2 px-3 text-left bg-[#0f172a] text-white">${t('মাস', 'Month')}</th>
+                    <th class="py-2 px-2 text-right bg-[#0f172a] text-white">${t('নির্ধারিত', 'Target')}</th>
+                    <th class="py-2 px-2 text-right bg-[#0f172a] text-white">${t('মোট আয়', 'Total Income')}</th>
+                    <th class="py-2 px-2 text-right bg-[#0f172a] text-white">${t('মোট ব্যয়', 'Total Expense')}</th>
+                    <th class="py-2 px-3 text-right bg-[#0f172a] text-white">${t('নিট লাভ', 'Net Profit')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -2391,7 +2428,8 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
             </div>
           </div>
 
-          <div class="bg-white/95 rounded-2xl p-3 border border-slate-200/80 shadow-xs space-y-2">
+          <!-- ৪. চূড়ান্ত নিট লাভ-ক্ষতি অনুযায়ী পার্টনার বণ্টন -->
+          <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs space-y-2">
             <div class="flex items-center justify-between">
               <h4 class="text-xs font-extrabold text-slate-900">${t('৪. চূড়ান্ত নিট লাভ-ক্ষতি অনুযায়ী পার্টনার বণ্টন', '4. Partner Distribution Based on Final Net Profit/Loss')}</h4>
               <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-xs font-bold text-indigo-700">${t('মোট শেয়ার:', 'Total Share:')} ${toBnNum(totalSharePct)}%</span>
@@ -2399,17 +2437,17 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
               <table class="w-full text-xs border-collapse">
                 <thead>
-                  <tr class="bg-gradient-to-r from-indigo-50 to-sky-50 text-indigo-950 border-b border-indigo-100">
-                    <th class="py-2 px-3 text-left">${t('পার্টনারের নাম', 'Partner Name')}</th>
-                    <th class="py-2 px-3 text-center">${t('শেয়ার (%)', 'Share (%)')}</th>
-                    <th class="py-2 px-3 text-right">${t('প্রাপ্য নিট লাভ / ক্ষতি (AED)', 'Payable Net Profit / Loss (AED)')}</th>
+                  <tr class="bg-[#0f172a] text-white">
+                    <th class="py-2 px-3 text-left bg-[#0f172a] text-white">${t('পার্টনারের নাম', 'Partner Name')}</th>
+                    <th class="py-2 px-3 text-center bg-[#0f172a] text-white">${t('শেয়ার (%)', 'Share (%)')}</th>
+                    <th class="py-2 px-3 text-right bg-[#0f172a] text-white">${t('প্রাপ্য নিট লাভ / ক্ষতি (AED)', 'Payable Net Profit / Loss (AED)')}</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                   ${partnerTableRows || `<tr><td colspan="3" class="py-2 px-3 text-center text-slate-500">${t('কোনো পার্টনার যুক্ত নেই।', 'No partners configured.')}</td></tr>`}
                 </tbody>
                 <tfoot>
-                  <tr class="bg-slate-100/90 font-extrabold border-t border-slate-300 text-slate-900">
+                  <tr class="bg-slate-100 font-extrabold border-t border-slate-300 text-slate-900">
                     <td class="py-2 px-3">${t('বন্টিত মোট', 'Total Distributed')}</td>
                     <td class="py-2 px-3 text-center">${toBnNum(totalSharePct)}%</td>
                     <td class="py-2 px-3 text-right ${totalPartnerPaid >= 0 ? 'text-emerald-700' : 'text-rose-700'}">${toBnNum(totalPartnerPaid)} AED</td>
@@ -2419,6 +2457,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
             </div>
           </div>
 
+          <!-- অফিসিয়াল স্বাক্ষর ও সময় ফুটার -->
           <div class="pt-4 border-t border-dashed border-slate-300 flex items-end justify-between text-[11px] text-slate-600">
             <div class="text-center">
               <div class="font-bold text-slate-900 mb-1">${preparer}</div>
@@ -2654,7 +2693,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       renderAll();
     }
 
-    // ================= অ্যাডমিন সেটিংস, কালেক্টর অনুমোদন ও রুম সংখ্যা নিয়ন্ত্রণ =================
+    // ================= অ্যাডমিন সেটিংস ও কালেক্টর অনুমোদন =================
     function openAdminSettings() {
       document.getElementById('chk-hide-deposit').checked = !!appState.hideDepositForCollector;
       renderAdminCollectorsControl();
@@ -2665,60 +2704,49 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     function renderAdminCollectorsControl() {
       const box = document.getElementById('admin-collectors-list');
-      const list = appState.registeredCollectors || [];
+      const list = appState.collectorAccounts || [];
+      document.getElementById('lbl-col-count-tag').textContent = `${toBnNum(list.length)} ${t('জন', 'Total')}`;
+
       if (list.length === 0) {
-        box.innerHTML = `<p class="text-xs text-[#69756e] py-1">${t('কোনো নিবন্ধিত কালেক্টর নেই।', 'No registered collectors yet.')}</p>`;
+        box.innerHTML = `<p class="text-xs text-[#69756e] py-1">${t('কোনো নিবন্ধিত কালেক্টর নেই।', 'No collectors registered yet.')}</p>`;
         return;
       }
+
       box.innerHTML = list.map(c => {
         const isPending = c.status === 'pending';
         return `
-          <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-black/5 text-xs gap-2">
+          <div class="bg-white p-2.5 rounded-xl border ${isPending ? 'border-amber-300 bg-amber-50/40' : 'border-black/5'} flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
-              <div class="font-bold text-[#18221c] truncate">${c.name} <span class="text-[#69756e] font-normal">(${c.phone})</span></div>
-              <div class="text-[11px] ${isPending ? 'text-[#a87914] font-bold' : 'text-[#1c5e3a] font-semibold'}">
-                ${isPending ? t('⏳ অনুমোদনের অপেক্ষায়', '⏳ Pending Approval') : t('✅ অনুমোদিত কালেক্টর', '✅ Approved Collector')}
+              <div class="font-bold text-[#18221c] flex items-center gap-1.5">
+                <span>${c.name}</span>
+                <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold ${isPending ? 'bg-[#fcf2d6] text-[#a87914]' : 'bg-[#e4f1e9] text-[#1c5e3a]'}">
+                  ${isPending ? t('অপেক্ষমাণ', 'Pending') : t('অনুমোদিত', 'Approved')}
+                </span>
               </div>
+              <div class="text-[11px] text-[#69756e]">📱 ${c.phone} • PIN: ${c.pin}</div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${isPending
-                ? `<button type="button" onclick="approveCollector('${c.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c5e3a] text-white font-bold">${t('অনুমোদন দিন', 'Approve')}</button>`
-                : `<button type="button" onclick="suspendCollector('${c.id}')" class="px-2 py-1 rounded-lg bg-[#fcf2d6] text-[#a87914] font-bold">${t('স্থগিত', 'Suspend')}</button>`
-              }
-              <button type="button" onclick="deleteCollector('${c.id}')" class="px-2 py-1 rounded-lg bg-[#fdeaea] text-[#b83232] font-bold">✕</button>
+            <div class="flex items-center gap-1 shrink-0">
+              ${isPending ? `<button type="button" onclick="approveCollectorAccount('${c.id}')" class="px-2.5 py-1 rounded-lg bg-[#1c5e3a] text-white text-[11px] font-bold">${t('অনুমোদন দিন', 'Approve')}</button>` : ''}
+              <button type="button" onclick="deleteCollectorAccount('${c.id}')" class="px-2 py-1 rounded-lg bg-[#fdeaea] text-[#b83232] text-[11px] font-bold">✕</button>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function approveCollector(colId) {
-      const col = (appState.registeredCollectors || []).find(c => c.id === colId);
+    function approveCollectorAccount(colId) {
+      const col = (appState.collectorAccounts || []).find(c => c.id === colId);
       if (!col) return;
       col.status = 'approved';
-      if (!appState.collectors.includes(col.name)) {
-        appState.collectors.push(col.name);
-      }
+      syncCollectorNamesList();
       saveState();
       renderAdminCollectorsControl();
       renderAll();
     }
 
-    function suspendCollector(colId) {
-      const col = (appState.registeredCollectors || []).find(c => c.id === colId);
-      if (!col) return;
-      col.status = 'pending';
-      saveState();
-      renderAdminCollectorsControl();
-      renderAll();
-    }
-
-    function deleteCollector(colId) {
-      const col = (appState.registeredCollectors || []).find(c => c.id === colId);
-      appState.registeredCollectors = (appState.registeredCollectors || []).filter(c => c.id !== colId);
-      if (col) {
-        appState.collectors = appState.collectors.filter(name => name !== col.name);
-      }
+    function deleteCollectorAccount(colId) {
+      appState.collectorAccounts = (appState.collectorAccounts || []).filter(c => c.id !== colId);
+      syncCollectorNamesList();
       saveState();
       renderAdminCollectorsControl();
       renderAll();
@@ -2838,6 +2866,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
           const parsed = JSON.parse(e.target.result);
           if (parsed && parsed.months) {
             appState = { ...appState, ...parsed };
+            syncCollectorNamesList();
             saveState();
             closeModal('settings-modal');
             renderAll();
@@ -2862,7 +2891,6 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     // অ্যাপ চালু
     loadState();
-    renderAuthGate();
     renderAll();
   </script>
 </body>
