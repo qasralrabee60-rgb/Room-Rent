@@ -407,7 +407,10 @@
           <h3 id="rent-modal-title" class="text-lg font-bold text-[#18221c]">ফ্ল্যাট ১০৬ — রুম ১</h3>
           <p id="rent-modal-sub" class="text-xs text-[#69756e]">ডিসেম্বর ২০২৬</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-clear-room" onclick="clearRoomData()" class="hidden pill-btn px-2.5 py-1 rounded-full bg-[#fdeaea] text-[#b83232] text-xs font-bold">
+            🧹 <span id="lbl-clear-room-btn">মুছুন</span>
+          </button>
           <button type="button" onclick="sendWhatsAppReceipt()" class="pill-btn px-3 py-1 rounded-full bg-[#e4f1e9] text-[#1c5e3a] text-xs font-bold">
             📱 <span id="lbl-wa-btn">রসিদ</span>
           </button>
@@ -488,6 +491,9 @@
               </button>
               <button type="button" id="btn-ref-other" onclick="selectRefOption('Other')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#f5f6f2] text-xs font-bold text-[#4a5a50] flex items-center gap-2">
                 📝 আদার (লিখুন)
+              </button>
+              <button type="button" id="btn-ref-clear" onclick="selectRefOption('Clear')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-[#fdeaea] text-xs font-bold text-[#b83232] flex items-center gap-2">
+                🧹 নোট মুছুন (Clear)
               </button>
             </div>
           </div>
@@ -1541,6 +1547,8 @@
 
       // মোডালসমূহের বাংলা/ইংরেজি টেক্সট
       document.getElementById('lbl-wa-btn').textContent = t('রসিদ', 'Receipt');
+      document.getElementById('lbl-clear-room-btn').textContent = t('রিসেট', 'Reset');
+      document.getElementById('btn-ref-clear').textContent = t('🧹 নোট মুছুন (Clear)', '🧹 Clear Note');
       document.getElementById('lbl-m-exp').textContent = t('নির্ধারিত', 'Expected');
       document.getElementById('lbl-m-paid').textContent = t('মোট জমা', 'Total Paid');
       document.getElementById('lbl-m-due').textContent = t('বকেয়া', 'Due');
@@ -1962,6 +1970,9 @@
       } else if (type === 'Bank') {
         inp.readOnly = true;
         inp.value = 'Bank';
+      } else if (type === 'Clear') {
+        inp.readOnly = true;
+        inp.value = '';
       } else {
         inp.readOnly = false;
         inp.value = '';
@@ -2049,9 +2060,44 @@
       document.getElementById('inp-book-date').value = hasB ? (bData.moveInDate || todayISO()) : todayISO();
       document.getElementById('chk-book-add-deposit').checked = true;
 
+      const clearBtn = document.getElementById('btn-clear-room');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', appState.role !== 'admin');
+      }
+
       toggleNoticeWindows();
       renderModalPayments(room);
       document.getElementById('rent-modal').classList.remove('hidden');
+    };
+
+    window.clearRoomData = function() {
+      if (appState.role !== 'admin') return;
+      const mData = ensureCurrentMonth();
+      const flat = mData.flats.find(f => f.id === activeModalFlatId);
+      const room = flat ? flat.rooms.find(r => r.id === activeModalRoomId) : null;
+      if (!room) return;
+
+      const label = `${getFlatDisplayName(flat)} — ${getRoomDisplayName(room)}`;
+      if (!window.confirm(t(
+        `আপনি কি "${label}"-এর এই মাসের সব তথ্য (ভাড়া, জমা, ডিপোজিট, মোবাইল ও নোট) সম্পূর্ণ মুছে রিসেট করতে চান?`,
+        `Reset and clear all data (rent, payments, deposit, phone & note) for "${label}" this month?`
+      ))) return;
+
+      room.expectedRent = 0;
+      room.paidRent = 0;
+      room.depositAmount = 0;
+      room.prevDue = 0;
+      room.tenantPhone = '';
+      room.tenantNote = '';
+      room.payments = [];
+      room.vacateNotice = null;
+      room.bookingNotice = null;
+      room.lastEntryAt = null;
+
+      saveState();
+      if (window.cloudSyncRoom) window.cloudSyncRoom(getMonthKey(), activeModalFlatId, room);
+      closeModal('rent-modal');
+      renderAll();
     };
 
     window.settleDeposit = function(mode) {
@@ -2594,7 +2640,10 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
                 <div><strong>${h.collector}</strong> • <span class="text-[#69756e]">${h.date}</span></div>
                 ${h.note ? `<div class="text-[11px] text-[#285ea8] mt-0.5">📝 ${h.note}</div>` : ''}
               </div>
-              <span class="font-bold text-[#285ea8] shrink-0">${toBnNum(h.amount)} AED</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-bold text-[#285ea8]">${toBnNum(h.amount)} AED</span>
+                ${isAdmin ? `<button type="button" onclick="deleteHandoverEntry('${h.id}')" class="text-[#b83232] font-bold px-1">✕</button>` : ''}
+              </div>
             </div>
           `).join('');
 
@@ -2623,6 +2672,15 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       if (window.cloudSyncHandover) window.cloudSyncHandover(newHo);
       document.getElementById('inp-ho-amount').value = '';
       document.getElementById('inp-ho-note').value = '';
+      openCollectorModal();
+    }
+
+    function deleteHandoverEntry(hoId) {
+      if (appState.role !== 'admin') return;
+      const mData = ensureCurrentMonth();
+      mData.handovers = (mData.handovers || []).filter(h => h.id !== hoId);
+      saveState();
+      if (window.cloudDeleteHandover) window.cloudDeleteHandover(hoId);
       openCollectorModal();
     }
 
@@ -4019,6 +4077,10 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
     window.cloudSyncHandover = (hoObj) => runWithSyncBadge(async () => {
       if (!hoObj || !hoObj.id) return;
       await setDoc(doc(handoversColRef, hoObj.id), { ...hoObj, updatedAt: Date.now() }, { merge: true });
+    });
+
+    window.cloudDeleteHandover = (hoId) => runWithSyncBadge(async () => {
+      await deleteDoc(doc(handoversColRef, hoId));
     });
 
     window.cloudSyncAllFromState = () => runWithSyncBadge(async () => {
