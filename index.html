@@ -817,10 +817,10 @@
       <!-- ব্যাকআপ ও রিস্টোর -->
       <div class="grid grid-cols-2 gap-2">
         <button type="button" onclick="downloadBackupJSON()" id="btn-backup-json" class="py-2.5 rounded-xl bg-[#eef4fb] text-[#285ea8] text-xs font-bold">⬇ ব্যাকআপ (JSON)</button>
-        <label class="py-2.5 rounded-xl bg-[#e4f1e9] text-[#1c5e3a] text-xs font-bold text-center cursor-pointer">
+        <button type="button" onclick="confirmRestoreWithPin()" class="py-2.5 rounded-xl bg-[#e4f1e9] text-[#1c5e3a] text-xs font-bold text-center">
           <span id="lbl-restore-json">⬆ রিস্টোর ফাইল</span>
-          <input type="file" accept=".json" onchange="restoreBackupJSON(event)" class="hidden" />
-        </label>
+        </button>
+        <input type="file" id="inp-restore-file" accept=".json" onchange="restoreBackupJSON(event)" class="hidden" />
       </div>
     </div>
   </div>
@@ -3937,11 +3937,29 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
     }
 
     function downloadBackupJSON() {
+      const pin = prompt(t('ব্যাকআপ ডাউনলোড করতে অ্যাডমিন পিন দিন:', 'Enter Admin PIN to download backup:'));
+      if (pin === null) return;
+      if (!isAdminPinValid(pin)) {
+        alert(t('ভুল অ্যাডমিন পিন!', 'Incorrect Admin PIN!'));
+        return;
+      }
       const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `RRE_Backup_${todayISO()}.json`;
       a.click();
+    }
+
+    function confirmRestoreWithPin() {
+      const pin = prompt(t('রিস্টোর করতে অ্যাডমিন পিন দিন:', 'Enter Admin PIN to restore backup:'));
+      if (pin === null) return;
+      if (!isAdminPinValid(pin)) {
+        alert(t('ভুল অ্যাডমিন পিন!', 'Incorrect Admin PIN!'));
+        return;
+      }
+      const fileInp = document.getElementById('inp-restore-file');
+      fileInp.value = '';
+      fileInp.click();
     }
 
     function restoreBackupJSON(event) {
