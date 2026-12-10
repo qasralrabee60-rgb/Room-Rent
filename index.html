@@ -206,7 +206,7 @@
         <div>
           <label id="lbl-auth-pin" class="block text-xs font-bold text-[#4a5a50] mb-1">পিন / পাসওয়ার্ড</label>
           <input type="password" id="inp-auth-pin" required maxlength="8" placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f6f2] border border-black/10 text-center text-lg font-bold tracking-widest" />
-          <p id="auth-pin-hint" class="text-[11px] text-[#69756e] mt-1">অ্যাডমিন ডিফল্ট পিন: 1234</p>
+          <p id="auth-pin-hint" class="text-[11px] text-[#69756e] mt-1">আপনার নির্ধারিত অ্যাডমিন পিন দিন (প্রথমবার: 1234)</p>
         </div>
 
         <div id="auth-login-msg" class="hidden p-2.5 rounded-xl text-xs font-bold text-center"></div>
@@ -760,7 +760,7 @@
     <div class="bg-white w-full max-w-xs rounded-3xl p-5 shadow-2xl space-y-3 text-center">
       <div class="w-12 h-12 rounded-2xl bg-[#e4f1e9] text-[#1c5e3a] flex items-center justify-center text-xl mx-auto">🔐</div>
       <h3 id="lbl-pin-modal-title" class="text-base font-bold text-[#18221c]">অ্যাডমিন পিন দিন</h3>
-      <p id="lbl-pin-hint" class="text-xs text-[#69756e]">ডিফল্ট পিন: 1234</p>
+      <p id="lbl-pin-hint" class="text-xs text-[#69756e]">আপনার নির্ধারিত অ্যাডমিন পিন দিন</p>
       <input type="password" id="inp-login-pin" maxlength="8" placeholder="••••" class="w-full px-3 py-2.5 rounded-xl bg-[#f5f6f2] border border-black/10 text-center text-lg font-bold tracking-widest" />
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button type="button" id="btn-pin-cancel" onclick="closeModal('pin-modal')" class="py-2 rounded-xl bg-[#eaede8] text-xs font-bold text-[#4a5a50]">বাতিল</button>
@@ -792,6 +792,11 @@
       if (appState && appState.lang === 'en') return String(val);
       const map = { '0':'০', '1':'১', '2':'২', '3':'৩', '4':'৪', '5':'৫', '6':'৬', '7':'৭', '8':'৮', '9':'৯' };
       return String(val).replace(/[0-9]/g, d => map[d]);
+    }
+
+    function normalizeDigits(str) {
+      const bnMap = { '০':'0', '১':'1', '২':'2', '৩':'3', '৪':'4', '৫':'5', '৬':'6', '৭':'7', '৮':'8', '৯':'9' };
+      return String(str || '').trim().replace(/[০-৯]/g, d => bnMap[d]);
     }
 
     function t(bn, en) {
@@ -994,18 +999,21 @@
         hint.textContent = t('নিবন্ধনের সময় সেট করা পিন দিন (ডিফল্ট: 1111)', 'Enter your registered PIN (Default: 1111)');
       } else {
         colWrap.classList.add('hidden');
-        hint.textContent = t('অ্যাডমিন ডিফল্ট পিন: 1234', 'Admin Default PIN: 1234');
+        hint.textContent = appState.adminPin === '1234'
+          ? t('প্রথমবার লগইন পিন: 1234 (লগইন করে সেটিংস থেকে পরিবর্তন করুন)', 'First-time PIN: 1234 (Change in Settings after login)')
+          : t('আপনার নির্ধারিত গোপন অ্যাডমিন পিন দিন', 'Enter your custom secret Admin PIN');
       }
     }
 
     function handleAppLogin(e) {
       e.preventDefault();
       const role = document.getElementById('inp-auth-role').value;
-      const pin = document.getElementById('inp-auth-pin').value.trim();
+      const pin = normalizeDigits(document.getElementById('inp-auth-pin').value);
+      const savedAdminPin = normalizeDigits(appState.adminPin || '1234');
       const msgBox = document.getElementById('auth-login-msg');
 
       if (role === 'admin') {
-        if (pin === appState.adminPin) {
+        if (pin === savedAdminPin) {
           appState.isLoggedIn = true;
           appState.role = 'admin';
           document.getElementById('inp-auth-pin').value = '';
@@ -1031,7 +1039,7 @@
         msgBox.className = 'p-2.5 rounded-xl bg-[#fcf2d6] text-[#a87914] text-xs font-bold text-center';
         return;
       }
-      if (pin === account.pin) {
+      if (pin === normalizeDigits(account.pin)) {
         appState.isLoggedIn = true;
         appState.role = 'collector';
         appState.activeCollector = account.name;
@@ -1112,8 +1120,9 @@
     }
 
     function submitAdminPin() {
-      const val = document.getElementById('inp-login-pin').value.trim();
-      if (val === appState.adminPin) {
+      const val = normalizeDigits(document.getElementById('inp-login-pin').value);
+      const savedAdminPin = normalizeDigits(appState.adminPin || '1234');
+      if (val === savedAdminPin) {
         appState.role = 'admin';
         closeModal('pin-modal');
         saveState();
@@ -1341,14 +1350,16 @@
       document.getElementById('lbl-manage-flats').textContent = t('ফ্ল্যাট ও রুম সংখ্যা নিয়ন্ত্রণ', 'Manage Flats & Room Count');
       document.getElementById('lbl-partner-set-title').textContent = t('পার্টনারশিপ নিয়ম ও লভ্যাংশ শেয়ার (%)', 'Partnership Rules & Profit Share (%)');
       document.getElementById('inp-new-partner-name').placeholder = t('পার্টনারের নাম', 'Partner Name');
-      document.getElementById('lbl-pin-change').textContent = `${t('অ্যাডমিন পিন পরিবর্তন (বর্তমান:', 'Change Admin PIN (Current:')} ${appState.adminPin})`;
-      document.getElementById('inp-new-pin').placeholder = t('নতুন পিন', 'New PIN');
+      document.getElementById('lbl-pin-change').textContent = t('অ্যাডমিন পিন পরিবর্তন (নিরাপত্তার জন্য নতুন পিন সেট করুন)', 'Change Admin PIN (Set a secure custom PIN)');
+      document.getElementById('inp-new-pin').placeholder = t('নতুন গোপন পিন', 'New Secret PIN');
       document.getElementById('btn-save-pin').textContent = t('সেভ', 'Save');
       document.getElementById('btn-backup-json').textContent = t('⬇ ব্যাকআপ (JSON)', '⬇ Backup (JSON)');
       document.getElementById('lbl-restore-json').textContent = t('⬆ রিস্টোর ফাইল', '⬆ Restore File');
 
       document.getElementById('lbl-pin-modal-title').textContent = t('অ্যাডমিন পিন দিন', 'Enter Admin PIN');
-      document.getElementById('lbl-pin-hint').textContent = t('ডিফল্ট পিন: 1234', 'Default PIN: 1234');
+      document.getElementById('lbl-pin-hint').textContent = appState.adminPin === '1234'
+        ? t('প্রথমবার ডিফল্ট পিন: 1234', 'First-time Default PIN: 1234')
+        : t('আপনার নির্ধারিত গোপন অ্যাডমিন পিন দিন', 'Enter your custom secret Admin PIN');
       document.getElementById('btn-pin-cancel').textContent = t('বাতিল', 'Cancel');
       document.getElementById('btn-pin-submit').textContent = t('প্রবেশ করুন', 'Login');
 
@@ -1633,8 +1644,8 @@
     }
 
     function verifyAdminOverride() {
-      const pin = prompt(t('৩০ মিনিট পার হয়ে গেছে। এডিট করতে অ্যাডমিন পিন দিন:', '30 mins passed. Enter Admin PIN to edit:'));
-      return pin === appState.adminPin;
+      const pin = normalizeDigits(prompt(t('৩০ মিনিট পার হয়ে গেছে। এডিট করতে অ্যাডমিন পিন দিন:', '30 mins passed. Enter Admin PIN to edit:')));
+      return pin === normalizeDigits(appState.adminPin);
     }
 
     function openRefPopup() {
@@ -2844,12 +2855,16 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
     }
 
     function updateAdminPin() {
-      const np = document.getElementById('inp-new-pin').value.trim();
-      if (np.length < 4) return;
+      const np = normalizeDigits(document.getElementById('inp-new-pin').value);
+      if (np.length < 4) {
+        alert(t('কমপক্ষে ৪ সংখ্যার পিন দিন!', 'Enter at least a 4-digit PIN!'));
+        return;
+      }
       appState.adminPin = np;
       document.getElementById('inp-new-pin').value = '';
       saveState();
       applyLanguageTexts();
+      alert(t('✅ নতুন অ্যাডমিন পিন সংরক্ষিত হয়েছে! এখন থেকে 1234 দিয়ে আর প্রবেশ করা যাবে না।', '✅ New Admin PIN saved! Default 1234 is now disabled.'));
     }
 
     function downloadBackupJSON() {
