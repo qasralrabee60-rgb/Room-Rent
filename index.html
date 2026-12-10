@@ -71,22 +71,63 @@
     }
 
     @media print {
-      .no-print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      .no-print, #app-shell {
         display: none !important;
       }
       body {
         background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #report-modal {
+        position: static !important;
+        display: block !important;
+        background: transparent !important;
+        padding: 0 !important;
+        inset: auto !important;
       }
       #report-print-area {
         position: static !important;
         box-shadow: none !important;
         width: 100% !important;
         max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+        border-radius: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
       }
       #report-body {
         background: #ffffff !important;
+        font-size: 14px !important;
+      }
+      #report-body h2 {
+        font-size: 20px !important;
+      }
+      #report-body h4 {
+        font-size: 15px !important;
+      }
+      #report-body table {
+        font-size: 13px !important;
+      }
+      #report-body th,
+      #report-body td {
+        padding: 7px 6px !important;
+      }
+      #report-body .text-\[10px\],
+      #report-body .text-\[11px\],
+      #report-body .text-xs {
+        font-size: 12.5px !important;
+        line-height: 1.45 !important;
+      }
+      #report-body .text-base {
+        font-size: 18px !important;
       }
     }
   </style>
@@ -2133,18 +2174,170 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     function exportReportCSV() {
       const mData = ensureCurrentMonth();
-      const rows = [['Flat', 'Room', 'Expected Rent', 'Paid Rent', 'Deposit', 'Due']];
-      mData.flats.forEach(f => {
-        f.rooms.forEach(r => {
-          const due = Math.max(0, (Number(r.expectedRent) || 0) - (Number(r.paidRent) || 0));
-          rows.push([f.nameEn, r.nameEn, r.expectedRent, r.paidRent, r.depositAmount, due]);
+      const targetFlats = appState.selectedFlat === 'ALL'
+        ? mData.flats
+        : mData.flats.filter(f => f.id === appState.selectedFlat);
+
+      const maxRooms = Math.max(13, ...targetFlats.map(f => f.rooms.length));
+      const monthTitle = `${EN_MONTHS[appState.currentMonth].toUpperCase()} ${appState.currentYear}`;
+
+      const roomHeaders = [];
+      for (let i = 1; i <= maxRooms; i++) {
+        roomHeaders.push(`Room ${i}`);
+      }
+
+      const rows = [
+        [`MONTH: ${monthTitle}`],
+        [
+          'Flat',
+          ...roomHeaders,
+          'Total Rent Collected By Flat',
+          'Utility (DEWA)',
+          'Internet',
+          'Others / Maint.',
+          'Flat Rent Pay Per Month',
+          'Total Expense By Flat',
+          'Credit / Debit (Net)',
+          'Total Due',
+          'Total Deposit'
+        ]
+      ];
+
+      const roomColTotals = new Array(maxRooms).fill(0);
+      let grandRentCollected = 0;
+      let grandUtility = 0;
+      let grandInternet = 0;
+      let grandOthers = 0;
+      let grandFlatRent = 0;
+      let grandExpense = 0;
+      let grandNet = 0;
+      let grandDue = 0;
+      let grandDeposit = 0;
+
+      targetFlats.forEach(f => {
+        const roomVals = new Array(maxRooms).fill('');
+        let flatCollected = 0;
+        let flatDue = 0;
+        let flatDeposit = 0;
+
+        f.rooms.forEach((r, idx) => {
+          const paid = Number(r.paidRent) || 0;
+          const exp = Number(r.expectedRent) || 0;
+          const dep = Number(r.depositAmount) || 0;
+          const prevDue = Number(r.prevDue) || 0;
+
+          roomVals[idx] = paid;
+          roomColTotals[idx] += paid;
+          flatCollected += paid;
+          flatDue += Math.max(0, exp - paid) + prevDue;
+          flatDeposit += dep;
         });
+
+        const fExpenses = mData.expenses.filter(e => e.flatId === f.id);
+        const fUtility = fExpenses.filter(e => e.category === 'DEWA').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const fInternet = fExpenses.filter(e => e.category === 'Internet').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const fOthers = fExpenses.filter(e => e.category === 'Maintenance' || e.category === 'Other').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const fMainRent = fExpenses.filter(e => e.category === 'FlatRent').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+        const flatTotalExp = fUtility + fInternet + fOthers + fMainRent;
+        const flatNet = flatCollected - flatTotalExp;
+
+        grandRentCollected += flatCollected;
+        grandUtility += fUtility;
+        grandInternet += fInternet;
+        grandOthers += fOthers;
+        grandFlatRent += fMainRent;
+        grandExpense += flatTotalExp;
+        grandNet += flatNet;
+        grandDue += flatDue;
+        grandDeposit += flatDeposit;
+
+        rows.push([
+          f.nameEn || `Flat ${f.id}`,
+          ...roomVals,
+          flatCollected,
+          fUtility,
+          fInternet,
+          fOthers,
+          fMainRent,
+          flatTotalExp,
+          flatNet,
+          flatDue,
+          flatDeposit
+        ]);
       });
-      const csv = rows.map(r => r.join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+
+      // সাধারণ (ALL) ফ্ল্যাটের খরচ থাকলে আলাদা সারি যোগ হবে
+      if (appState.selectedFlat === 'ALL') {
+        const genExpenses = mData.expenses.filter(e => e.flatId === 'ALL');
+        const gUtility = genExpenses.filter(e => e.category === 'DEWA').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const gInternet = genExpenses.filter(e => e.category === 'Internet').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const gOthers = genExpenses.filter(e => e.category === 'Maintenance' || e.category === 'Other').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const gMainRent = genExpenses.filter(e => e.category === 'FlatRent').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const gTotalExp = gUtility + gInternet + gOthers + gMainRent;
+
+        if (gTotalExp > 0) {
+          grandUtility += gUtility;
+          grandInternet += gInternet;
+          grandOthers += gOthers;
+          grandFlatRent += gMainRent;
+          grandExpense += gTotalExp;
+          grandNet -= gTotalExp;
+
+          rows.push([
+            'General / Shared',
+            ...new Array(maxRooms).fill(''),
+            0,
+            gUtility,
+            gInternet,
+            gOthers,
+            gMainRent,
+            gTotalExp,
+            -gTotalExp,
+            0,
+            0
+          ]);
+        }
+      }
+
+      // সর্বমোট (TOTAL) সারি
+      rows.push([
+        'TOTAL',
+        ...roomColTotals,
+        grandRentCollected,
+        grandUtility,
+        grandInternet,
+        grandOthers,
+        grandFlatRent,
+        grandExpense,
+        grandNet,
+        grandDue,
+        grandDeposit
+      ]);
+
+      // নিচে কালেক্টর ও পার্টনার সারসংক্ষেপ
+      const totalHandedOver = mData.handovers.reduce((s, h) => s + (Number(h.amount) || 0), 0);
+      rows.push([]);
+      rows.push(['SUMMARY & SETTLEMENT']);
+      rows.push(['Total Rent Collected', grandRentCollected]);
+      rows.push(['Total Handed Over to Admin', totalHandedOver]);
+      rows.push(['Cash Balance in Hand', grandRentCollected - grandExpense - totalHandedOver]);
+
+      if (appState.partners && appState.partners.length > 0) {
+        rows.push([]);
+        rows.push(['PARTNER PROFIT / LOSS DISTRIBUTION', 'Share (%)', 'Amount (AED)']);
+        appState.partners.forEach(p => {
+          const pct = Number(p.share) || 0;
+          const shareAmt = Math.trunc((grandNet * pct) / 100);
+          rows.push([p.name, `${pct}%`, shareAmt]);
+        });
+      }
+
+      const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `RRE_Report_${getMonthKey()}.csv`;
+      a.download = `RRE_Excel_Sheet_${getMonthKey()}.csv`;
       a.click();
     }
 
