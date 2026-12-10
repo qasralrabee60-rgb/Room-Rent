@@ -2954,7 +2954,6 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       });
 
       const netProfit = totalCollected - totalExpense;
-      const collectionRate = totalExpected > 0 ? Math.round((totalCollected / totalExpected) * 100) : 0;
       const preparer = 'Admin';
       const scopeLabel = appState.selectedFlat === 'ALL'
         ? t('সব ফ্ল্যাট', 'All Flats')
@@ -3038,7 +3037,6 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
             <div class="p-3 rounded-2xl bg-white border border-slate-200">
               <div class="text-[11px] text-slate-500 font-semibold">${t('মোট নির্ধারিত ভাড়া', 'Total Target Rent')}</div>
               <div class="text-base font-extrabold text-slate-900 mt-1">${toBnNum(totalExpected)} AED</div>
-              <div class="text-[11px] text-emerald-700 font-bold mt-1">${t('আদায়ের হার:', 'Collection Rate:')} ${toBnNum(collectionRate)}%</div>
             </div>
 
             <div class="p-3 rounded-2xl bg-[#f0fdf4] border border-[#86efac]">
