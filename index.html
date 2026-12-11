@@ -4,9 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>RRE হিসাব - রুম ভাড়া ও খরচ ব্যবস্থাপনা</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#14472c" />
   <link href="https://fonts.maateen.me/kalpurush/font.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg-outer: #f5f6f2;
@@ -272,31 +275,31 @@
         <!-- দ্বিতীয় সারি: কালেক্টর / অ্যাডমিন টগল, ভাষা, নোটিশ, সেটিংস ও লগআউট (সবসময় এক লাইনে) -->
         <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
           <div class="inline-flex items-center bg-[#eef1ec] p-0.5 rounded-full border border-black/[0.04] shrink-0">
-            <button type="button" id="btn-role-collector" onclick="switchRole('collector')" class="pill-btn px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-[#1c5e3a] text-white shadow-xs whitespace-nowrap">
+            <button type="button" id="btn-role-collector" onclick="switchRole('collector')" class="pill-btn px-2 sm:px-3.5 py-1 rounded-full text-[10.5px] sm:text-xs font-semibold bg-[#1c5e3a] text-white shadow-xs whitespace-nowrap">
               কালেক্টর
             </button>
-            <button type="button" id="btn-role-admin" onclick="switchRole('admin')" class="pill-btn px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold text-[#5a665f] whitespace-nowrap">
+            <button type="button" id="btn-role-admin" onclick="switchRole('admin')" class="pill-btn px-2 sm:px-3.5 py-1 rounded-full text-[10.5px] sm:text-xs font-semibold text-[#5a665f] whitespace-nowrap">
               অ্যাডমিন
             </button>
           </div>
 
-          <button type="button" id="btn-lang-toggle" onclick="toggleLang()" class="pill-btn shrink-0 px-2.5 py-1 rounded-full bg-[#f3f5f1] border border-black/[0.06] text-[11px] font-bold text-[#26322b] whitespace-nowrap">
+          <button type="button" id="btn-lang-toggle" onclick="toggleLang()" class="pill-btn shrink-0 px-2 py-1 rounded-full bg-[#f3f5f1] border border-black/[0.06] text-[10.5px] font-bold text-[#26322b] whitespace-nowrap">
             EN
           </button>
 
-          <button type="button" id="btn-notif-bell" onclick="openNoticeModal()" class="pill-btn shrink-0 relative w-7 h-7 rounded-full bg-[#f3f5f1] border border-black/[0.06] flex items-center justify-center text-[#18221c]" aria-label="Notices">
+          <button type="button" id="btn-notif-bell" onclick="openNoticeModal()" class="pill-btn shrink-0 relative w-6.5 h-6.5 sm:w-7 sm:h-7 p-1 rounded-full bg-[#f3f5f1] border border-black/[0.06] flex items-center justify-center text-[#18221c]" aria-label="Notices">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
             </svg>
-            <span id="notif-dot" class="hidden absolute top-1 right-1 w-2 h-2 rounded-full bg-[#d63636]"></span>
+            <span id="notif-dot" class="hidden absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-[#d63636]"></span>
           </button>
 
-          <button type="button" id="btn-admin-gear" onclick="openAdminSettings()" class="hidden pill-btn shrink-0 px-2 py-1 rounded-full bg-[#f3f5f1] border border-black/[0.06] text-[11px] font-semibold text-[#18221c] items-center gap-1 relative whitespace-nowrap">
+          <button type="button" id="btn-admin-gear" onclick="openAdminSettings()" class="hidden pill-btn shrink-0 px-1.5 sm:px-2.5 py-1 rounded-full bg-[#f3f5f1] border border-black/[0.06] text-[10.5px] sm:text-[11px] font-semibold text-[#18221c] items-center gap-0.5 relative whitespace-nowrap">
             ⚙️ <span id="lbl-settings">সেটিংস</span>
-            <span id="pending-col-badge" class="hidden px-1.5 py-0.2 rounded-full bg-[#d63636] text-white text-[10px] font-bold">0</span>
+            <span id="pending-col-badge" class="hidden px-1 py-0.2 rounded-full bg-[#d63636] text-white text-[9px] font-bold">0</span>
           </button>
 
-          <button type="button" onclick="logoutUser()" class="pill-btn shrink-0 ml-auto px-2 py-1 rounded-full bg-[#fdeaea] border border-[#f5c7c7] text-[#b83232] text-[11px] font-bold flex items-center gap-1 whitespace-nowrap">
+          <button type="button" onclick="logoutUser()" class="pill-btn shrink-0 ml-auto px-1.5 sm:px-2.5 py-1 rounded-full bg-[#fdeaea] border border-[#f5c7c7] text-[#b83232] text-[10.5px] sm:text-[11px] font-bold flex items-center gap-0.5 whitespace-nowrap">
             🚪 <span id="lbl-logout">লগআউট</span>
           </button>
         </div>
@@ -850,6 +853,12 @@
         <span>▸</span>
       </button>
 
+      <!-- এক্সেল / CSV থেকে পুরোনো মাস ইম্পোর্ট বাটন -->
+      <button type="button" onclick="openExcelImportModal()" class="w-full py-2.5 px-3 rounded-2xl bg-[#e4f1e9] border border-[#c5e2d1] text-[#1c5e3a] text-xs font-bold flex items-center justify-between">
+        <span>📥 <span id="lbl-open-excel-imp-btn">এক্সেল / CSV থেকে মাস ইম্পোর্ট (ভাড়া ও বিদ্যুৎ বিল)</span></span>
+        <span>▸</span>
+      </button>
+
       <!-- কালেক্টর তালিকা ও অনুমোদন -->
       <div class="p-3 rounded-2xl bg-[#eef4fb] border border-[#c8dbf8] space-y-2">
         <div id="lbl-col-approve-title" class="text-xs font-bold text-[#285ea8]">👥 কালেক্টর তালিকা ও অনুমোদন</div>
@@ -936,6 +945,43 @@
         <select id="audit-filter-actor" onchange="renderAuditLogList()" class="flex-1 px-3 py-1.5 rounded-xl bg-[#f5f6f2] border border-black/10 text-xs font-bold text-[#18221c]"></select>
       </div>
       <div id="audit-log-list" class="space-y-1.5 max-h-[60vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+
+  <!-- ১০. এক্সেল / CSV মাস ইম্পোর্ট মোডাল -->
+  <div id="excel-import-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between border-b border-black/5 pb-2.5">
+        <div>
+          <h3 id="lbl-imp-title" class="text-lg font-bold text-[#1c5e3a]">📥 এক্সেল / CSV মাস ইম্পোর্ট</h3>
+          <p id="lbl-imp-sub" class="text-xs text-[#69756e]">শুধু রুম ভাড়া ও বিদ্যুৎ বিল (DEWA) নেবে; ফাঁকা ঘর = খালি রুম</p>
+        </div>
+        <button type="button" onclick="closeModal('excel-import-modal')" class="w-8 h-8 rounded-full bg-[#eaede8] flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <div>
+          <label id="lbl-imp-month" class="block text-xs font-bold text-[#4a5a50] mb-1">কোন মাসের হিসাব ইম্পোর্ট করবেন?</label>
+          <input type="month" id="inp-imp-month" class="w-full px-3 py-2 rounded-xl bg-[#f5f6f2] border border-black/10 text-sm font-bold text-[#18221c]" />
+        </div>
+
+        <div>
+          <label id="lbl-imp-file" class="block text-xs font-bold text-[#4a5a50] mb-1">Excel (.xlsx / .xls) বা CSV ফাইল বাছুন</label>
+          <input type="file" id="inp-imp-file" accept=".xlsx,.xls,.csv" onchange="handleExcelFileSelect(event)" class="w-full px-3 py-2 rounded-xl bg-[#f5f6f2] border border-black/10 text-xs" />
+        </div>
+
+        <div id="imp-sheet-select-wrap" class="hidden">
+          <label id="lbl-imp-sheet" class="block text-xs font-bold text-[#4a5a50] mb-1">শিট (Sheet) নির্বাচন করুন</label>
+          <select id="inp-imp-sheet" onchange="parseSelectedExcelSheet()" class="w-full px-3 py-2 rounded-xl bg-[#f5f6f2] border border-black/10 text-xs font-bold"></select>
+        </div>
+
+        <div id="imp-preview-box" class="hidden p-3 rounded-2xl bg-[#eef4fb] border border-[#c8dbf8] text-xs space-y-1.5"></div>
+
+        <button type="button" id="btn-confirm-excel-imp" onclick="confirmExcelImport()" class="hidden w-full py-2.5 rounded-2xl bg-[#1c5e3a] text-white font-bold text-sm shadow">
+          ✅ নিশ্চিত করে সেভ করুন
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1761,11 +1807,11 @@
       btnAdm.textContent = t('অ্যাডমিন', 'Admin');
 
       if (appState.role === 'collector') {
-        btnCol.className = 'pill-btn px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-[#1c5e3a] text-white shadow-xs whitespace-nowrap';
-        btnAdm.className = 'pill-btn px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold text-[#5a665f] whitespace-nowrap';
+        btnCol.className = 'pill-btn px-2 sm:px-3.5 py-1 rounded-full text-[10.5px] sm:text-xs font-semibold bg-[#1c5e3a] text-white shadow-xs whitespace-nowrap';
+        btnAdm.className = 'pill-btn px-2 sm:px-3.5 py-1 rounded-full text-[10.5px] sm:text-xs font-semibold text-[#5a665f] whitespace-nowrap';
       } else {
-        btnAdm.className = 'pill-btn px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-[#1c5e3a] text-white shadow-xs whitespace-nowrap';
-        btnCol.className = 'pill-btn px-2.5 sm:px-3.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold text-[#5a665f] whitespace-nowrap';
+        btnAdm.className = 'pill-btn px-2 sm:px-3.5 py-1 rounded-full text-[10.5px] sm:text-xs font-semibold bg-[#1c5e3a] text-white shadow-xs whitespace-nowrap';
+        btnCol.className = 'pill-btn px-2 sm:px-3.5 py-1 rounded-full text-[10.5px] sm:text-xs font-semibold text-[#5a665f] whitespace-nowrap';
       }
 
       document.getElementById('btn-lang-toggle').textContent = isEn ? 'বাংলা' : 'EN';
@@ -1822,6 +1868,13 @@
       document.getElementById('lbl-promise-date').textContent = t('⏳ বাকি টাকা দেওয়ার তারিখ (প্রতিশ্রুতি)', '⏳ Promised Payment Date');
       document.getElementById('lbl-promise-hint').textContent = t('এই তারিখ পর্যন্ত ওভারডিউ দেখাবে না', 'Will show as Promised instead of Overdue until this date');
       document.getElementById('lbl-open-audit-btn').textContent = t('অ্যাডমিন অডিট লগ (সব এন্ট্রির ইতিহাস)', 'Admin Audit Log (All Activity)');
+      document.getElementById('lbl-open-excel-imp-btn').textContent = t('এক্সেল / CSV থেকে মাস ইম্পোর্ট (ভাড়া ও বিদ্যুৎ বিল)', 'Import Month from Excel / CSV (Rent & DEWA)');
+      document.getElementById('lbl-imp-title').textContent = t('📥 এক্সেল / CSV মাস ইম্পোর্ট', '📥 Import Month from Excel / CSV');
+      document.getElementById('lbl-imp-sub').textContent = t('শুধু রুম ভাড়া ও বিদ্যুৎ বিল (DEWA) নেবে; ফাঁকা ঘর = খালি রুম', 'Imports Room Rent & DEWA only; empty cells = vacant room');
+      document.getElementById('lbl-imp-month').textContent = t('কোন মাসের হিসাব ইম্পোর্ট করবেন?', 'Select Target Month');
+      document.getElementById('lbl-imp-file').textContent = t('Excel (.xlsx / .xls) বা CSV ফাইল বাছুন', 'Select Excel (.xlsx / .xls) or CSV file');
+      document.getElementById('lbl-imp-sheet').textContent = t('শিট (Sheet) নির্বাচন করুন', 'Select Sheet');
+      document.getElementById('btn-confirm-excel-imp').textContent = t('✅ নিশ্চিত করে সেভ করুন', '✅ Confirm & Save');
       document.getElementById('lbl-audit-modal-title').textContent = t('📜 অডিট লগ (Activity Log)', '📜 Activity / Audit Log');
       document.getElementById('lbl-audit-modal-sub').textContent = t('সব কালেক্টর ও অ্যাডমিনের কাজের বিবরণ', 'All Collector & Admin actions');
       document.getElementById('lbl-clear-room-btn').textContent = t('রিসেট', 'Reset');
@@ -4627,6 +4680,246 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       fileInp.click();
     }
 
+    // ================= এক্সেল / CSV থেকে মাস ইম্পোর্ট (ভাড়া ও বিদ্যুৎ বিল) =================
+    let impWorkbook = null;
+    let impParsedResult = null;
+
+    function openExcelImportModal() {
+      if (appState.role !== 'admin') return;
+      const pin = prompt(t('এক্সেল ইম্পোর্ট করতে অ্যাডমিন পিন দিন:', 'Enter Admin PIN to import Excel/CSV:'));
+      if (pin === null) return;
+      if (!isAdminPinValid(pin)) {
+        alert(t('ভুল অ্যাডমিন পিন!', 'Incorrect Admin PIN!'));
+        return;
+      }
+      impWorkbook = null;
+      impParsedResult = null;
+      document.getElementById('inp-imp-month').value = getMonthKey();
+      document.getElementById('inp-imp-file').value = '';
+      document.getElementById('imp-sheet-select-wrap').classList.add('hidden');
+      document.getElementById('imp-preview-box').classList.add('hidden');
+      document.getElementById('btn-confirm-excel-imp').classList.add('hidden');
+      document.getElementById('excel-import-modal').classList.remove('hidden');
+    }
+
+    function handleExcelFileSelect(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          if (typeof XLSX === 'undefined') {
+            alert(t('এক্সেল পার্সার লোড হয়নি। ইন্টারনেট সংযোগ চেক করুন অথবা CSV ব্যবহার করুন।', 'Excel parser not loaded. Check internet or use CSV.'));
+            return;
+          }
+          const data = new Uint8Array(e.target.result);
+          impWorkbook = XLSX.read(data, { type: 'array' });
+          const sheetSel = document.getElementById('inp-imp-sheet');
+          sheetSel.innerHTML = impWorkbook.SheetNames.map(n => `<option value="${n}">${n}</option>`).join('');
+          document.getElementById('imp-sheet-select-wrap').classList.toggle('hidden', impWorkbook.SheetNames.length <= 1);
+          parseSelectedExcelSheet();
+        } catch (err) {
+          console.error(err);
+          alert(t('ফাইলটি পড়া যায়নি! সঠিক Excel/CSV ফাইল দিন।', 'Could not read file! Please upload a valid Excel/CSV.'));
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function parseSelectedExcelSheet() {
+      if (!impWorkbook) return;
+      const sheetName = document.getElementById('inp-imp-sheet').value || impWorkbook.SheetNames[0];
+      const ws = impWorkbook.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+      // Find header row containing 'Flat' and at least one 'Room'
+      let headerIdx = -1;
+      for (let i = 0; i < Math.min(rows.length, 20); i++) {
+        const rowStr = rows[i].map(c => String(c).trim().toLowerCase());
+        if (rowStr.some(c => c === 'flat' || c === 'ফ্ল্যাট') && rowStr.some(c => /^room\s*\d+/i.test(c))) {
+          headerIdx = i;
+          break;
+        }
+      }
+
+      const prevBox = document.getElementById('imp-preview-box');
+      const saveBtn = document.getElementById('btn-confirm-excel-imp');
+
+      if (headerIdx < 0) {
+        prevBox.innerHTML = `<div class="text-[#b83232] font-bold">${t('এই শিটে "Flat" এবং "Room 1, Room 2..." হেডার পাওয়া যায়নি।', 'Could not find "Flat" and "Room 1, Room 2..." headers in this sheet.')}</div>`;
+        prevBox.classList.remove('hidden');
+        saveBtn.classList.add('hidden');
+        impParsedResult = null;
+        return;
+      }
+
+      const headers = rows[headerIdx].map(c => String(c).trim());
+      const flatColIdx = headers.findIndex(h => /^(flat|ফ্ল্যাট)$/i.test(h));
+      const roomCols = [];
+      headers.forEach((h, idx) => {
+        const m = h.match(/^room\s*(\d+)/i);
+        if (m) roomCols.push({ idx, num: Number(m[1]) });
+      });
+      const utilityColIdx = headers.findIndex(h => /^(utility|dewa|utility\s*\(dewa\)|electricity)$/i.test(h));
+
+      const parsedFlats = [];
+      let totalRent = 0;
+      let totalUtility = 0;
+      let occupiedRooms = 0;
+      let vacantRooms = 0;
+
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        const rawFlat = String(row[flatColIdx] || '').trim();
+        if (!rawFlat || /^(total|সর্বমোট|general|summary)/i.test(rawFlat)) continue;
+        const flatIdMatch = rawFlat.match(/([a-zA-Z0-9]+)$/);
+        const flatId = rawFlat.replace(/^(flat|ফ্ল্যাট)\s*/i, '').trim() || (flatIdMatch ? flatIdMatch[1] : rawFlat);
+        if (!flatId) continue;
+
+        const roomsData = [];
+        let maxRoomWithData = 0;
+        roomCols.forEach(rc => {
+          const rawVal = String(row[rc.idx] ?? '').replace(/,/g, '').trim();
+          const numVal = Number(rawVal);
+          const amt = (!isNaN(numVal) && numVal > 0) ? numVal : 0;
+          if (amt > 0) {
+            maxRoomWithData = Math.max(maxRoomWithData, rc.num);
+            occupiedRooms++;
+            totalRent += amt;
+          } else {
+            vacantRooms++;
+          }
+          roomsData.push({ num: rc.num, amount: amt });
+        });
+
+        let utilityAmt = 0;
+        if (utilityColIdx >= 0) {
+          const rawUtil = String(row[utilityColIdx] ?? '').replace(/,/g, '').trim();
+          const uNum = Number(rawUtil);
+          if (!isNaN(uNum) && uNum > 0) {
+            utilityAmt = uNum;
+            totalUtility += utilityAmt;
+          }
+        }
+
+        // Ignore completely empty flat rows unless it has utility or rent
+        if (maxRoomWithData === 0 && utilityAmt === 0) continue;
+
+        parsedFlats.push({
+          flatId,
+          roomsData,
+          maxRoomWithData,
+          utilityAmt
+        });
+      }
+
+      if (parsedFlats.length === 0) {
+        prevBox.innerHTML = `<div class="text-[#b83232] font-bold">${t('কোনো ফ্ল্যাটের ভাড়া বা বিদ্যুৎ বিলের ডেটা পাওয়া যায়নি।', 'No flat rent or utility data found.')}</div>`;
+        prevBox.classList.remove('hidden');
+        saveBtn.classList.add('hidden');
+        impParsedResult = null;
+        return;
+      }
+
+      impParsedResult = { parsedFlats, totalRent, totalUtility, occupiedRooms, vacantRooms };
+      prevBox.innerHTML = `
+        <div class="font-bold text-[#285ea8]">📊 ${t('ইম্পোর্ট প্রিভিউ', 'Import Preview')} (${sheetName})</div>
+        <div>• ${t('ফ্ল্যাট সংখ্যা:', 'Flats found:')} <strong>${toBnNum(parsedFlats.length)}</strong> (${parsedFlats.map(f => f.flatId).join(', ')})</div>
+        <div>• ${t('ভাড়া দেওয়া রুম:', 'Occupied Rooms:')} <strong class="text-[#1c5e3a]">${toBnNum(occupiedRooms)}</strong> • ${t('খালি রুম:', 'Vacant:')} <strong>${toBnNum(vacantRooms)}</strong></div>
+        <div>• ${t('মোট আদায় ভাড়া:', 'Total Rent:')} <strong class="text-[#1c5e3a]">${toBnNum(totalRent)} AED</strong></div>
+        <div>• ${t('মোট বিদ্যুৎ বিল (DEWA):', 'Total DEWA / Utility:')} <strong class="text-[#b83232]">${toBnNum(totalUtility)} AED</strong></div>
+        <div class="text-[11px] text-[#5a665f] pt-1">${t('বিঃদ্রঃ ইন্টারনেট ও মেইনটেন্যান্স বিল পরবর্তীতে "বিল ও খরচ" থেকে এন্ট্রি দিতে পারবেন।', 'Note: You can add Internet & Maintenance manually later via Bills & Expense.')}</div>
+      `;
+      prevBox.classList.remove('hidden');
+      saveBtn.classList.remove('hidden');
+    }
+
+    function confirmExcelImport() {
+      if (!impParsedResult || appState.role !== 'admin') return;
+      const targetMonthKey = document.getElementById('inp-imp-month').value;
+      if (!targetMonthKey) {
+        alert(t('দয়া করে মাস নির্বাচন করুন!', 'Please select a target month!'));
+        return;
+      }
+
+      // Ensure any new flats from Excel exist in flatDefs
+      impParsedResult.parsedFlats.forEach(pf => {
+        const existingDef = appState.flatDefs.find(d => d.id.toLowerCase() === pf.flatId.toLowerCase());
+        if (!existingDef) {
+          appState.flatDefs.push({
+            id: pf.flatId,
+            nameBn: `ফ্ল্যাট ${toBnNum(pf.flatId)}`,
+            nameEn: `Flat ${pf.flatId}`,
+            roomCount: Math.max(pf.maxRoomWithData, 1)
+          });
+        } else if (pf.maxRoomWithData > existingDef.roomCount) {
+          existingDef.roomCount = pf.maxRoomWithData;
+        }
+      });
+
+      const mObj = buildDefaultMonthData(targetMonthKey, appState.flatDefs);
+      const importDate = `${targetMonthKey}-01`;
+
+      impParsedResult.parsedFlats.forEach(pf => {
+        const fObj = mObj.flats.find(f => f.id.toLowerCase() === pf.flatId.toLowerCase());
+        if (!fObj) return;
+        fObj.rooms.forEach(r => {
+          const found = pf.roomsData.find(x => x.num === r.num);
+          if (found && found.amount > 0) {
+            r.expectedRent = found.amount;
+            r.paidRent = found.amount;
+            r.payments = [{
+              id: `imp_${targetMonthKey}_${fObj.id}_r${r.num}_${Date.now()}`,
+              amount: found.amount,
+              date: importDate,
+              note: 'Excel Import',
+              collector: 'Admin',
+              createdAt: Date.now()
+            }];
+          } else {
+            r.expectedRent = 0;
+            r.paidRent = 0;
+            r.payments = [];
+          }
+        });
+
+        if (pf.utilityAmt > 0) {
+          const expObj = {
+            id: `imp_dewa_${targetMonthKey}_${fObj.id}_${Date.now()}`,
+            monthKey: targetMonthKey,
+            category: 'DEWA',
+            flatId: fObj.id,
+            amount: pf.utilityAmt,
+            date: importDate,
+            desc: 'বিদ্যুৎ বিল (DEWA)',
+            collector: 'Admin',
+            createdAt: Date.now()
+          };
+          mObj.expenses.push(expObj);
+          if (window.cloudSyncExpense) window.cloudSyncExpense(expObj);
+        }
+      });
+
+      appState.months[targetMonthKey] = mObj;
+      const parts = targetMonthKey.split('-');
+      appState.currentYear = Number(parts[0]);
+      appState.currentMonth = (Number(parts[1]) || 1) - 1;
+
+      saveState();
+      if (window.cloudSyncConfig) window.cloudSyncConfig();
+      if (window.cloudSyncMonthRooms) window.cloudSyncMonthRooms(targetMonthKey);
+      recordAuditLog(
+        t('এক্সেল ইম্পোর্ট', 'Excel Import'),
+        formatMonthKeyLabel(targetMonthKey),
+        `${t('ভাড়া:', 'Rent:')} ${toBnNum(impParsedResult.totalRent)} AED, DEWA: ${toBnNum(impParsedResult.totalUtility)} AED`
+      );
+
+      closeModal('excel-import-modal');
+      closeModal('settings-modal');
+      renderAll();
+      alert(t(`✅ ${formatMonthKeyLabel(targetMonthKey)}-এর ভাড়া ও বিদ্যুৎ বিল সফলভাবে ইম্পোর্ট হয়েছে!`, `✅ Successfully imported rent & DEWA for ${formatMonthKeyLabel(targetMonthKey)}!`));
+    }
+
     function restoreBackupJSON(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -4661,6 +4954,9 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     loadState();
     renderAll();
+    if ('serviceWorker' in navigator && !location.hostname.includes('googleusercontent') && !location.hostname.includes('scf.')) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
   </script>
 
   <!-- ================= Firebase Auth & Granular Firestore Real-Time Multi-User Sync ================= -->
