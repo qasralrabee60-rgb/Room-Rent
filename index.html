@@ -39,7 +39,7 @@
       color: var(--text-main);
       font-family: 'Kalpurush', 'Plus Jakarta Sans', sans-serif;
       line-height: 1.45;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     body.en-mode {
@@ -237,38 +237,36 @@
   <!-- ================= প্রধান ড্যাশবোর্ড কন্টেইনার ================= -->
   <div id="app-shell" class="hidden max-w-md lg:max-w-4xl mx-auto px-3.5 pt-3 space-y-2.5">
 
-    <!-- প্রফেশনাল হেডার কার্ড: ব্র্যান্ড, মাস, রোল, সেটিংস ও রিপোর্ট বার -->
-    <section class="soft-card overflow-hidden">
-      <!-- ওপরের ব্র্যান্ড ও মাস বার -->
-      <header class="bg-gradient-to-r from-[#14472c] via-[#1c5e3a] to-[#19564b] px-3.5 py-3 text-white flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs flex flex-col items-center justify-center text-white shadow-xs shrink-0">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/>
-            </svg>
-            <span class="text-[8px] font-extrabold tracking-widest leading-none mt-0.5">RRE</span>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <h1 class="text-[15px] font-extrabold tracking-tight text-white leading-none">RRE</h1>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 border border-white/20 text-[#d1fae5] text-[10px] font-semibold leading-none">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#4ade80] animate-pulse"></span> Live
-              </span>
-              <span id="cloud-sync-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fcf2d6] text-[#a87914] text-[10px] font-semibold">
-                ☁️ Connecting...
-              </span>
-            </div>
-            <p id="header-role-sub" class="text-[11px] text-white/80 font-medium mt-1 truncate">কালেক্টর</p>
-          </div>
+    <!-- লক করা সবুজ হেডার বার: স্ক্রল করলেও উপরে স্থির থাকবে -->
+    <header class="sticky top-1.5 z-30 rounded-[22px] shadow-md bg-gradient-to-r from-[#14472c] via-[#1c5e3a] to-[#19564b] px-2.5 sm:px-3.5 py-2.5 sm:py-3 text-white flex items-center justify-between gap-1.5 sm:gap-2 border border-white/10">
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-white/15 border border-white/25 backdrop-blur-xs flex flex-col items-center justify-center text-white shadow-xs shrink-0">
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/>
+          </svg>
+          <span class="text-[7.5px] sm:text-[8px] font-extrabold tracking-widest leading-none mt-0.5">RRE</span>
         </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1 sm:gap-1.5 flex-nowrap">
+            <h1 class="text-[13px] sm:text-[15px] font-extrabold tracking-tight text-white leading-none shrink-0">RRE</h1>
+            <span id="cloud-sync-badge" class="inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#fcf2d6] text-[#a87914] text-[9px] sm:text-[10px] font-semibold whitespace-nowrap shrink-0">
+              ☁️ Connecting...
+            </span>
+          </div>
+          <p id="header-role-sub" class="text-[10.5px] sm:text-[11px] text-white/80 font-medium mt-1 truncate">কালেক্টর</p>
+        </div>
+      </div>
 
-        <!-- ডান কর্নারে মাস নেভিগেশন পিল -->
-        <div class="flex items-center bg-white/15 border border-white/20 backdrop-blur-xs rounded-full px-1.5 py-1 gap-1 shrink-0">
-          <button type="button" onclick="changeMonth(-1)" class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-white/20 text-sm font-bold text-white" aria-label="Previous Month">‹</button>
-          <span id="current-month-label" class="text-[12px] font-bold text-white whitespace-nowrap text-center px-1">ডিসেম্বর ২০২৬</span>
-          <button type="button" onclick="changeMonth(1)" class="w-6 h-6 flex items-center justify-center rounded-full hover:bg-white/20 text-sm font-bold text-white" aria-label="Next Month">›</button>
-        </div>
-      </header>
+      <!-- ডান কর্নারে মাস নেভিগেশন পিল -->
+      <div class="flex items-center bg-white/15 border border-white/20 backdrop-blur-xs rounded-full px-1 sm:px-1.5 py-0.5 sm:py-1 gap-0.5 sm:gap-1 shrink-0">
+        <button type="button" onclick="changeMonth(-1)" class="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center rounded-full hover:bg-white/20 text-sm font-bold text-white" aria-label="Previous Month">‹</button>
+        <span id="current-month-label" class="text-[10.5px] sm:text-[12px] font-bold text-white whitespace-nowrap text-center px-0.5 sm:px-1">ডিসেম্বর ২০২৬</span>
+        <button type="button" onclick="changeMonth(1)" class="w-5 h-5 sm:w-6 sm:h-6 flex items-center justify-center rounded-full hover:bg-white/20 text-sm font-bold text-white" aria-label="Next Month">›</button>
+      </div>
+    </header>
+
+    <!-- প্রফেশনাল কন্ট্রোল ও রিপোর্ট অ্যাকশন কার্ড -->
+    <section class="soft-card overflow-hidden">
 
       <!-- নিচের কন্ট্রোল ও রিপোর্ট অ্যাকশন অংশ -->
       <div class="px-3.5 py-2.5 bg-white space-y-2.5">
@@ -304,15 +302,15 @@
           </button>
         </div>
 
-        <!-- তৃতীয় সারি: কালেক্টর হিসাব, কালেক্টর রিপোর্ট ও (শুধুমাত্র অ্যাডমিনের জন্য) মাসিক রিপোর্ট -->
-        <div class="pt-2 border-t border-black/[0.05] flex items-center flex-wrap gap-1.5">
-          <button type="button" onclick="openCollectorModal()" class="pill-btn flex-1 min-w-[105px] px-3 py-1.5 rounded-xl bg-[#eef4fb] border border-[#c8dbf8] text-[#285ea8] text-[12px] font-bold text-center whitespace-nowrap">
+        <!-- তৃতীয় সারি: কালেক্টর হিসাব, কালেক্টর রিপোর্ট ও (শুধুমাত্র অ্যাডমিনের জন্য) মাসিক রিপোর্ট (সবসময় এক লাইনে) -->
+        <div class="pt-2 border-t border-black/[0.05] flex items-center flex-nowrap gap-1 sm:gap-1.5">
+          <button type="button" onclick="openCollectorModal()" class="pill-btn flex-1 min-w-0 px-1.5 sm:px-3 py-1.5 rounded-xl bg-[#eef4fb] border border-[#c8dbf8] text-[#285ea8] text-[10.5px] sm:text-[12px] font-bold text-center whitespace-nowrap truncate">
             💼 <span id="lbl-collector-ledger">কালেক্টর হিসাব</span>
           </button>
-          <button type="button" onclick="openCollectorReportModal()" class="pill-btn flex-1 min-w-[115px] px-3 py-1.5 rounded-xl bg-[#fcf2d6] border border-[#f2dca0] text-[#a87914] text-[12px] font-bold text-center whitespace-nowrap">
+          <button type="button" onclick="openCollectorReportModal()" class="pill-btn flex-1 min-w-0 px-1.5 sm:px-3 py-1.5 rounded-xl bg-[#fcf2d6] border border-[#f2dca0] text-[#a87914] text-[10.5px] sm:text-[12px] font-bold text-center whitespace-nowrap truncate">
             📊 <span id="lbl-collector-report">কালেক্টর রিপোর্ট</span>
           </button>
-          <button type="button" id="btn-monthly-report" onclick="openReportModal()" class="hidden pill-btn flex-1 min-w-[110px] px-3 py-1.5 rounded-xl bg-[#e6f2eb] border border-[#c5e2d1] text-[#1c5e3a] text-[12px] font-bold text-center whitespace-nowrap">
+          <button type="button" id="btn-monthly-report" onclick="openReportModal()" class="hidden pill-btn flex-1 min-w-0 px-1.5 sm:px-3 py-1.5 rounded-xl bg-[#e6f2eb] border border-[#c5e2d1] text-[#1c5e3a] text-[10.5px] sm:text-[12px] font-bold text-center whitespace-nowrap truncate">
             📑 <span id="lbl-monthly-report">মাসিক রিপোর্ট</span>
           </button>
         </div>
@@ -1156,13 +1154,13 @@
       const badge = document.getElementById('cloud-sync-badge');
       if (!badge) return;
       if (status === 'synced') {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#eef4fb] text-[#285ea8] text-[10px] font-semibold';
+        badge.className = 'inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#eef4fb] text-[#285ea8] text-[9px] sm:text-[10px] font-semibold whitespace-nowrap shrink-0';
         badge.textContent = '☁️ Cloud Live';
       } else if (status === 'syncing') {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fcf2d6] text-[#a87914] text-[10px] font-semibold';
+        badge.className = 'inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#fcf2d6] text-[#a87914] text-[9px] sm:text-[10px] font-semibold whitespace-nowrap shrink-0';
         badge.textContent = '☁️ Syncing...';
       } else {
-        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fdeaea] text-[#b83232] text-[10px] font-semibold';
+        badge.className = 'inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full bg-[#fdeaea] text-[#b83232] text-[9px] sm:text-[10px] font-semibold whitespace-nowrap shrink-0';
         badge.textContent = '☁️ Offline';
       }
     }
