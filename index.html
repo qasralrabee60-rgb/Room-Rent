@@ -4873,13 +4873,22 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       const ws = impWorkbook.Sheets[sheetName];
       const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
 
-      // Find header row containing 'Flat' and at least one 'Room'
+      // Find header row containing 'Flat' + 'Room', or fallback to any row with 'Room 1, Room 2...' (even if 'Flat' header cell is blank)
       let headerIdx = -1;
-      for (let i = 0; i < Math.min(rows.length, 20); i++) {
+      for (let i = 0; i < Math.min(rows.length, 25); i++) {
         const rowStr = rows[i].map(c => String(c).trim().toLowerCase());
         if (rowStr.some(c => c === 'flat' || c === 'ফ্ল্যাট') && rowStr.some(c => /^room\s*\d+/i.test(c))) {
           headerIdx = i;
           break;
+        }
+      }
+      if (headerIdx < 0) {
+        for (let i = 0; i < Math.min(rows.length, 25); i++) {
+          const rowStr = rows[i].map(c => String(c).trim().toLowerCase());
+          if (rowStr.filter(c => /^room\s*\d+/i.test(c)).length >= 2 || rowStr.some(c => /^room\s*1$/i.test(c))) {
+            headerIdx = i;
+            break;
+          }
         }
       }
 
@@ -4887,7 +4896,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       const saveBtn = document.getElementById('btn-confirm-excel-imp');
 
       if (headerIdx < 0) {
-        prevBox.innerHTML = `<div class="text-[#b83232] font-bold">${t('এই শিটে "Flat" এবং "Room 1, Room 2..." হেডার পাওয়া যায়নি।', 'Could not find "Flat" and "Room 1, Room 2..." headers in this sheet.')}</div>`;
+        prevBox.innerHTML = `<div class="text-[#b83232] font-bold">${t('এই শিটে "Room 1, Room 2..." হেডার পাওয়া যায়নি।', 'Could not find "Room 1, Room 2..." headers in this sheet.')}</div>`;
         prevBox.classList.remove('hidden');
         saveBtn.classList.add('hidden');
         impParsedResult = null;
@@ -4895,7 +4904,21 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       }
 
       const headers = rows[headerIdx].map(c => String(c).trim());
-      const flatColIdx = headers.findIndex(h => /^(flat|ফ্ল্যাট)$/i.test(h));
+      let flatColIdx = headers.findIndex(h => /^(flat|ফ্ল্যাট)$/i.test(h));
+      if (flatColIdx < 0) {
+        // Look in the rows below header for cells like "Flat 202" / "Flat 106"
+        for (let r = headerIdx + 1; r < Math.min(rows.length, headerIdx + 8); r++) {
+          const idx = (rows[r] || []).findIndex(c => /^(flat|ফ্ল্যাট)\s*\d+/i.test(String(c).trim()));
+          if (idx >= 0) {
+            flatColIdx = idx;
+            break;
+          }
+        }
+      }
+      if (flatColIdx < 0) {
+        const firstRoomIdx = headers.findIndex(h => /^room\s*\d+/i.test(h));
+        if (firstRoomIdx > 0) flatColIdx = firstRoomIdx - 1;
+      }
       const roomCols = [];
       headers.forEach((h, idx) => {
         const m = h.match(/^room\s*(\d+)/i);
