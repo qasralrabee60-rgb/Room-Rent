@@ -379,8 +379,23 @@
       </div>
     </section>
 
+    <!-- কালেক্টর লকড মাস ব্যানার (৫ তারিখের পর পিছনের মাস দেখানো বন্ধ) -->
+    <div id="collector-locked-banner" class="hidden soft-card p-6 text-center space-y-3 border border-[#f5c7c7] bg-white">
+      <div class="w-12 h-12 rounded-2xl bg-[#fdeaea] text-[#b83232] flex items-center justify-center text-2xl mx-auto">🔒</div>
+      <h3 id="lbl-locked-month-title" class="text-base font-bold text-[#18221c]">এই মাসের হিসাব লক করা হয়েছে</h3>
+      <p id="lbl-locked-month-desc" class="text-xs text-[#69756e] leading-relaxed">প্রতি মাসের ৫ তারিখের পর পূর্ববর্তী মাসের সব এন্ট্রি ও দেখা কালেক্টরদের জন্য বন্ধ থাকে। দেখতে বা এন্ট্রি করতে অ্যাডমিন পিন দিন অথবা চলতি মাসে ফিরে যান।</p>
+      <div class="flex items-center justify-center gap-2 pt-1 flex-wrap">
+        <button type="button" onclick="requestUnlockMonthWithPin(appState.currentYear, appState.currentMonth)" class="pill-btn px-4 py-2 rounded-xl bg-[#1c5e3a] text-white text-xs font-bold">
+          🔑 <span id="lbl-btn-unlock-pin">অ্যাডমিন পিন দিন</span>
+        </button>
+        <button type="button" onclick="jumpToCurrentMonth()" class="pill-btn px-4 py-2 rounded-xl bg-[#eef4fb] border border-[#c8dbf8] text-[#285ea8] text-xs font-bold">
+          📅 <span id="lbl-btn-goto-cur-month">চলতি মাসে যান</span>
+        </button>
+      </div>
+    </div>
+
     <!-- সেকশন হেডার: রুম ভাড়া আদায় + অ্যাকশন বাটন -->
-    <div class="flex items-center justify-between gap-2 pt-1">
+    <div id="section-header-row" class="flex items-center justify-between gap-2 pt-1">
       <h2 id="lbl-room-rent-heading" class="text-[17px] font-bold text-[#18221c]">রুম ভাড়া আদায়</h2>
       <!-- কালেক্টর মোডে মেইনটেন্যান্স খরচ ও অন্যান্য আয় বাটন -->
       <div id="collector-section-actions" class="flex items-center gap-1.5">
@@ -1623,7 +1638,65 @@
       msgBox.classList.remove('hidden');
     }
 
+    const unlockedCollectorMonths = new Set();
+    let pendingPinUnlockMonth = null;
+
+    function isYearMonthLockedForCollector(y, m) {
+      if (appState.role === 'admin') return false;
+      const key = `${y}-${String(m + 1).padStart(2, '0')}`;
+      if (unlockedCollectorMonths.has(key)) return false;
+
+      const now = new Date();
+      const todayYear = now.getFullYear();
+      const todayMonth = now.getMonth();
+      const todayDay = now.getDate();
+
+      const monthsAgo = (todayYear - y) * 12 + (todayMonth - m);
+      if (monthsAgo <= 0) return false;
+      if (monthsAgo === 1) return todayDay > 5;
+      return true;
+    }
+
+    function isMonthKeyLockedForCollector(mKey) {
+      if (!mKey || appState.role === 'admin') return false;
+      const parts = String(mKey).split('-');
+      if (parts.length !== 2) return false;
+      const y = Number(parts[0]);
+      const m = Number(parts[1]) - 1;
+      if (isNaN(y) || isNaN(m)) return false;
+      return isYearMonthLockedForCollector(y, m);
+    }
+
+    function isMonthLockedForCollector() {
+      return isYearMonthLockedForCollector(appState.currentYear, appState.currentMonth);
+    }
+
+    function requestUnlockMonthWithPin(y, m) {
+      pendingPinUnlockMonth = { year: y, month: m };
+      const inp = document.getElementById('inp-login-pin');
+      inp.value = '';
+      inp.classList.remove('border-red-500');
+      inp.placeholder = '••••';
+      document.getElementById('lbl-pin-hint').textContent = t(
+        'পিছনের মাসের হিসাব দেখতে বা এন্ট্রি করতে অ্যাডমিন পিন দিন',
+        'Enter Admin PIN to view or edit this past month'
+      );
+      document.getElementById('pin-modal').classList.remove('hidden');
+      setTimeout(() => inp.focus(), 100);
+    }
+
+    function jumpToCurrentMonth() {
+      const now = new Date();
+      appState.currentYear = now.getFullYear();
+      appState.currentMonth = now.getMonth();
+      ensureCurrentMonth();
+      saveState();
+      renderAll();
+    }
+
     function logoutUser() {
+      unlockedCollectorMonths.clear();
+      pendingPinUnlockMonth = null;
       appState.isAuthenticated = false;
       saveState();
       renderAll();
@@ -1640,6 +1713,10 @@
         m = 0;
         y += 1;
       }
+      if (isYearMonthLockedForCollector(y, m)) {
+        requestUnlockMonthWithPin(y, m);
+        return;
+      }
       appState.currentMonth = m;
       appState.currentYear = y;
       ensureCurrentMonth();
@@ -1649,11 +1726,17 @@
 
     function switchRole(targetRole) {
       if (targetRole === 'admin' && appState.role !== 'admin') {
-        document.getElementById('inp-login-pin').value = '';
+        pendingPinUnlockMonth = null;
+        const inp = document.getElementById('inp-login-pin');
+        inp.value = '';
+        inp.classList.remove('border-red-500');
+        inp.placeholder = '••••';
+        document.getElementById('lbl-pin-hint').textContent = t('আপনার অ্যাডমিন পিন দিন', 'Enter your Admin PIN');
         document.getElementById('pin-modal').classList.remove('hidden');
-        setTimeout(() => document.getElementById('inp-login-pin').focus(), 100);
+        setTimeout(() => inp.focus(), 100);
         return;
       }
+      unlockedCollectorMonths.clear();
       appState.role = 'collector';
       saveState();
       renderAll();
@@ -1662,10 +1745,23 @@
     function submitAdminPin() {
       const val = normalizeDigits(document.getElementById('inp-login-pin').value);
       if (isAdminPinValid(val)) {
-        appState.role = 'admin';
-        closeModal('pin-modal');
-        saveState();
-        renderAll();
+        if (pendingPinUnlockMonth) {
+          const { year, month } = pendingPinUnlockMonth;
+          const key = `${year}-${String(month + 1).padStart(2, '0')}`;
+          unlockedCollectorMonths.add(key);
+          appState.currentYear = year;
+          appState.currentMonth = month;
+          pendingPinUnlockMonth = null;
+          closeModal('pin-modal');
+          ensureCurrentMonth();
+          saveState();
+          renderAll();
+        } else {
+          appState.role = 'admin';
+          closeModal('pin-modal');
+          saveState();
+          renderAll();
+        }
       } else {
         const inp = document.getElementById('inp-login-pin');
         inp.classList.add('border-red-500');
@@ -2260,6 +2356,42 @@
 
       gate.classList.add('hidden');
       shell.classList.remove('hidden');
+
+      const lockedBanner = document.getElementById('collector-locked-banner');
+      const flatTabsRow = document.getElementById('flat-tabs-row');
+      const kpiGrid = document.getElementById('kpi-grid-section');
+      const secHeader = document.getElementById('section-header-row');
+      const flatsCont = document.getElementById('flats-container');
+
+      if (isMonthLockedForCollector()) {
+        if (lockedBanner) {
+          lockedBanner.classList.remove('hidden');
+          document.getElementById('lbl-locked-month-title').textContent = t(
+            `${formatMonthTitle()} — হিসাব লক করা হয়েছে`,
+            `${formatMonthTitle()} — Month Locked`
+          );
+          document.getElementById('lbl-locked-month-desc').textContent = t(
+            'প্রতি মাসের ৫ তারিখের পর পূর্ববর্তী মাসের সব এন্ট্রি ও দেখা কালেক্টরদের জন্য বন্ধ থাকে। দেখতে বা এন্ট্রি করতে অ্যাডমিন পিন দিন অথবা চলতি মাসে ফিরে যান।',
+            'After the 5th of each month, previous months are locked for collectors. Enter Admin PIN to view/edit or return to the current month.'
+          );
+          document.getElementById('lbl-btn-unlock-pin').textContent = t('অ্যাডমিন পিন দিন', 'Enter Admin PIN');
+          document.getElementById('lbl-btn-goto-cur-month').textContent = t('চলতি মাসে যান', 'Go to Current Month');
+        }
+        flatTabsRow.classList.add('hidden');
+        kpiGrid.classList.add('hidden');
+        if (secHeader) secHeader.classList.add('hidden');
+        flatsCont.classList.add('hidden');
+        flatsCont.innerHTML = '';
+        updateNoticeDot();
+        return;
+      }
+
+      if (lockedBanner) lockedBanner.classList.add('hidden');
+      flatTabsRow.classList.remove('hidden');
+      kpiGrid.classList.remove('hidden');
+      if (secHeader) secHeader.classList.remove('hidden');
+      flatsCont.classList.remove('hidden');
+
       renderFlatTabs();
       renderKPIs();
       renderFlatsAndRooms();
@@ -2345,6 +2477,7 @@
     }
 
     window.openRentModal = function(flatId, roomId) {
+      if (isMonthLockedForCollector()) { requestUnlockMonthWithPin(appState.currentYear, appState.currentMonth); return; }
       activeModalFlatId = flatId;
       activeModalRoomId = roomId;
 
@@ -2574,6 +2707,7 @@
 
     function saveRentEntry(e) {
       e.preventDefault();
+      if (isMonthLockedForCollector()) { requestUnlockMonthWithPin(appState.currentYear, appState.currentMonth); return; }
       const mData = ensureCurrentMonth();
       const flat = mData.flats.find(f => f.id === activeModalFlatId);
       const room = flat.rooms.find(r => r.id === activeModalRoomId);
@@ -2839,6 +2973,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     // ================= খরচ মোডাল =================
     function openExpenseModal(preselectFlatId = null) {
+      if (isMonthLockedForCollector()) { requestUnlockMonthWithPin(appState.currentYear, appState.currentMonth); return; }
       const mData = ensureCurrentMonth();
       const catSel = document.getElementById('inp-exp-category');
 
@@ -2924,6 +3059,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     function saveExpenseEntry(ev) {
       ev.preventDefault();
+      if (isMonthLockedForCollector()) { requestUnlockMonthWithPin(appState.currentYear, appState.currentMonth); return; }
       const mData = ensureCurrentMonth();
       const cat = document.getElementById('inp-exp-category').value;
       const flatId = document.getElementById('inp-exp-flat').value;
@@ -2981,6 +3117,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
     }
 
     function openExtraIncomeModal(preselectFlatId = null) {
+      if (isMonthLockedForCollector()) { requestUnlockMonthWithPin(appState.currentYear, appState.currentMonth); return; }
       const mData = ensureCurrentMonth();
       const catSel = document.getElementById('inp-ei-category');
       catSel.innerHTML = `
@@ -3028,6 +3165,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     function saveExtraIncomeEntry(ev) {
       ev.preventDefault();
+      if (isMonthLockedForCollector()) { requestUnlockMonthWithPin(appState.currentYear, appState.currentMonth); return; }
       const mData = ensureCurrentMonth();
       mData.extraIncomes = mData.extraIncomes || [];
       const cat = document.getElementById('inp-ei-category').value;
@@ -3118,6 +3256,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     // ================= কালেক্টর হিসাব (লগইনকৃত কালেক্টরের নিজস্ব হিসাব, হস্তান্তর ও নোট) =================
     function openCollectorModal() {
+      if (isMonthLockedForCollector()) { requestUnlockMonthWithPin(appState.currentYear, appState.currentMonth); return; }
       const mData = ensureCurrentMonth();
       const isAdmin = appState.role === 'admin';
       const currentCol = appState.activeCollector || 'Collector';
@@ -3276,6 +3415,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     function recordHandover(e) {
       e.preventDefault();
+      if (isMonthLockedForCollector()) { requestUnlockMonthWithPin(appState.currentYear, appState.currentMonth); return; }
       const mData = ensureCurrentMonth();
       const collector = appState.role === 'admin'
         ? document.getElementById('inp-ho-collector').value
@@ -3328,6 +3468,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
     }
 
     function openCollectorReportModal() {
+      if (isMonthLockedForCollector()) { requestUnlockMonthWithPin(appState.currentYear, appState.currentMonth); return; }
       const isAdmin = appState.role === 'admin';
       const adminFilterBox = document.getElementById('cr-admin-col-filter');
       const colSel = document.getElementById('cr-collector-select');
@@ -3348,7 +3489,8 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     function setCollectorReportPreset(mode) {
       crMode = mode;
-      const allKeys = getAvailableMonthKeysSorted();
+      const rawKeys = getAvailableMonthKeysSorted();
+      const allKeys = appState.role === 'admin' ? rawKeys : rawKeys.filter(k => !isMonthKeyLockedForCollector(k));
       const curKey = getMonthKey();
       const curIdx = allKeys.indexOf(curKey);
       const baseSlice = curIdx >= 0 ? allKeys.slice(curIdx) : allKeys;
@@ -3382,7 +3524,8 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
     }
 
     function renderCustomMonthCheckboxes() {
-      const allKeys = getAvailableMonthKeysSorted();
+      const rawKeys = getAvailableMonthKeysSorted();
+      const allKeys = appState.role === 'admin' ? rawKeys : rawKeys.filter(k => !isMonthKeyLockedForCollector(k));
       const box = document.getElementById('cr-months-checkboxes');
       box.innerHTML = allKeys.map(k => {
         const checked = crSelectedMonthKeys.includes(k) ? 'checked' : '';
