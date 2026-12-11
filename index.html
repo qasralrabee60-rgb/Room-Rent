@@ -447,6 +447,19 @@
 
       <form id="rent-form" onsubmit="saveRentEntry(event)" class="space-y-3">
         <div id="rent-paid-status-banner" class="hidden px-3 py-2 rounded-xl bg-[#e4f1e9] border border-[#c5e2d1] text-[#1c5e3a] text-xs font-bold text-center"></div>
+        <button type="button" id="btn-due-wa-reminder" onclick="sendDueWhatsAppReminder()" class="hidden w-full py-2 rounded-xl bg-[#fcf2d6] border border-[#f2dca0] text-[#a87914] text-xs font-bold flex items-center justify-center gap-1.5">
+          📱 <span id="lbl-due-wa-btn">বকেয়া রিমাইন্ডার পাঠান (WhatsApp)</span>
+        </button>
+        <div id="promise-date-box" class="hidden p-2.5 rounded-2xl bg-[#eef4fb] border border-[#c8dbf8] flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <label id="lbl-promise-date" class="block text-[11px] font-bold text-[#285ea8]">⏳ বাকি টাকা দেওয়ার তারিখ (প্রতিশ্রুতি)</label>
+            <div id="lbl-promise-hint" class="text-[10px] text-[#5a665f]">এই তারিখ পর্যন্ত ওভারডিউ দেখাবে না</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <input type="date" id="inp-promise-date" class="px-2 py-1 rounded-xl bg-white border border-blue-200 text-xs font-bold text-[#18221c]" />
+            <button type="button" onclick="document.getElementById('inp-promise-date').value=''" class="w-6 h-6 rounded-lg bg-white border border-blue-200 text-[11px] font-bold text-[#b83232]" title="Clear">✕</button>
+          </div>
+        </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label id="lbl-inp-exp" class="block text-xs font-bold text-[#4a5a50] mb-1">নির্ধারিত ভাড়া (AED)</label>
@@ -831,6 +844,12 @@
         <button type="button" onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-full bg-[#eaede8] flex items-center justify-center font-bold">✕</button>
       </div>
 
+      <!-- অডিট লগ বাটন (অ্যাডমিন) -->
+      <button type="button" onclick="openAuditLogModal()" class="w-full py-2.5 px-3 rounded-2xl bg-[#18221c] text-white text-xs font-bold flex items-center justify-between shadow-xs">
+        <span>📜 <span id="lbl-open-audit-btn">অ্যাডমিন অডিট লগ (সব এন্ট্রির ইতিহাস)</span></span>
+        <span>▸</span>
+      </button>
+
       <!-- কালেক্টর তালিকা ও অনুমোদন -->
       <div class="p-3 rounded-2xl bg-[#eef4fb] border border-[#c8dbf8] space-y-2">
         <div id="lbl-col-approve-title" class="text-xs font-bold text-[#285ea8]">👥 কালেক্টর তালিকা ও অনুমোদন</div>
@@ -902,6 +921,24 @@
     </div>
   </div>
 
+
+  <!-- ৯. অ্যাডমিন অডিট লগ মোডাল -->
+  <div id="audit-log-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[88vh] overflow-y-auto shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-black/5 pb-2.5">
+        <div>
+          <h3 id="lbl-audit-modal-title" class="text-lg font-bold text-[#18221c]">📜 অডিট লগ (Activity Log)</h3>
+          <p id="lbl-audit-modal-sub" class="text-xs text-[#69756e]">সব কালেক্টর ও অ্যাডমিনের কাজের বিবরণ</p>
+        </div>
+        <button type="button" onclick="closeModal('audit-log-modal')" class="w-8 h-8 rounded-full bg-[#eaede8] flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="audit-filter-actor" onchange="renderAuditLogList()" class="flex-1 px-3 py-1.5 rounded-xl bg-[#f5f6f2] border border-black/10 text-xs font-bold text-[#18221c]"></select>
+      </div>
+      <div id="audit-log-list" class="space-y-1.5 max-h-[60vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
   <script>
     // ================= ডেটা ও স্টেট ম্যানেজমেন্ট =================
     const STORAGE_KEY = 'RRE_KALPURUSH_RENT_APP_V1';
@@ -967,6 +1004,7 @@
             tenantPhone: '',
             tenantNote: '',
             payments: [],
+            promiseDate: '',
             vacateNotice: null,
             bookingNotice: null,
             lastEntryAt: null
@@ -1011,6 +1049,7 @@
       selectedFlat: 'ALL',
       expenseExpanded: false,
       expandedRooms: {},
+      auditLogs: [],
       months: {}
     };
 
@@ -1170,6 +1209,7 @@
             tenantPhone: rd.tenantPhone || '',
             tenantNote: rd.tenantNote || '',
             payments: Array.isArray(rd.payments) ? rd.payments : [],
+            promiseDate: rd.promiseDate || '',
             vacateNotice: rd.vacateNotice || null,
             bookingNotice: rd.bookingNotice || null,
             lastEntryAt: rd.lastEntryAt || null
@@ -1233,6 +1273,82 @@
       }
     }
 
+    function formatShortDateLabel(isoStr) {
+      if (!isoStr) return '';
+      const parts = String(isoStr).split('-');
+      if (parts.length !== 3) return isoStr;
+      const mIdx = (Number(parts[1]) || 1) - 1;
+      const day = Number(parts[2]) || 1;
+      if (appState.lang === 'en') {
+        return `${day} ${EN_MONTHS[mIdx].slice(0, 3)}`;
+      }
+      return `${toBnNum(day)} ${BN_MONTHS[mIdx]}`;
+    }
+
+    function getRoomDueState(room) {
+      const exp = Number(room.expectedRent) || 0;
+      const paid = Number(room.paidRent) || 0;
+      const due = Math.max(0, exp - paid) + (Number(room.prevDue) || 0);
+      if (due <= 0) return { due: 0, status: 'paid', promiseLabel: '' };
+      const pDate = room.promiseDate || '';
+      if (pDate && todayISO() <= pDate) {
+        return { due, status: 'promised', promiseLabel: formatShortDateLabel(pDate) };
+      }
+      if (isCurrentViewOverdue()) {
+        return { due, status: 'overdue', promiseLabel: '' };
+      }
+      return { due, status: 'due', promiseLabel: '' };
+    }
+
+    function isCurrentViewOverdue() {
+      const now = new Date();
+      const curY = now.getFullYear();
+      const curM = now.getMonth();
+      if (appState.currentYear < curY) return true;
+      if (appState.currentYear === curY && appState.currentMonth < curM) return true;
+      if (appState.currentYear === curY && appState.currentMonth === curM && now.getDate() > 10) return true;
+      return false;
+    }
+
+    function recordAuditLog(action, target, details) {
+      try {
+        const actor = appState.role === 'admin' ? 'Admin' : (appState.activeCollector || 'Collector');
+        const now = new Date();
+        const logObj = {
+          id: 'log_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          timestamp: Date.now(),
+          dateStr: now.toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }),
+          actor,
+          role: appState.role,
+          action,
+          target,
+          details
+        };
+        appState.auditLogs = appState.auditLogs || [];
+        appState.auditLogs.unshift(logObj);
+        if (appState.auditLogs.length > 250) appState.auditLogs = appState.auditLogs.slice(0, 250);
+        saveState();
+        if (window.cloudSyncAuditLog) window.cloudSyncAuditLog(logObj);
+      } catch (e) {
+        console.warn('Audit log error:', e);
+      }
+    }
+
+    function applyRemoteAuditLogs(logDocs) {
+      if (!Array.isArray(logDocs)) return;
+      isApplyingRemoteState = true;
+      try {
+        logDocs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        appState.auditLogs = logDocs.slice(0, 250);
+        saveState();
+        if (!document.getElementById('audit-log-modal').classList.contains('hidden')) {
+          renderAuditLogList();
+        }
+      } finally {
+        isApplyingRemoteState = false;
+      }
+    }
+
     function applyRemoteHandovers(hoDocs) {
       if (!Array.isArray(hoDocs)) return;
       isApplyingRemoteState = true;
@@ -1261,7 +1377,55 @@
     function ensureCurrentMonth() {
       const key = getMonthKey();
       if (!appState.months[key]) {
-        appState.months[key] = buildDefaultMonthData(key, appState.flatDefs);
+        const newMonth = buildDefaultMonthData(key, appState.flatDefs);
+
+        // পূর্ববর্তী সর্বশেষ মাসের তথ্য (ভাড়া, ডিপোজিট, মোবাইল, বুকিং ও বকেয়া) স্বয়ংক্রিয়ভাবে নতুন মাসে নিয়ে আসা
+        const prevKeys = Object.keys(appState.months || {}).filter(k => k < key).sort();
+        const latestPrevKey = prevKeys.length > 0 ? prevKeys[prevKeys.length - 1] : null;
+        const prevData = latestPrevKey ? appState.months[latestPrevKey] : null;
+
+        if (prevData && Array.isArray(prevData.flats)) {
+          newMonth.flats.forEach(f => {
+            const pf = prevData.flats.find(x => x.id === f.id);
+            if (!pf || !Array.isArray(pf.rooms)) return;
+            f.rooms.forEach((r, ri) => {
+              const pr = pf.rooms.find(x => x.id === r.id || x.num === r.num) || pf.rooms[ri];
+              if (!pr) return;
+
+              const hasBooking = !!(pr.bookingNotice && pr.bookingNotice.active);
+              const hasVacate = !!(pr.vacateNotice && pr.vacateNotice.active);
+
+              if (hasBooking) {
+                // আগের মাসে বুকিং থাকলে নতুন মাসে চেক-ইন ধরে ভাড়া, ডিপোজিট ও ফোন নিয়ে আসা
+                r.expectedRent = Number(pr.bookingNotice.rent) || Number(pr.expectedRent) || 0;
+                r.depositAmount = Number(pr.depositAmount) || Number(pr.bookingNotice.advance) || 0;
+                r.tenantPhone = pr.bookingNotice.phone || pr.tenantPhone || '';
+                if (pr.bookingNotice.name) {
+                  r.tenantNote = pr.bookingNotice.name;
+                }
+                r.prevDue = 0;
+              } else if (hasVacate) {
+                // শুধু খালি হওয়ার নোটিশ থাকলে (নতুন বুকিং ছাড়া) রুম খালি হয়ে যাবে
+                r.expectedRent = Number(pr.expectedRent) || 0;
+                r.depositAmount = 0;
+                r.tenantPhone = '';
+                r.tenantNote = '';
+                r.prevDue = 0;
+              } else {
+                // চলমান ভাড়াটিয়া: ভাড়া, ডিপোজিট, ফোন, নাম/নোট ও আগের বকেয়া স্বয়ংক্রিয়ভাবে চলতে থাকবে
+                r.expectedRent = Number(pr.expectedRent) || 0;
+                r.depositAmount = Number(pr.depositAmount) || 0;
+                r.tenantPhone = pr.tenantPhone || '';
+                if (pr.tenantNote && pr.tenantNote !== 'Cash' && pr.tenantNote !== 'Bank') {
+                  r.tenantNote = pr.tenantNote;
+                }
+                r.prevDue = Math.max(0, (Number(pr.expectedRent) || 0) - (Number(pr.paidRent) || 0)) + (Number(pr.prevDue) || 0);
+              }
+            });
+          });
+        }
+
+        appState.months[key] = newMonth;
         saveState();
       }
       return appState.months[key];
@@ -1654,6 +1818,12 @@
 
       // মোডালসমূহের বাংলা/ইংরেজি টেক্সট
       document.getElementById('lbl-wa-btn').textContent = t('রসিদ', 'Receipt');
+      document.getElementById('lbl-due-wa-btn').textContent = t('বকেয়া রিমাইন্ডার পাঠান (WhatsApp)', 'Send Due Reminder (WhatsApp)');
+      document.getElementById('lbl-promise-date').textContent = t('⏳ বাকি টাকা দেওয়ার তারিখ (প্রতিশ্রুতি)', '⏳ Promised Payment Date');
+      document.getElementById('lbl-promise-hint').textContent = t('এই তারিখ পর্যন্ত ওভারডিউ দেখাবে না', 'Will show as Promised instead of Overdue until this date');
+      document.getElementById('lbl-open-audit-btn').textContent = t('অ্যাডমিন অডিট লগ (সব এন্ট্রির ইতিহাস)', 'Admin Audit Log (All Activity)');
+      document.getElementById('lbl-audit-modal-title').textContent = t('📜 অডিট লগ (Activity Log)', '📜 Activity / Audit Log');
+      document.getElementById('lbl-audit-modal-sub').textContent = t('সব কালেক্টর ও অ্যাডমিনের কাজের বিবরণ', 'All Collector & Admin actions');
       document.getElementById('lbl-clear-room-btn').textContent = t('রিসেট', 'Reset');
       document.getElementById('btn-ref-clear').textContent = t('🧹 নোট মুছুন (Clear)', '🧹 Clear Note');
       document.getElementById('lbl-m-exp').textContent = t('নির্ধারিত', 'Expected');
@@ -1941,7 +2111,11 @@
           subLineHtml = `
             <button type="button" onclick="toggleRoomDetails('${room.id}')" class="mt-1 inline-flex items-center gap-1 text-[13px] font-semibold text-[#1c5e3a]">
               <span>${t('বিবরণ ▸', 'Details ▸')}</span>
-              ${due > 0 ? `<span class="ml-1.5 px-2 py-0.2 rounded-full bg-[#fcf2d6] text-[#a87914] text-[11px]">${t('বকেয়া:', 'Due:')} ${toBnNum(due)}</span>` : ''}
+              ${due > 0 ? (getRoomDueState(room).status === 'promised'
+                ? `<span class="ml-1.5 px-2 py-0.2 rounded-full bg-[#eef4fb] text-[#285ea8] text-[11px] font-bold">⏳ ${getRoomDueState(room).promiseLabel} ${t('দিবে:', 'Due:')} ${toBnNum(due)}</span>`
+                : (getRoomDueState(room).status === 'overdue'
+                  ? `<span class="ml-1.5 px-2 py-0.2 rounded-full bg-[#fdeaea] text-[#b83232] text-[11px] font-bold">⚠️ ${t('ওভারডিউ:', 'Overdue:')} ${toBnNum(due)}</span>`
+                  : `<span class="ml-1.5 px-2 py-0.2 rounded-full bg-[#fcf2d6] text-[#a87914] text-[11px]">${t('বকেয়া:', 'Due:')} ${toBnNum(due)}</span>`)) : ''}
               ${exp > 0 && due === 0 ? `<span class="ml-1.5 px-2 py-0.2 rounded-full bg-[#e4f1e9] text-[#1c5e3a] text-[11px]">${t('পরিশোধিত', 'Paid')}</span>` : ''}
             </button>
           `;
@@ -1961,6 +2135,11 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-[16px] font-bold text-[#18221c]">${roomTitle}</span>
+                ${isExpanded && due > 0 ? (getRoomDueState(room).status === 'promised'
+                  ? `<span class="px-2 py-0.5 rounded-full bg-[#eef4fb] text-[#285ea8] text-[10px] font-bold">⏳ ${getRoomDueState(room).promiseLabel}</span>`
+                  : (getRoomDueState(room).status === 'overdue'
+                    ? `<span class="px-2 py-0.5 rounded-full bg-[#fdeaea] text-[#b83232] text-[10px] font-bold">⚠️ ${t('ওভারডিউ', 'Overdue')}</span>`
+                    : '')) : ''}
                 ${hasVacate ? `<span class="px-2 py-0.5 rounded-full bg-[#fdeaea] text-[#b83232] text-[10px] font-bold">🚪 ${t('খালি হবে', 'Vacating')}</span>` : ''}
                 ${hasBooking ? `<span class="px-2 py-0.5 rounded-full bg-[#fcf2d6] text-[#a87914] text-[10px] font-bold">📅 ${t('বুকড', 'Booked')}</span>` : ''}
               </div>
@@ -2172,6 +2351,12 @@
         clearBtn.classList.toggle('hidden', appState.role !== 'admin');
       }
 
+      const totalDueNow = curDue + (Number(room.prevDue) || 0);
+      const dueRemBtn = document.getElementById('btn-due-wa-reminder');
+      if (dueRemBtn) dueRemBtn.classList.toggle('hidden', totalDueNow <= 0);
+      const promBox = document.getElementById('promise-date-box');
+      if (promBox) promBox.classList.toggle('hidden', totalDueNow <= 0);
+      document.getElementById('inp-promise-date').value = room.promiseDate || '';
       refreshPayInputLimit();
       toggleNoticeWindows();
       renderModalPayments(room);
@@ -2239,12 +2424,18 @@
       room.tenantPhone = '';
       room.tenantNote = '';
       room.payments = [];
+      room.promiseDate = '';
       room.vacateNotice = null;
       room.bookingNotice = null;
       room.lastEntryAt = null;
 
       saveState();
       if (window.cloudSyncRoom) window.cloudSyncRoom(getMonthKey(), activeModalFlatId, room);
+      recordAuditLog(
+        payAmt > 0 ? t('ভাড়া জমা', 'Rent Payment') : t('রুম আপডেট', 'Room Update'),
+        `${getFlatDisplayName(flat)} - ${getRoomDisplayName(room)} (${formatMonthTitle()})`,
+        payAmt > 0 ? `${toBnNum(payAmt)} AED${note ? ' (' + note + ')' : ''}` : `${t('ভাড়া:', 'Rent:')} ${toBnNum(room.expectedRent)} AED, ${t('ডিপোজিট:', 'Dep:')} ${toBnNum(room.depositAmount)} AED`
+      );
       closeModal('rent-modal');
       renderAll();
     };
@@ -2381,6 +2572,7 @@
       room.depositAmount = newDep + extraBookDep;
       room.tenantPhone = phone;
       room.tenantNote = note;
+      const promiseDateVal = document.getElementById('inp-promise-date').value || '';
 
       const actorName = appState.role === 'admin' ? 'Admin' : (appState.activeCollector || 'Collector');
 
@@ -2413,9 +2605,12 @@
         room.paidRent = room.payments.reduce((s, x) => s + (Number(x.amount) || 0), 0);
         room.lastEntryAt = Date.now();
       }
+      const remAfterSave = Math.max(0, (Number(room.expectedRent) || 0) - (Number(room.paidRent) || 0)) + (Number(room.prevDue) || 0);
+      room.promiseDate = remAfterSave > 0 ? promiseDateVal : '';
 
       saveState();
       if (window.cloudSyncRoom) window.cloudSyncRoom(getMonthKey(), activeModalFlatId, room);
+      recordAuditLog(t('রুম রিসেট', 'Room Reset'), `${getFlatDisplayName(flat)} - ${getRoomDisplayName(room)} (${formatMonthTitle()})`, t('সব তথ্য মুছে রিসেট করা হয়েছে', 'All room data cleared'));
       closeModal('rent-modal');
       renderAll();
     }
@@ -2434,8 +2629,67 @@
       room.paidRent = room.payments.reduce((s, x) => s + (Number(x.amount) || 0), 0);
       saveState();
       if (window.cloudSyncRoom) window.cloudSyncRoom(getMonthKey(), activeModalFlatId, room);
+      recordAuditLog(
+        t('ভাড়া ডিলিট', 'Payment Deleted'),
+        `${getFlatDisplayName(flat)} - ${getRoomDisplayName(room)} (${formatMonthTitle()})`,
+        target ? `${toBnNum(target.amount)} AED` : ''
+      );
       openRentModal(activeModalFlatId, activeModalRoomId);
       renderAll();
+    }
+
+    function getTenantDisplayName(room) {
+      if (!room) return '';
+      if (room.bookingNotice && room.bookingNotice.active && room.bookingNotice.name) {
+        return room.bookingNotice.name.trim();
+      }
+      const note = (room.tenantNote || '').trim();
+      if (note && note !== 'Cash' && note !== 'Bank') {
+        return note;
+      }
+      return '';
+    }
+
+    function sendDueWhatsAppReminder(fId = activeModalFlatId, rId = activeModalRoomId) {
+      const mData = ensureCurrentMonth();
+      const flat = mData.flats.find(f => f.id === fId);
+      const room = flat ? flat.rooms.find(r => r.id === rId) : null;
+      if (!room) return;
+      const curDue = Math.max(0, (Number(room.expectedRent) || 0) - (Number(room.paidRent) || 0));
+      const totalDue = curDue + (Number(room.prevDue) || 0);
+      const dState = getRoomDueState(room);
+
+      let headerLine = 'Rent Payment Reminder';
+      let footerLine = 'Kindly clear your remaining rent at the earliest (House Rule: full rent is due before the 10th of every month). Thank you!';
+      let promiseLine = '';
+
+      if (dState.status === 'promised') {
+        const parts = String(room.promiseDate).split('-');
+        const pEnDate = parts.length === 3 ? `${Number(parts[2])} ${EN_MONTHS[(Number(parts[1]) || 1) - 1].slice(0, 3)} ${parts[0]}` : room.promiseDate;
+        headerLine = `⏳ Rent Payment Reminder`;
+        promiseLine = `\nPromised Date: ${pEnDate}`;
+        footerLine = `As discussed, kindly clear the remaining ${totalDue} AED on or before ${pEnDate}. Thank you!`;
+      } else if (dState.status === 'overdue') {
+        headerLine = '⚠️ Rent Overdue Reminder';
+      }
+
+      const tName = getTenantDisplayName(room);
+      const msg =
+`Hello${tName ? ' ' + tName : ''},
+${headerLine} (${EN_MONTHS[appState.currentMonth]} ${appState.currentYear})
+
+Flat: ${flat.id} | Room: ${room.num}
+Monthly Rent: ${room.expectedRent} AED
+Paid: ${room.paidRent} AED
+Remaining Due: ${totalDue} AED${promiseLine}
+
+${footerLine}`;
+
+      const cleanPhone = (room.tenantPhone || '').replace(/[^0-9]/g, '');
+      const url = cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
     }
 
     function sendWhatsAppReceipt() {
@@ -2444,7 +2698,9 @@
       const room = flat.rooms.find(r => r.id === activeModalRoomId);
       const due = Math.max(0, (Number(room.expectedRent) || 0) - (Number(room.paidRent) || 0));
 
+      const tName = getTenantDisplayName(room);
       const msg = `${t('RRE ভাড়া রসিদ', 'RRE Rent Receipt')} (${formatMonthTitle()})\n` +
+        (tName ? `${t('নাম:', 'Name:')} ${tName}\n` : '') +
         `${getFlatDisplayName(flat)} - ${getRoomDisplayName(room)}\n` +
         `${t('নির্ধারিত ভাড়া:', 'Rent:')} ${room.expectedRent} AED\n` +
         `${t('মোট জমা:', 'Paid:')} ${room.paidRent} AED\n` +
@@ -2511,8 +2767,9 @@ House Rules & Terms:
       const vacateDate = document.getElementById('inp-vacate-date').value || todayISO();
       const note = document.getElementById('inp-vacate-note').value.trim();
 
+      const tName = getTenantDisplayName(room);
       const msg =
-`Hello,
+`Hello${tName ? ' ' + tName : ''},
 Your room vacate notice has been recorded.
 
 Flat: ${flat.id} | Room: ${room.num}
@@ -2644,6 +2901,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
       saveState();
       if (window.cloudSyncExpense) window.cloudSyncExpense(newExp);
+      recordAuditLog(t('খরচ যোগ', 'Expense Added'), `${getCategoryLabel(cat)} (${flatId === 'ALL' ? t('সাধারণ', 'General') : flatId})`, `${toBnNum(amount)} AED - ${desc}`);
       document.getElementById('inp-exp-amount').value = '';
       document.getElementById('inp-exp-desc').value = '';
       renderExpenseList();
@@ -2659,6 +2917,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       mData.expenses = mData.expenses.filter(e => e.id !== expId);
       saveState();
       if (window.cloudDeleteExpense) window.cloudDeleteExpense(expId);
+      recordAuditLog(t('খরচ ডিলিট', 'Expense Deleted'), target ? getCategoryLabel(target.category) : '', target ? `${toBnNum(target.amount)} AED - ${target.desc}` : '');
       renderExpenseList();
       renderAll();
     }
@@ -2742,6 +3001,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       mData.extraIncomes.push(newEi);
       saveState();
       if (window.cloudSyncExtraIncome) window.cloudSyncExtraIncome(newEi);
+      recordAuditLog(t('অন্যান্য আয় যোগ', 'Extra Income Added'), getExtraIncomeCategoryLabel(cat), `${toBnNum(amount)} AED - ${desc}`);
       document.getElementById('inp-ei-amount').value = '';
       document.getElementById('inp-ei-desc').value = '';
       renderExtraIncomeList();
@@ -2757,6 +3017,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       mData.extraIncomes = (mData.extraIncomes || []).filter(x => x.id !== eiId);
       saveState();
       if (window.cloudDeleteExtraIncome) window.cloudDeleteExtraIncome(eiId);
+      recordAuditLog(t('অন্যান্য আয় ডিলিট', 'Extra Income Deleted'), target ? getExtraIncomeCategoryLabel(target.category) : '', target ? `${toBnNum(target.amount)} AED - ${target.desc}` : '');
       renderExtraIncomeList();
       renderAll();
     }
@@ -2780,15 +3041,26 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       if (list.length === 0) {
         box.innerHTML = `<p class="text-sm text-[#69756e] py-4 text-center">${t('কোনো বকেয়া ভাড়া নেই 🎉', 'No pending dues 🎉')}</p>`;
       } else {
-        box.innerHTML = list.map(item => `
-          <div onclick="closeModal('due-modal'); openRentModal('${item.flat.id}', '${item.room.id}')" class="p-3 rounded-2xl bg-[#fcf2d6]/60 border border-[#f2dca0] flex items-center justify-between cursor-pointer">
-            <div>
-              <div class="font-bold text-sm text-[#18221c]">${getFlatDisplayName(item.flat)} — ${getRoomDisplayName(item.room)}</div>
-              <div class="text-xs text-[#69756e]">${t('চলতি:', 'Cur:')} ${toBnNum(item.curDue)} • ${t('পূর্ব:', 'Prev:')} ${toBnNum(item.prevDue)}</div>
+        box.innerHTML = list.map(item => {
+          const dState = getRoomDueState(item.room);
+          const isProm = dState.status === 'promised';
+          const isOvd = dState.status === 'overdue';
+          const cardCls = isProm ? 'bg-[#eef4fb] border border-[#c8dbf8]' : (isOvd ? 'bg-[#fdeaea]/60 border border-[#f5c7c7]' : 'bg-[#fcf2d6]/60 border border-[#f2dca0]');
+          return `
+          <div class="p-3 rounded-2xl ${cardCls} flex items-center justify-between gap-2">
+            <div onclick="closeModal('due-modal'); openRentModal('${item.flat.id}', '${item.room.id}')" class="min-w-0 flex-1 cursor-pointer">
+              <div class="font-bold text-sm text-[#18221c] flex items-center gap-1.5 flex-wrap">
+                <span>${getFlatDisplayName(item.flat)} — ${getRoomDisplayName(item.room)}</span>
+                ${isProm ? `<span class="px-1.5 py-0.2 rounded-full bg-[#285ea8] text-white text-[10px]">⏳ ${dState.promiseLabel}</span>` : ''}
+                ${isOvd ? `<span class="px-1.5 py-0.2 rounded-full bg-[#b83232] text-white text-[10px]">⚠️ ${t('ওভারডিউ', 'Overdue')}</span>` : ''}
+              </div>
+              <div class="text-xs text-[#69756e]">${t('চলতি:', 'Cur:')} ${toBnNum(item.curDue)} • ${t('পূর্ব:', 'Prev:')} ${toBnNum(item.prevDue)} • <strong class="text-[#b83232]">${toBnNum(item.total)} AED</strong></div>
             </div>
-            <div class="text-sm font-bold text-[#b83232]">${toBnNum(item.total)} AED</div>
+            <button type="button" onclick="sendDueWhatsAppReminder('${item.flat.id}', '${item.room.id}')" class="pill-btn shrink-0 px-2.5 py-1.5 rounded-xl bg-[#e4f1e9] text-[#1c5e3a] text-[11px] font-bold">
+              📱 ${t('রিমাইন্ডার', 'Remind')}
+            </button>
           </div>
-        `).join('');
+        `; }).join('');
       }
       document.getElementById('due-modal').classList.remove('hidden');
     }
@@ -2971,6 +3243,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       mData.handovers.push(newHo);
       saveState();
       if (window.cloudSyncHandover) window.cloudSyncHandover(newHo);
+      recordAuditLog(t('ক্যাশ হস্তান্তর', 'Cash Handover'), collector, `${toBnNum(amount)} AED${note ? ' (' + note + ')' : ''}`);
       document.getElementById('inp-ho-amount').value = '';
       document.getElementById('inp-ho-note').value = '';
       openCollectorModal();
@@ -2982,6 +3255,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
       mData.handovers = (mData.handovers || []).filter(h => h.id !== hoId);
       saveState();
       if (window.cloudDeleteHandover) window.cloudDeleteHandover(hoId);
+      recordAuditLog(t('হস্তান্তর ডিলিট', 'Handover Deleted'), '', '');
       openCollectorModal();
     }
 
@@ -4034,6 +4308,38 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
     }
 
     // ================= অ্যাডমিন সেটিংস, ফ্ল্যাট যোগ/বাদ ও কালেক্টর অনুমোদন =================
+    function openAuditLogModal() {
+      if (appState.role !== 'admin') return;
+      const sel = document.getElementById('audit-filter-actor');
+      const actors = Array.from(new Set((appState.auditLogs || []).map(l => l.actor).filter(Boolean)));
+      sel.innerHTML = `<option value="ALL">${t('সকল ব্যবহারকারী (Admin + Collectors)', 'All Users (Admin + Collectors)')}</option>` +
+        actors.map(a => `<option value="${a}">${a}</option>`).join('');
+      renderAuditLogList();
+      document.getElementById('audit-log-modal').classList.remove('hidden');
+    }
+
+    function renderAuditLogList() {
+      const box = document.getElementById('audit-log-list');
+      const filterActor = document.getElementById('audit-filter-actor').value || 'ALL';
+      const logs = (appState.auditLogs || []).filter(l => filterActor === 'ALL' || l.actor === filterActor);
+
+      if (logs.length === 0) {
+        box.innerHTML = `<p class="text-xs text-[#69756e] text-center py-6">${t('এখনো কোনো অডিট লগ রেকর্ড নেই।', 'No audit logs recorded yet.')}</p>`;
+        return;
+      }
+
+      box.innerHTML = logs.map(l => `
+        <div class="p-2.5 rounded-2xl bg-[#f5f6f2] border border-black/5 text-xs space-y-0.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-[#18221c]">👤 ${l.actor} • <span class="text-[#1c5e3a]">${l.action}</span></span>
+            <span class="text-[10px] text-[#69756e] shrink-0">${l.dateStr || ''}</span>
+          </div>
+          <div class="text-[11px] font-semibold text-[#285ea8]">${l.target || ''}</div>
+          ${l.details ? `<div class="text-[11px] text-[#4a5a50]">${l.details}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
     function openAdminSettings() {
       document.getElementById('chk-hide-deposit').checked = !!appState.hideDepositForCollector;
       renderAdminCollectorsControl();
@@ -4368,6 +4674,7 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
     const roomsColRef = collection(db, `${BASE_COL}/rooms`);
     const expensesColRef = collection(db, `${BASE_COL}/expenses`);
     const extraIncomesColRef = collection(db, `${BASE_COL}/extra_incomes`);
+    const auditLogsColRef = collection(db, `${BASE_COL}/audit_logs`);
     const handoversColRef = collection(db, `${BASE_COL}/handovers`);
 
     async function runWithSyncBadge(fn) {
@@ -4442,6 +4749,11 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     window.cloudDeleteExtraIncome = (eiId) => runWithSyncBadge(async () => {
       await deleteDoc(doc(extraIncomesColRef, eiId));
+    });
+
+    window.cloudSyncAuditLog = (logObj) => runWithSyncBadge(async () => {
+      if (!logObj || !logObj.id) return;
+      await setDoc(doc(auditLogsColRef, logObj.id), logObj);
     });
 
     window.cloudSyncHandover = (hoObj) => runWithSyncBadge(async () => {
@@ -4534,6 +4846,12 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
         onSnapshot(extraIncomesColRef, (snap) => {
           if (!snap.metadata.hasPendingWrites) {
             applyRemoteExtraIncomes(snap.docs.map(d => d.data()));
+          }
+        }, () => updateCloudSyncBadge('offline'));
+
+        onSnapshot(auditLogsColRef, (snap) => {
+          if (!snap.metadata.hasPendingWrites) {
+            applyRemoteAuditLogs(snap.docs.map(d => d.data()));
           }
         }, () => updateCloudSyncBadge('offline'));
 
