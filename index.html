@@ -4531,18 +4531,35 @@ Room checkout is mandatory on the last day of the month (30th/31st). Your deposi
 
     function renderAdminPartnersControl() {
       const box = document.getElementById('admin-partners-list');
-      box.innerHTML = (appState.partners || []).map(p => `
+      const partners = appState.partners || [];
+      const totalShare = partners.reduce((s, p) => s + (Number(p.share) || 0), 0);
+      const statusHtml = totalShare === 100
+        ? `<div class="text-[11px] font-bold text-[#1c5e3a] pt-1">✅ ${t('মোট শেয়ার: ১০০% (সঠিক)', 'Total Share: 100% (Valid)')}</div>`
+        : totalShare > 100
+          ? `<div class="text-[11px] font-bold text-[#b83232] pt-1">⚠️ ${t(`মোট শেয়ার ${toBnNum(totalShare)}% — দয়া করে কমিয়ে ১০০% করুন`, `Total Share is ${totalShare}% — please adjust to 100%`)}</div>`
+          : `<div class="text-[11px] font-bold text-[#a87914] pt-1">ℹ️ ${t(`মোট শেয়ার: ${toBnNum(totalShare)}% (আরও ${toBnNum(100 - totalShare)}% বাকি)`, `Total Share: ${totalShare}% (${100 - totalShare}% remaining)`)}</div>`;
+
+      box.innerHTML = partners.map(p => `
         <div class="flex items-center justify-between bg-white px-3 py-1.5 rounded-xl border border-black/5 text-xs">
           <span class="font-bold text-[#18221c]">${p.name} — <span class="text-[#1c5e3a]">${toBnNum(p.share)}%</span></span>
           <button type="button" onclick="removePartnerItem('${p.id}')" class="text-[#b83232] font-bold px-1.5">✕</button>
         </div>
-      `).join('');
+      `).join('') + statusHtml;
     }
 
     function addPartnerItem() {
       const name = document.getElementById('inp-new-partner-name').value.trim();
       const share = Number(document.getElementById('inp-new-partner-share').value) || 0;
       if (!name || share <= 0) return;
+      const existingTotal = (appState.partners || []).reduce((s, p) => s + (Number(p.share) || 0), 0);
+      if (existingTotal + share > 100) {
+        const rem = Math.max(0, 100 - existingTotal);
+        alert(t(
+          `মোট পার্টনার শেয়ার ১০০%-এর বেশি হতে পারবে না! (বর্তমান মোট: ${toBnNum(existingTotal)}%, বাকি আছে: ${toBnNum(rem)}%)`,
+          `Total partner share cannot exceed 100%! (Current total: ${existingTotal}%, Remaining: ${rem}%)`
+        ));
+        return;
+      }
       appState.partners.push({
         id: 'p_' + Date.now(),
         name,
